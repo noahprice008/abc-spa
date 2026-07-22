@@ -1,0 +1,247 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { addDays, format, startOfWeek } from "date-fns";
+import { CalendarDays, DollarSign, Sparkles } from "lucide-react";
+import { SiteHeader } from "@/components/spa/SiteHeader";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import {
+  currentUser,
+  formatHour,
+  HOUR_SLOTS,
+  store,
+  useSpaStore,
+  type User,
+} from "@/lib/spa-store";
+
+export const Route = createFileRoute("/therapist")({
+  head: () => ({
+    meta: [
+      { title: "Therapist Portal · Abc Spa" },
+      { name: "description", content: "Manage your availability, bookings and earnings at Abc Spa." },
+      { property: "og:title", content: "Therapist Portal · Abc Spa" },
+      { property: "og:description", content: "Manage availability, schedule and earnings." },
+    ],
+  }),
+  component: TherapistPortal,
+});
+
+function TherapistPortal() {
+  const user = useSpaStore(currentUser);
+  if (!user || user.role !== "therapist") return <Gate />;
+  if (!user.approved) return (
+    <div className="min-h-screen bg-secondary/30">
+      <SiteHeader />
+      <div className="mx-auto max-w-md px-6 py-24 text-center">
+        <Sparkles className="mx-auto h-8 w-8 text-[color:var(--gold)]" />
+        <h1 className="mt-3 font-serif text-3xl">Pending approval</h1>
+        <p className="mt-2 text-muted-foreground">Your therapist profile is awaiting review by our team.</p>
+      </div>
+    </div>
+  );
+  return (
+    <div className="min-h-screen bg-secondary/30">
+      <SiteHeader />
+      <section className="mx-auto max-w-6xl px-6 py-12">
+        <div className="mb-8">
+          <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">Therapist Portal</div>
+          <h1 className="mt-1 font-serif text-4xl">{user.full_name}</h1>
+        </div>
+        <Tabs defaultValue="availability">
+          <TabsList className="mb-6">
+            <TabsTrigger value="availability">Availability</TabsTrigger>
+            <TabsTrigger value="schedule">Schedule</TabsTrigger>
+            <TabsTrigger value="earnings">Earnings</TabsTrigger>
+            <TabsTrigger value="profile">Profile</TabsTrigger>
+          </TabsList>
+          <TabsContent value="availability"><AvailabilityGrid user={user} /></TabsContent>
+          <TabsContent value="schedule"><ScheduleView user={user} /></TabsContent>
+          <TabsContent value="earnings"><Earnings user={user} /></TabsContent>
+          <TabsContent value="profile"><ProfileForm user={user} /></TabsContent>
+        </Tabs>
+      </section>
+    </div>
+  );
+}
+
+function Gate() {
+  const users = useSpaStore((s) => s.users.filter((u) => u.role === "therapist"));
+  return (
+    <div className="min-h-screen bg-secondary/30">
+      <SiteHeader />
+      <div className="mx-auto max-w-md px-6 py-16">
+        <Card className="border-border/60 shadow-none">
+          <CardHeader><CardTitle className="font-serif text-3xl">Therapist sign in</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {users.map((u) => (
+              <Button key={u.id} variant="outline" className="w-full justify-start" onClick={() => store.signIn(u.id)}>
+                {u.full_name} {u.approved ? "" : "(pending)"}
+              </Button>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function AvailabilityGrid({ user }: { user: User }) {
+  const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
+  const state = useSpaStore((s) => s);
+  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart]);
+  const isOn = (date: string, hour: number) =>
+    state.availability.some((a) => a.therapist_id === user.id && a.date === date && a.hour_slot === hour);
+
+  const bulk = (on: boolean) => {
+    const entries = days.flatMap((d) => HOUR_SLOTS.map((h) => ({ date: format(d, "yyyy-MM-dd"), hour_slot: h })));
+    store.bulkSetAvailability(user.id, entries, on);
+    toast.success(on ? "Week set fully available" : "Week cleared");
+  };
+
+  return (
+    <Card className="border-border/60 shadow-none">
+      <CardHeader className="flex flex-row items-center justify-between">
+        <CardTitle className="font-serif text-2xl">Weekly availability</CardTitle>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, -7))}>‹ Prev</Button>
+          <div className="text-sm text-muted-foreground">{format(weekStart, "MMM d")} – {format(addDays(weekStart, 6), "MMM d")}</div>
+          <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, 7))}>Next ›</Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="mb-4 flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => bulk(true)}>Mark all available</Button>
+          <Button size="sm" variant="ghost" onClick={() => bulk(false)}>Clear week</Button>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] border-separate border-spacing-1">
+            <thead>
+              <tr>
+                <th className="text-left text-xs font-medium text-muted-foreground"></th>
+                {days.map((d) => (
+                  <th key={d.toISOString()} className="text-center text-xs font-medium">
+                    <div>{format(d, "EEE")}</div>
+                    <div className="text-muted-foreground">{format(d, "MMM d")}</div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {HOUR_SLOTS.map((h) => (
+                <tr key={h}>
+                  <td className="pr-2 text-right text-xs text-muted-foreground">{formatHour(h)}</td>
+                  {days.map((d) => {
+                    const ds = format(d, "yyyy-MM-dd");
+                    const on = isOn(ds, h);
+                    return (
+                      <td key={ds}>
+                        <button
+                          onClick={() => store.toggleAvailability(user.id, ds, h)}
+                          className={cn(
+                            "h-10 w-full rounded-md border text-xs transition",
+                            on ? "border-primary bg-primary text-primary-foreground" : "border-border/60 bg-background hover:border-primary"
+                          )}
+                        >
+                          {on ? "On" : ""}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ScheduleView({ user }: { user: User }) {
+  const state = useSpaStore((s) => s);
+  const bookings = state.bookings
+    .filter((b) => b.therapist_id === user.id && b.status !== "cancelled")
+    .sort((a, b) => (a.date + a.hour_slot).localeCompare(b.date + String(b.hour_slot)));
+  return (
+    <Card className="border-border/60 shadow-none">
+      <CardHeader><CardTitle className="font-serif text-2xl">Upcoming bookings</CardTitle></CardHeader>
+      <CardContent className="space-y-3">
+        {bookings.length === 0 && <p className="text-sm text-muted-foreground">No sessions scheduled.</p>}
+        {bookings.map((b) => {
+          const t = state.treatments.find((x) => x.id === b.treatment_id);
+          const c = state.users.find((x) => x.id === b.customer_id);
+          return (
+            <div key={b.id} className="flex items-center justify-between rounded-lg border border-border/60 p-4">
+              <div>
+                <div className="font-serif text-lg">{t?.title}</div>
+                <div className="text-xs text-muted-foreground">
+                  <CalendarDays className="mr-1 inline h-3 w-3" /> {b.date} · {formatHour(b.hour_slot)} · {c?.full_name}
+                </div>
+              </div>
+              <Badge variant={b.status === "completed" ? "secondary" : "default"}>{b.status}</Badge>
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}
+
+function Earnings({ user }: { user: User }) {
+  const state = useSpaStore((s) => s);
+  const mine = state.bookings.filter((b) => b.therapist_id === user.id && b.status !== "cancelled");
+  const completed = mine.filter((b) => b.status === "completed");
+  const revenue = completed.reduce((sum, b) => sum + (state.treatments.find((t) => t.id === b.treatment_id)?.price ?? 0), 0);
+  const hours = mine.length;
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      <Stat title="Completed sessions" value={String(completed.length)} />
+      <Stat title="Total hours booked" value={String(hours)} />
+      <Stat title="Gross revenue" value={`$${revenue}`} icon={<DollarSign className="h-4 w-4" />} />
+    </div>
+  );
+}
+
+function Stat({ title, value, icon }: { title: string; value: string; icon?: React.ReactNode }) {
+  return (
+    <Card className="border-border/60 shadow-none">
+      <CardContent className="p-6">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">{icon}{title}</div>
+        <div className="mt-2 font-serif text-4xl text-[color:var(--gold)]">{value}</div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ProfileForm({ user }: { user: User }) {
+  const [form, setForm] = useState({
+    full_name: user.full_name, email: user.email, phone: user.phone,
+    bio: user.bio ?? "", specialties: (user.specialties ?? []).join(", "),
+  });
+  return (
+    <Card className="max-w-xl border-border/60 shadow-none">
+      <CardHeader><CardTitle className="font-serif text-2xl">Therapist profile</CardTitle></CardHeader>
+      <CardContent className="space-y-3">
+        <div><Label>Full name</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
+        <div><Label>Email</Label><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+        <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+        <div><Label>Bio</Label><Textarea rows={3} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></div>
+        <div><Label>Specialties (comma-separated)</Label><Input value={form.specialties} onChange={(e) => setForm({ ...form, specialties: e.target.value })} /></div>
+        <Button onClick={() => {
+          store.updateUser(user.id, {
+            full_name: form.full_name, email: form.email, phone: form.phone,
+            bio: form.bio, specialties: form.specialties.split(",").map((s) => s.trim()).filter(Boolean),
+          });
+          toast.success("Profile saved");
+        }}>Save profile</Button>
+      </CardContent>
+    </Card>
+  );
+}
