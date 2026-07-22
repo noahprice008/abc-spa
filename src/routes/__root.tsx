@@ -79,12 +79,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Abc Spa — Luxury Wellness Sanctuary" },
-      { name: "description", content: "Book restorative treatments at Abc Spa. Massage, facials, aromatherapy and more." },
+      { name: "description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
       { name: "author", content: "Abc Spa" },
       { property: "og:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
-      { property: "og:description", content: "Book restorative treatments at Abc Spa." },
+      { property: "og:description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
+      { name: "twitter:description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6c9222fd-079e-4a8b-90ad-92c121880038/id-preview-9d314610--58d92f63-c25d-4549-aa42-b8276439982b.lovable.app-1784747975191.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6c9222fd-079e-4a8b-90ad-92c121880038/id-preview-9d314610--58d92f63-c25d-4549-aa42-b8276439982b.lovable.app-1784747975191.png" },
     ],
     links: [
       {

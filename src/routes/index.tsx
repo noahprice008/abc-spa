@@ -12,7 +12,7 @@ export const Route = createFileRoute("/")({
       { title: "Abc Spa — Luxury Wellness Sanctuary" },
       { name: "description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
       { property: "og:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
-      { property: "og:description", content: "Book restorative treatments at Abc Spa." },
+      { property: "og:description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
     ],
   }),
   component: Landing,
