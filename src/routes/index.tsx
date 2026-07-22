@@ -1,24 +1,143 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Clock, Leaf, Sparkles, Star } from "lucide-react";
+import heroImg from "@/assets/spa-hero.jpg";
+import { SiteHeader } from "@/components/spa/SiteHeader";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useSpaStore } from "@/lib/spa-store";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Abc Spa — Luxury Wellness Sanctuary" },
+      { name: "description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
+      { property: "og:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
+      { property: "og:description", content: "Book restorative treatments at Abc Spa." },
+    ],
+  }),
+  component: Landing,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const testimonials = [
+  { name: "Olivia M.", quote: "The most restorative hour I've spent in years. Every detail felt considered." },
+  { name: "Daniel R.", quote: "Booking was effortless and the therapists are world class." },
+  { name: "Priya S.", quote: "A true sanctuary. I leave lighter every single visit." },
+];
+
+function Landing() {
+  const treatments = useSpaStore((s) => s.treatments.filter((t) => t.active).slice(0, 6));
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen">
+      <SiteHeader />
+
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={heroImg} alt="Abc Spa interior" className="h-full w-full object-cover" width={1600} height={1000} />
+          <div className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
+        </div>
+        <div className="relative mx-auto max-w-7xl px-6 py-32 sm:py-40 lg:py-48">
+          <div className="max-w-2xl text-primary-foreground">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs uppercase tracking-[0.2em] backdrop-blur">
+              <Sparkles className="h-3 w-3" /> Est. Wellness Sanctuary
+            </div>
+            <h1 className="font-serif text-5xl leading-tight sm:text-6xl lg:text-7xl">
+              A quiet ritual for the modern soul.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg text-white/85">
+              Restorative bodywork, botanical facials, and aromatherapy — thoughtfully guided by our
+              collective of expert therapists.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="rounded-full">
+                <Link to="/customer">
+                  Book a treatment <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="rounded-full border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white">
+                <Link to="/treatments">Browse the menu</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Treatments */}
+      <section className="mx-auto max-w-7xl px-6 py-24">
+        <div className="mb-12 flex items-end justify-between">
+          <div>
+            <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">Signature Menu</div>
+            <h2 className="mt-2 font-serif text-4xl sm:text-5xl">Treatments</h2>
+          </div>
+          <Link to="/treatments" className="hidden text-sm text-primary hover:underline sm:inline">View all</Link>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {treatments.map((t) => (
+            <Card key={t.id} className="group border-border/60 bg-card shadow-none transition hover:-translate-y-1 hover:shadow-[var(--shadow-luxe)]">
+              <CardContent className="p-6">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">
+                  <Leaf className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 font-serif text-2xl">{t.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{t.description}</p>
+                <div className="mt-6 flex items-center justify-between border-t border-border/60 pt-4 text-sm">
+                  <span className="inline-flex items-center gap-1 text-muted-foreground">
+                    <Clock className="h-3.5 w-3.5" /> {t.duration_minutes} min
+                  </span>
+                  <span className="font-serif text-lg text-[color:var(--gold)]">${t.price}</span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* About */}
+      <section className="border-y border-border/60 bg-secondary/40">
+        <div className="mx-auto grid max-w-7xl gap-12 px-6 py-24 lg:grid-cols-2 lg:items-center">
+          <div>
+            <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">Our Philosophy</div>
+            <h2 className="mt-2 font-serif text-4xl sm:text-5xl">Slow, intentional care.</h2>
+            <p className="mt-6 text-muted-foreground">
+              Abc Spa is a small collective of independent therapists brought together under one calm roof.
+              We keep our schedule intentionally light — one guest, one therapist, one hour at a time — so every
+              ritual gets our full attention.
+            </p>
+            <ul className="mt-8 space-y-3 text-sm">
+              {["Organic, small-batch product apothecary", "Hourly appointments, 9am – 5pm daily", "Independent, expertly-vetted therapists"].map((x) => (
+                <li key={x} className="flex items-center gap-3">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--gold)]" /> {x}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {testimonials.map((t) => (
+              <Card key={t.name} className="border-border/60 bg-background shadow-none">
+                <CardContent className="p-6">
+                  <div className="flex gap-0.5 text-[color:var(--gold)]">
+                    {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />)}
+                  </div>
+                  <p className="mt-3 font-serif text-lg leading-snug">"{t.quote}"</p>
+                  <div className="mt-4 text-xs uppercase tracking-widest text-muted-foreground">{t.name}</div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="mx-auto max-w-7xl px-6 py-12 text-sm text-muted-foreground">
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-border/60 pt-8 sm:flex-row">
+          <div>© {new Date().getFullYear()} Abc Spa · A wellness sanctuary</div>
+          <div className="flex gap-6">
+            <Link to="/customer" className="hover:text-foreground">Customer</Link>
+            <Link to="/therapist" className="hover:text-foreground">Therapists</Link>
+            <Link to="/admin" className="hover:text-foreground">Admin</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

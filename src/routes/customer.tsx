@@ -1,0 +1,364 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { format } from "date-fns";
+import { CalendarDays, CheckCircle2, Clock, Sparkles, User as UserIcon, X } from "lucide-react";
+import { SiteHeader } from "@/components/spa/SiteHeader";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Calendar } from "@/components/ui/calendar";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import {
+  availableTherapistsAt,
+  currentUser,
+  formatHour,
+  HOUR_SLOTS,
+  store,
+  useSpaStore,
+  type User,
+} from "@/lib/spa-store";
+
+export const Route = createFileRoute("/customer")({
+  head: () => ({
+    meta: [
+      { title: "Customer Portal · Abc Spa" },
+      { name: "description", content: "Book your next treatment and manage upcoming appointments at Abc Spa." },
+      { property: "og:title", content: "Customer Portal · Abc Spa" },
+      { property: "og:description", content: "Book treatments and manage appointments." },
+    ],
+  }),
+  component: CustomerPortal,
+});
+
+function CustomerPortal() {
+  const user = useSpaStore(currentUser);
+  if (!user || user.role !== "customer") return <AuthGate />;
+  return (
+    <div className="min-h-screen bg-secondary/30">
+      <SiteHeader />
+      <section className="mx-auto max-w-6xl px-6 py-12">
+        <div className="mb-8">
+          <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">Welcome back</div>
+          <h1 className="mt-1 font-serif text-4xl">Hello, {user.full_name.split(" ")[0]}</h1>
+        </div>
+        <Tabs defaultValue="book">
+          <TabsList className="mb-6">
+            <TabsTrigger value="book">Book a treatment</TabsTrigger>
+            <TabsTrigger value="dashboard">My appointments</TabsTrigger>
+            <TabsTrigger value="profile">Profile</TabsTrigger>
+          </TabsList>
+          <TabsContent value="book"><BookingWizard user={user} /></TabsContent>
+          <TabsContent value="dashboard"><CustomerDashboard user={user} /></TabsContent>
+          <TabsContent value="profile"><ProfileForm user={user} /></TabsContent>
+        </Tabs>
+      </section>
+    </div>
+  );
+}
+
+function AuthGate() {
+  const users = useSpaStore((s) => s.users);
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [form, setForm] = useState({ email: "", full_name: "", phone: "" });
+
+  return (
+    <div className="min-h-screen bg-secondary/30">
+      <SiteHeader />
+      <div className="mx-auto max-w-md px-6 py-16">
+        <Card className="border-border/60 shadow-none">
+          <CardHeader>
+            <CardTitle className="font-serif text-3xl">{mode === "in" ? "Welcome back" : "Create account"}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {mode === "in" ? (
+              <div className="space-y-2">
+                <p className="text-sm text-muted-foreground">Select a demo customer to continue:</p>
+                {users.filter((u) => u.role === "customer").map((u) => (
+                  <Button key={u.id} variant="outline" className="w-full justify-start" onClick={() => store.signIn(u.id)}>
+                    <UserIcon className="mr-2 h-4 w-4" /> {u.full_name} · {u.email}
+                  </Button>
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="name">Full name</Label>
+                  <Input id="name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="email">Email</Label>
+                  <Input id="email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="phone">Phone</Label>
+                  <Input id="phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                </div>
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    if (!form.email || !form.full_name) return toast.error("Name and email required");
+                    store.signUp({ ...form, role: "customer" });
+                    toast.success("Account created");
+                  }}
+                >
+                  Create account
+                </Button>
+              </div>
+            )}
+            <button className="text-xs text-muted-foreground underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+              {mode === "in" ? "Need an account? Sign up" : "Have an account? Sign in"}
+            </button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function BookingWizard({ user }: { user: User }) {
+  const state = useSpaStore((s) => s);
+  const [step, setStep] = useState(1);
+  const [treatmentId, setTreatmentId] = useState<string | null>(null);
+  const [date, setDate] = useState<Date | undefined>();
+  const [hour, setHour] = useState<number | null>(null);
+  const [therapistId, setTherapistId] = useState<string | null>(null);
+
+  const treatment = state.treatments.find((t) => t.id === treatmentId);
+  const dateStr = date ? format(date, "yyyy-MM-dd") : null;
+
+  const availabilityBySlot = useMemo(() => {
+    if (!dateStr) return {} as Record<number, User[]>;
+    const map: Record<number, User[]> = {};
+    HOUR_SLOTS.forEach((h) => { map[h] = availableTherapistsAt(state, dateStr, h); });
+    return map;
+  }, [state, dateStr]);
+
+  const therapistsForHour = hour != null ? availabilityBySlot[hour] ?? [] : [];
+
+  const confirm = () => {
+    if (!treatment || !dateStr || hour == null) return;
+    const chosen = therapistId ?? therapistsForHour[0]?.id;
+    if (!chosen) return toast.error("No therapist available");
+    store.createBooking({ customer_id: user.id, therapist_id: chosen, treatment_id: treatment.id, date: dateStr, hour_slot: hour });
+    toast.success("Booking confirmed");
+    setStep(1); setTreatmentId(null); setDate(undefined); setHour(null); setTherapistId(null);
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <Card className="border-border/60 shadow-none">
+        <CardContent className="p-8">
+          <Stepper current={step} />
+          <div className="mt-8">
+            {step === 1 && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {state.treatments.filter((t) => t.active).map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => { setTreatmentId(t.id); setStep(2); }}
+                    className={cn(
+                      "rounded-xl border p-5 text-left transition hover:border-primary hover:bg-secondary/60",
+                      treatmentId === t.id ? "border-primary bg-secondary/60" : "border-border/60"
+                    )}
+                  >
+                    <div className="font-serif text-xl">{t.title}</div>
+                    <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
+                    <div className="mt-3 flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground"><Clock className="mr-1 inline h-3.5 w-3.5" />{t.duration_minutes} min</span>
+                      <span className="font-serif text-[color:var(--gold)]">${t.price}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+            {step === 2 && (
+              <div>
+                <h3 className="font-serif text-2xl">Choose a date</h3>
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  onSelect={(d) => { setDate(d); setHour(null); setTherapistId(null); if (d) setStep(3); }}
+                  disabled={{ before: new Date() }}
+                  className={cn("mt-4 rounded-lg border pointer-events-auto")}
+                />
+              </div>
+            )}
+            {step === 3 && date && (
+              <div>
+                <h3 className="font-serif text-2xl">Select time · {format(date, "EEEE, MMMM d")}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Only slots with an available therapist are enabled.</p>
+                <div className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-5">
+                  {HOUR_SLOTS.map((h) => {
+                    const avail = (availabilityBySlot[h] ?? []).length > 0;
+                    return (
+                      <button
+                        key={h}
+                        disabled={!avail}
+                        onClick={() => { setHour(h); setTherapistId(null); setStep(4); }}
+                        className={cn(
+                          "rounded-lg border px-3 py-3 text-sm transition",
+                          hour === h ? "border-primary bg-primary text-primary-foreground" :
+                          avail ? "border-border/60 hover:border-primary" :
+                          "cursor-not-allowed border-border/40 bg-muted/40 text-muted-foreground/60 line-through"
+                        )}
+                      >
+                        {formatHour(h)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {step === 4 && hour != null && (
+              <div>
+                <h3 className="font-serif text-2xl">Choose your therapist</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Or leave it to us to assign the best fit.</p>
+                <div className="mt-6 space-y-3">
+                  <button
+                    onClick={() => { setTherapistId(null); setStep(5); }}
+                    className={cn("w-full rounded-lg border p-4 text-left transition", therapistId === null ? "border-primary bg-secondary/60" : "border-border/60 hover:border-primary")}
+                  >
+                    <div className="flex items-center gap-2 font-serif text-lg"><Sparkles className="h-4 w-4 text-[color:var(--gold)]" /> Auto-assign a therapist</div>
+                    <p className="text-sm text-muted-foreground">We'll pair you with the best available specialist.</p>
+                  </button>
+                  {therapistsForHour.map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => { setTherapistId(t.id); setStep(5); }}
+                      className={cn("w-full rounded-lg border p-4 text-left transition", therapistId === t.id ? "border-primary bg-secondary/60" : "border-border/60 hover:border-primary")}
+                    >
+                      <div className="font-serif text-lg">{t.full_name}</div>
+                      <p className="text-sm text-muted-foreground">{t.bio}</p>
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {(t.specialties ?? []).map((s) => <Badge key={s} variant="secondary">{s}</Badge>)}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {step === 5 && (
+              <div className="rounded-xl border border-border/60 bg-secondary/40 p-6">
+                <div className="flex items-center gap-2 text-[color:var(--gold)]">
+                  <CheckCircle2 className="h-5 w-5" /> <span className="text-xs uppercase tracking-[0.2em]">Confirm & book</span>
+                </div>
+                <h3 className="mt-2 font-serif text-3xl">Ready when you are.</h3>
+                <dl className="mt-6 space-y-2 text-sm">
+                  <Row k="Treatment" v={treatment?.title ?? ""} />
+                  <Row k="Date" v={date ? format(date, "EEEE, MMMM d, yyyy") : ""} />
+                  <Row k="Time" v={hour != null ? formatHour(hour) : ""} />
+                  <Row k="Therapist" v={therapistId ? state.users.find((u) => u.id === therapistId)?.full_name ?? "" : "Auto-assign"} />
+                  <Row k="Total" v={`$${treatment?.price ?? 0}`} />
+                </dl>
+                <div className="mt-6 flex gap-2">
+                  <Button className="rounded-full" onClick={confirm}>Confirm booking</Button>
+                  <Button variant="ghost" onClick={() => setStep(1)}>Start over</Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="h-fit border-border/60 shadow-none">
+        <CardHeader><CardTitle className="font-serif text-2xl">Your selection</CardTitle></CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <Summary label="Treatment" value={treatment?.title ?? "—"} />
+          <Summary label="Date" value={date ? format(date, "PPP") : "—"} />
+          <Summary label="Time" value={hour != null ? formatHour(hour) : "—"} />
+          <Summary label="Therapist" value={therapistId ? state.users.find((u) => u.id === therapistId)?.full_name ?? "—" : hour != null ? "Auto-assign" : "—"} />
+          <div className="mt-4 border-t border-border/60 pt-4 font-serif text-2xl text-[color:var(--gold)]">
+            {treatment ? `$${treatment.price}` : "—"}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return <div className="flex justify-between border-b border-border/40 pb-2"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>;
+}
+function Summary({ label, value }: { label: string; value: string }) {
+  return <div className="flex justify-between"><span className="text-muted-foreground">{label}</span><span className="font-medium">{value}</span></div>;
+}
+
+function Stepper({ current }: { current: number }) {
+  const steps = ["Treatment", "Date", "Time", "Therapist", "Confirm"];
+  return (
+    <div className="flex items-center gap-2 overflow-x-auto">
+      {steps.map((s, i) => (
+        <div key={s} className="flex items-center gap-2">
+          <div className={cn("flex h-7 w-7 items-center justify-center rounded-full text-xs", i + 1 <= current ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{i + 1}</div>
+          <span className={cn("text-sm", i + 1 === current ? "font-medium text-foreground" : "text-muted-foreground")}>{s}</span>
+          {i < steps.length - 1 && <div className="h-px w-8 bg-border" />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CustomerDashboard({ user }: { user: User }) {
+  const state = useSpaStore((s) => s);
+  const mine = state.bookings.filter((b) => b.customer_id === user.id).sort((a, b) => (a.date + a.hour_slot).localeCompare(b.date + String(b.hour_slot)));
+  const upcoming = mine.filter((b) => b.status === "confirmed" && b.date >= new Date().toISOString().slice(0, 10));
+  const past = mine.filter((b) => !upcoming.includes(b));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Card className="border-border/60 shadow-none">
+        <CardHeader><CardTitle className="font-serif text-2xl">Upcoming</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          {upcoming.length === 0 && <p className="text-sm text-muted-foreground">Nothing on the books yet.</p>}
+          {upcoming.map((b) => <BookingRow key={b.id} b={b} onCancel={() => { store.cancelBooking(b.id); toast.success("Booking cancelled"); }} />)}
+        </CardContent>
+      </Card>
+      <Card className="border-border/60 shadow-none">
+        <CardHeader><CardTitle className="font-serif text-2xl">History</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          {past.length === 0 && <p className="text-sm text-muted-foreground">No history yet.</p>}
+          {past.map((b) => <BookingRow key={b.id} b={b} />)}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function BookingRow({ b, onCancel }: { b: import("@/lib/spa-store").Booking; onCancel?: () => void }) {
+  const state = useSpaStore((s) => s);
+  const t = state.treatments.find((x) => x.id === b.treatment_id);
+  const th = state.users.find((x) => x.id === b.therapist_id);
+  return (
+    <div className="flex items-center justify-between rounded-lg border border-border/60 p-4">
+      <div>
+        <div className="font-serif text-lg">{t?.title}</div>
+        <div className="text-xs text-muted-foreground">
+          <CalendarDays className="mr-1 inline h-3 w-3" />{b.date} · {formatHour(b.hour_slot)} · with {th?.full_name}
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <Badge variant={b.status === "confirmed" ? "default" : b.status === "completed" ? "secondary" : "outline"}>{b.status}</Badge>
+        {onCancel && <Button size="sm" variant="ghost" onClick={onCancel}><X className="mr-1 h-3 w-3" />Cancel</Button>}
+      </div>
+    </div>
+  );
+}
+
+function ProfileForm({ user }: { user: User }) {
+  const [form, setForm] = useState({ full_name: user.full_name, email: user.email, phone: user.phone });
+  return (
+    <Card className="max-w-xl border-border/60 shadow-none">
+      <CardHeader><CardTitle className="font-serif text-2xl">Your profile</CardTitle></CardHeader>
+      <CardContent className="space-y-3">
+        <div><Label>Full name</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
+        <div><Label>Email</Label><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+        <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+        <Button onClick={() => { store.updateUser(user.id, form); toast.success("Profile updated"); }}>Save</Button>
+      </CardContent>
+    </Card>
+  );
+}
