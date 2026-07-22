@@ -1,0 +1,304 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { addDays, format, startOfWeek } from "date-fns";
+import { Activity, CalendarRange, CheckCircle2, DollarSign, Plus, Users, XCircle } from "lucide-react";
+import { SiteHeader } from "@/components/spa/SiteHeader";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import {
+  availableTherapistsAt,
+  currentUser,
+  formatHour,
+  HOUR_SLOTS,
+  store,
+  useSpaStore,
+} from "@/lib/spa-store";
+
+export const Route = createFileRoute("/admin")({
+  head: () => ({
+    meta: [
+      { title: "Admin · Abc Spa" },
+      { name: "description", content: "Manage bookings, therapists and treatments at Abc Spa." },
+      { property: "og:title", content: "Admin · Abc Spa" },
+      { property: "og:description", content: "Master calendar, therapist approvals and treatment CRUD." },
+    ],
+  }),
+  component: AdminPortal,
+});
+
+function AdminPortal() {
+  const user = useSpaStore(currentUser);
+  const admins = useSpaStore((s) => s.users.filter((u) => u.role === "admin"));
+  if (!user || user.role !== "admin") {
+    return (
+      <div className="min-h-screen bg-secondary/30">
+        <SiteHeader />
+        <div className="mx-auto max-w-md px-6 py-16">
+          <Card className="border-border/60 shadow-none">
+            <CardHeader><CardTitle className="font-serif text-3xl">Admin sign in</CardTitle></CardHeader>
+            <CardContent className="space-y-2">
+              {admins.map((u) => (
+                <Button key={u.id} variant="outline" className="w-full justify-start" onClick={() => store.signIn(u.id)}>
+                  {u.full_name} · {u.email}
+                </Button>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="min-h-screen bg-secondary/30">
+      <SiteHeader />
+      <section className="mx-auto max-w-7xl px-6 py-12">
+        <div className="mb-8">
+          <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">Management</div>
+          <h1 className="mt-1 font-serif text-4xl">Operations dashboard</h1>
+        </div>
+        <Tabs defaultValue="overview">
+          <TabsList className="mb-6">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="calendar">Master calendar</TabsTrigger>
+            <TabsTrigger value="therapists">Therapists</TabsTrigger>
+            <TabsTrigger value="treatments">Treatments</TabsTrigger>
+          </TabsList>
+          <TabsContent value="overview"><Overview /></TabsContent>
+          <TabsContent value="calendar"><MasterCalendar /></TabsContent>
+          <TabsContent value="therapists"><TherapistManagement /></TabsContent>
+          <TabsContent value="treatments"><TreatmentManagement /></TabsContent>
+        </Tabs>
+      </section>
+    </div>
+  );
+}
+
+function Overview() {
+  const state = useSpaStore((s) => s);
+  const today = new Date().toISOString().slice(0, 10);
+  const weekAgo = format(addDays(new Date(), -7), "yyyy-MM-dd");
+  const active = state.bookings.filter((b) => b.status !== "cancelled");
+  const todaysBookings = active.filter((b) => b.date === today);
+  const weekBookings = active.filter((b) => b.date >= weekAgo);
+  const revenue = active.reduce((s, b) => s + (state.treatments.find((t) => t.id === b.treatment_id)?.price ?? 0), 0);
+  const activeTherapists = state.users.filter((u) => u.role === "therapist" && u.approved).length;
+  const totalSlotsWeek = 7 * HOUR_SLOTS.length * activeTherapists;
+  const fill = totalSlotsWeek === 0 ? 0 : Math.round((weekBookings.length / totalSlotsWeek) * 100);
+  return (
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <Kpi title="Today's bookings" value={String(todaysBookings.length)} icon={<CalendarRange className="h-4 w-4" />} />
+      <Kpi title="Bookings · 7d" value={String(weekBookings.length)} icon={<Activity className="h-4 w-4" />} />
+      <Kpi title="Revenue" value={`$${revenue.toLocaleString()}`} icon={<DollarSign className="h-4 w-4" />} />
+      <Kpi title="Fill rate" value={`${fill}%`} icon={<Users className="h-4 w-4" />} />
+      <Card className="border-border/60 shadow-none md:col-span-2 lg:col-span-4">
+        <CardHeader><CardTitle className="font-serif text-2xl">Recent bookings</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          {active.slice(-6).reverse().map((b) => {
+            const t = state.treatments.find((x) => x.id === b.treatment_id);
+            const c = state.users.find((x) => x.id === b.customer_id);
+            const th = state.users.find((x) => x.id === b.therapist_id);
+            return (
+              <div key={b.id} className="flex items-center justify-between rounded-lg border border-border/60 p-3 text-sm">
+                <div className="font-medium">{t?.title}</div>
+                <div className="text-muted-foreground">{c?.full_name} · {th?.full_name}</div>
+                <div className="text-muted-foreground">{b.date} · {formatHour(b.hour_slot)}</div>
+                <Badge variant="secondary">{b.status}</Badge>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function Kpi({ title, value, icon }: { title: string; value: string; icon: React.ReactNode }) {
+  return (
+    <Card className="border-border/60 shadow-none">
+      <CardContent className="p-6">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">{icon}{title}</div>
+        <div className="mt-2 font-serif text-4xl text-[color:var(--gold)]">{value}</div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function MasterCalendar() {
+  const state = useSpaStore((s) => s);
+  const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
+  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart]);
+  const therapists = state.users.filter((u) => u.role === "therapist" && u.approved);
+
+  return (
+    <Card className="border-border/60 shadow-none">
+      <CardHeader className="flex flex-row items-center justify-between">
+        <CardTitle className="font-serif text-2xl">Master booking calendar</CardTitle>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, -7))}>‹ Prev</Button>
+          <div className="text-sm text-muted-foreground">{format(weekStart, "MMM d")} – {format(addDays(weekStart, 6), "MMM d")}</div>
+          <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, 7))}>Next ›</Button>
+        </div>
+      </CardHeader>
+      <CardContent className="overflow-x-auto">
+        <table className="w-full min-w-[900px] border-separate border-spacing-1">
+          <thead>
+            <tr>
+              <th></th>
+              {days.map((d) => (
+                <th key={d.toISOString()} className="text-center text-xs font-medium">
+                  <div>{format(d, "EEE")}</div>
+                  <div className="text-muted-foreground">{format(d, "MMM d")}</div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {HOUR_SLOTS.map((h) => (
+              <tr key={h}>
+                <td className="pr-2 text-right text-xs text-muted-foreground">{formatHour(h)}</td>
+                {days.map((d) => {
+                  const ds = format(d, "yyyy-MM-dd");
+                  const cellBookings = state.bookings.filter((b) => b.date === ds && b.hour_slot === h && b.status !== "cancelled");
+                  const avail = availableTherapistsAt(state, ds, h);
+                  return (
+                    <td key={ds} className="align-top">
+                      <div className={cn(
+                        "min-h-[64px] rounded-md border p-1.5 text-xs",
+                        cellBookings.length > 0 ? "border-primary/40 bg-primary/5" :
+                        avail.length > 0 ? "border-border/60 bg-background" :
+                        "border-border/40 bg-muted/40 text-muted-foreground"
+                      )}>
+                        {cellBookings.map((b) => {
+                          const t = state.treatments.find((x) => x.id === b.treatment_id);
+                          const c = state.users.find((x) => x.id === b.customer_id);
+                          const th = state.users.find((x) => x.id === b.therapist_id);
+                          return (
+                            <div key={b.id} className="mb-1 rounded bg-primary/10 p-1">
+                              <div className="truncate font-medium">{c?.full_name}</div>
+                              <div className="truncate text-[10px] text-muted-foreground">{t?.title}</div>
+                              <div className="mt-1 flex items-center justify-between">
+                                <Select
+                                  value={b.therapist_id}
+                                  onValueChange={(v) => { store.updateBooking(b.id, { therapist_id: v }); toast.success("Reassigned"); }}
+                                >
+                                  <SelectTrigger className="h-6 text-[10px]"><SelectValue /></SelectTrigger>
+                                  <SelectContent>
+                                    {therapists.map((tt) => <SelectItem key={tt.id} value={tt.id}>{tt.full_name}</SelectItem>)}
+                                  </SelectContent>
+                                </Select>
+                                <button className="ml-1 text-muted-foreground hover:text-destructive" onClick={() => { store.cancelBooking(b.id); toast.success("Cancelled"); }} aria-label="Cancel">
+                                  <XCircle className="h-3 w-3" />
+                                </button>
+                              </div>
+                              <div className="mt-0.5 text-[9px] text-muted-foreground">w/ {th?.full_name}</div>
+                            </div>
+                          );
+                        })}
+                        {cellBookings.length === 0 && (
+                          <div className="text-[10px]">{avail.length > 0 ? `${avail.length} avail.` : "—"}</div>
+                        )}
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </CardContent>
+    </Card>
+  );
+}
+
+function TherapistManagement() {
+  const state = useSpaStore((s) => s);
+  const therapists = state.users.filter((u) => u.role === "therapist");
+  return (
+    <Card className="border-border/60 shadow-none">
+      <CardHeader><CardTitle className="font-serif text-2xl">Freelance therapists</CardTitle></CardHeader>
+      <CardContent className="space-y-3">
+        {therapists.map((t) => {
+          const submitted = state.availability.filter((a) => a.therapist_id === t.id).length;
+          const completed = state.bookings.filter((b) => b.therapist_id === t.id && b.status === "completed");
+          const payout = completed.reduce((sum, b) => sum + (state.treatments.find((x) => x.id === b.treatment_id)?.price ?? 0) * 0.6, 0);
+          return (
+            <div key={t.id} className="flex flex-col gap-3 rounded-lg border border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="font-serif text-lg">{t.full_name}</div>
+                <div className="text-xs text-muted-foreground">{t.email} · {(t.specialties ?? []).join(", ") || "No specialties set"}</div>
+                <div className="mt-1 text-xs text-muted-foreground">Availability slots submitted: {submitted} · Completed: {completed.length} · Est. payout: ${payout.toFixed(0)}</div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Badge variant={t.approved ? "default" : "outline"}>{t.approved ? "Approved" : "Pending"}</Badge>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">Active</span>
+                  <Switch checked={!!t.approved} onCheckedChange={(v) => { store.approveTherapist(t.id, v); toast.success(v ? "Therapist approved" : "Therapist deactivated"); }} />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}
+
+function TreatmentManagement() {
+  const treatments = useSpaStore((s) => s.treatments);
+  const [form, setForm] = useState({ title: "", description: "", duration_minutes: 60, price: 100 });
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <Card className="border-border/60 shadow-none">
+        <CardHeader><CardTitle className="font-serif text-2xl">All treatments</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          {treatments.map((t) => (
+            <div key={t.id} className="flex flex-col gap-2 rounded-lg border border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <div className="font-serif text-lg">{t.title}</div>
+                  {!t.active && <Badge variant="outline">Disabled</Badge>}
+                </div>
+                <div className="text-xs text-muted-foreground">{t.description}</div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Input type="number" value={t.price} onChange={(e) => store.updateTreatment(t.id, { price: Number(e.target.value) })} className="w-24" />
+                <Switch checked={t.active} onCheckedChange={(v) => store.updateTreatment(t.id, { active: v })} />
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+      <Card className="h-fit border-border/60 shadow-none">
+        <CardHeader><CardTitle className="font-serif text-xl">Add treatment</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <div><Label>Title</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+          <div><Label>Description</Label><Textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+          <div className="grid grid-cols-2 gap-2">
+            <div><Label>Minutes</Label><Input type="number" value={form.duration_minutes} onChange={(e) => setForm({ ...form, duration_minutes: Number(e.target.value) })} /></div>
+            <div><Label>Price ($)</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} /></div>
+          </div>
+          <Button className="w-full" onClick={() => {
+            if (!form.title) return toast.error("Title required");
+            store.addTreatment({ ...form, active: true });
+            setForm({ title: "", description: "", duration_minutes: 60, price: 100 });
+            toast.success("Treatment added");
+          }}>
+            <Plus className="mr-2 h-4 w-4" /> Add
+          </Button>
+          <div className="pt-2 text-xs text-muted-foreground"><CheckCircle2 className="mr-1 inline h-3 w-3" /> Changes save instantly</div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
