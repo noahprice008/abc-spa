@@ -60,11 +60,19 @@ const dstr = (offset: number) => {
 };
 
 const seedUsers: User[] = [
+  { id: "u_admin_noah", email: "noahprice.ai@gmail.com", full_name: "Noah Price", phone: "+1 555 0001", role: "admin" },
   { id: "u_admin", email: "admin@abcspa.com", full_name: "Isabella Chen", phone: "+1 555 0100", role: "admin" },
   { id: "u_cust", email: "sarah@example.com", full_name: "Sarah Johnson", phone: "+1 555 0110", role: "customer" },
+  { id: "u_c2", email: "emma.wright@example.com", full_name: "Emma Wright", phone: "+1 555 0111", role: "customer" },
+  { id: "u_c3", email: "michael.tan@example.com", full_name: "Michael Tan", phone: "+1 555 0112", role: "customer" },
+  { id: "u_c4", email: "olivia.diaz@example.com", full_name: "Olivia Diaz", phone: "+1 555 0113", role: "customer" },
+  { id: "u_c5", email: "james.kim@example.com", full_name: "James Kim", phone: "+1 555 0114", role: "customer" },
+  { id: "u_c6", email: "sophia.lee@example.com", full_name: "Sophia Lee", phone: "+1 555 0115", role: "customer" },
   { id: "u_t1", email: "amelia@abcspa.com", full_name: "Amelia Rivers", phone: "+1 555 0201", role: "therapist", bio: "10 years of holistic bodywork.", specialties: ["Deep Tissue", "Aromatherapy"], approved: true },
   { id: "u_t2", email: "noah@abcspa.com", full_name: "Noah Bennett", phone: "+1 555 0202", role: "therapist", bio: "Certified esthetician and facialist.", specialties: ["Signature Facial", "Hot Stone"], approved: true },
-  { id: "u_t3", email: "lily@abcspa.com", full_name: "Lily Park", phone: "+1 555 0203", role: "therapist", bio: "Prenatal & Swedish massage specialist.", specialties: ["Swedish Massage", "Prenatal"], approved: false },
+  { id: "u_t3", email: "lily@abcspa.com", full_name: "Lily Park", phone: "+1 555 0203", role: "therapist", bio: "Prenatal & Swedish massage specialist.", specialties: ["Swedish Massage", "Prenatal"], approved: true },
+  { id: "u_t4", email: "mia@abcspa.com", full_name: "Mia Suzuki", phone: "+1 555 0204", role: "therapist", bio: "Shiatsu and reflexology expert.", specialties: ["Shiatsu", "Reflexology"], approved: true },
+  { id: "u_t5", email: "ethan@abcspa.com", full_name: "Ethan Cole", phone: "+1 555 0205", role: "therapist", bio: "Sports massage specialist.", specialties: ["Sports", "Deep Tissue"], approved: true },
 ];
 
 const seedTreatments: Treatment[] = [
@@ -77,7 +85,7 @@ const seedTreatments: Treatment[] = [
 ];
 
 const seedAvailability: Availability[] = [];
-["u_t1", "u_t2"].forEach((tid) => {
+["u_t1", "u_t2", "u_t3", "u_t4", "u_t5"].forEach((tid) => {
   for (let d = 0; d < 7; d++) {
     for (let h = 9; h <= 17; h++) {
       if ((h + d) % 3 !== 0) {
@@ -87,12 +95,36 @@ const seedAvailability: Availability[] = [];
   }
 });
 
-const seedBookings: Booking[] = [
-  { id: uid(), customer_id: "u_cust", therapist_id: "u_t1", treatment_id: "t_deep", date: dstr(1), hour_slot: 10, status: "confirmed", created_at: new Date().toISOString() },
-  { id: uid(), customer_id: "u_cust", therapist_id: "u_t2", treatment_id: "t_facial", date: dstr(-3), hour_slot: 14, status: "completed", created_at: new Date().toISOString() },
-];
+const seedBookings: Booking[] = (() => {
+  const customers = ["u_cust", "u_c2", "u_c3", "u_c4", "u_c5", "u_c6"];
+  const therapistIds = ["u_t1", "u_t2", "u_t3", "u_t4", "u_t5"];
+  const treatmentIds = ["t_deep", "t_swed", "t_facial", "t_aroma", "t_stone", "t_pren"];
+  const arr: Booking[] = [];
+  const taken = new Set<string>();
+  let seed = 7;
+  const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (let i = 0; i < 18; i++) {
+    const dOff = Math.floor(rand() * 12) - 4;
+    const h = 9 + Math.floor(rand() * 9);
+    const tid = therapistIds[Math.floor(rand() * therapistIds.length)];
+    const key = `${tid}-${dOff}-${h}`;
+    if (taken.has(key)) continue;
+    taken.add(key);
+    arr.push({
+      id: uid(),
+      customer_id: customers[Math.floor(rand() * customers.length)],
+      therapist_id: tid,
+      treatment_id: treatmentIds[Math.floor(rand() * treatmentIds.length)],
+      date: dstr(dOff),
+      hour_slot: h,
+      status: dOff < 0 ? "completed" : "confirmed",
+      created_at: new Date().toISOString(),
+    });
+  }
+  return arr;
+})();
 
-const STORAGE_KEY = "abcspa.state.v1";
+const STORAGE_KEY = "abcspa.state.v2";
 
 function load(): State {
   if (typeof window === "undefined") {
@@ -157,6 +189,12 @@ export const store = {
   signUp(u: Omit<User, "id">) {
     const user: User = { ...u, id: uid() };
     state = { ...state, users: [...state.users, user], session: { userId: user.id } };
+    persist();
+    return user;
+  },
+  addUser(u: Omit<User, "id">) {
+    const user: User = { ...u, id: uid() };
+    state = { ...state, users: [...state.users, user] };
     persist();
     return user;
   },

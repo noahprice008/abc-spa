@@ -71,11 +71,13 @@ function AdminPortal() {
           <TabsList className="mb-6">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="calendar">Master calendar</TabsTrigger>
+            <TabsTrigger value="book">New booking</TabsTrigger>
             <TabsTrigger value="therapists">Therapists</TabsTrigger>
             <TabsTrigger value="treatments">Treatments</TabsTrigger>
           </TabsList>
           <TabsContent value="overview"><Overview /></TabsContent>
           <TabsContent value="calendar"><MasterCalendar /></TabsContent>
+          <TabsContent value="book"><NewBooking /></TabsContent>
           <TabsContent value="therapists"><TherapistManagement /></TabsContent>
           <TabsContent value="treatments"><TreatmentManagement /></TabsContent>
         </Tabs>
@@ -224,10 +226,12 @@ function MasterCalendar() {
 function TherapistManagement() {
   const state = useSpaStore((s) => s);
   const therapists = state.users.filter((u) => u.role === "therapist");
+  const [form, setForm] = useState({ full_name: "", email: "", phone: "", bio: "", specialties: "" });
   return (
-    <Card className="border-border/60 shadow-none">
-      <CardHeader><CardTitle className="font-serif text-2xl">Freelance therapists</CardTitle></CardHeader>
-      <CardContent className="space-y-3">
+    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <Card className="border-border/60 shadow-none">
+        <CardHeader><CardTitle className="font-serif text-2xl">Freelance therapists</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
         {therapists.map((t) => {
           const submitted = state.availability.filter((a) => a.therapist_id === t.id).length;
           const completed = state.bookings.filter((b) => b.therapist_id === t.id && b.status === "completed");
@@ -249,6 +253,115 @@ function TherapistManagement() {
             </div>
           );
         })}
+        </CardContent>
+      </Card>
+      <Card className="h-fit border-border/60 shadow-none">
+        <CardHeader><CardTitle className="font-serif text-xl">Add therapist</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <div><Label>Full name</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
+          <div><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+          <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+          <div><Label>Bio</Label><Textarea rows={3} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></div>
+          <div><Label>Specialties (comma separated)</Label><Input value={form.specialties} onChange={(e) => setForm({ ...form, specialties: e.target.value })} /></div>
+          <Button className="w-full" onClick={() => {
+            if (!form.full_name || !form.email) return toast.error("Name and email required");
+            store.addUser({
+              full_name: form.full_name,
+              email: form.email,
+              phone: form.phone,
+              role: "therapist",
+              bio: form.bio,
+              specialties: form.specialties.split(",").map((s) => s.trim()).filter(Boolean),
+              approved: true,
+            });
+            setForm({ full_name: "", email: "", phone: "", bio: "", specialties: "" });
+            toast.success("Therapist added");
+          }}>
+            <Plus className="mr-2 h-4 w-4" /> Add therapist
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function NewBooking() {
+  const state = useSpaStore((s) => s);
+  const customers = state.users.filter((u) => u.role === "customer");
+  const activeTreatments = state.treatments.filter((t) => t.active);
+  const [customerId, setCustomerId] = useState("");
+  const [treatmentId, setTreatmentId] = useState("");
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [hour, setHour] = useState<number | null>(null);
+  const [therapistId, setTherapistId] = useState("");
+
+  const available = hour != null ? availableTherapistsAt(state, date, hour) : [];
+
+  return (
+    <Card className="border-border/60 shadow-none">
+      <CardHeader><CardTitle className="font-serif text-2xl">Book on behalf of a customer</CardTitle></CardHeader>
+      <CardContent className="grid gap-4 md:grid-cols-2">
+        <div>
+          <Label>Customer</Label>
+          <Select value={customerId} onValueChange={setCustomerId}>
+            <SelectTrigger><SelectValue placeholder="Select customer" /></SelectTrigger>
+            <SelectContent>
+              {customers.map((c) => <SelectItem key={c.id} value={c.id}>{c.full_name} · {c.email}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label>Treatment</Label>
+          <Select value={treatmentId} onValueChange={setTreatmentId}>
+            <SelectTrigger><SelectValue placeholder="Select treatment" /></SelectTrigger>
+            <SelectContent>
+              {activeTreatments.map((t) => <SelectItem key={t.id} value={t.id}>{t.title} · ${t.price}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label>Date</Label>
+          <Input type="date" value={date} onChange={(e) => { setDate(e.target.value); setHour(null); setTherapistId(""); }} />
+        </div>
+        <div>
+          <Label>Hour</Label>
+          <Select value={hour?.toString() ?? ""} onValueChange={(v) => { setHour(Number(v)); setTherapistId(""); }}>
+            <SelectTrigger><SelectValue placeholder="Select time" /></SelectTrigger>
+            <SelectContent>
+              {HOUR_SLOTS.map((h) => <SelectItem key={h} value={String(h)}>{formatHour(h)}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="md:col-span-2">
+          <Label>Therapist</Label>
+          {hour == null ? (
+            <div className="text-xs text-muted-foreground">Pick a date and time first.</div>
+          ) : available.length === 0 ? (
+            <div className="text-xs text-destructive">No therapists available at this slot.</div>
+          ) : (
+            <Select value={therapistId} onValueChange={setTherapistId}>
+              <SelectTrigger><SelectValue placeholder="Select therapist" /></SelectTrigger>
+              <SelectContent>
+                {available.map((t) => <SelectItem key={t.id} value={t.id}>{t.full_name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
+        <div className="md:col-span-2">
+          <Button
+            className="w-full"
+            onClick={() => {
+              if (!customerId || !treatmentId || hour == null || !therapistId) {
+                return toast.error("Fill in all fields");
+              }
+              store.createBooking({ customer_id: customerId, therapist_id: therapistId, treatment_id: treatmentId, date, hour_slot: hour });
+              toast.success("Booking created");
+              setTreatmentId(""); setHour(null); setTherapistId("");
+            }}
+          >
+            <Plus className="mr-2 h-4 w-4" /> Create booking
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
