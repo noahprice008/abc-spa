@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStoreWithSelector } from "use-sync-external-store/shim/with-selector";
 
 export type Role = "customer" | "therapist" | "admin";
 export type BookingStatus = "confirmed" | "cancelled" | "completed";
@@ -120,11 +120,32 @@ function subscribe(l: () => void) {
   return () => listeners.delete(l);
 }
 
+function shallowEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || a === null || typeof b !== "object" || b === null) return false;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!Object.is(a[i], b[i])) return false;
+    return true;
+  }
+  const ak = Object.keys(a as object);
+  const bk = Object.keys(b as object);
+  if (ak.length !== bk.length) return false;
+  for (const k of ak) {
+    if (!Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k])) return false;
+  }
+  return true;
+}
+
+const getState = () => state;
+
 export function useSpaStore<T>(selector: (s: State) => T): T {
-  return useSyncExternalStore(
+  return useSyncExternalStoreWithSelector(
     subscribe,
-    () => selector(state),
-    () => selector(state),
+    getState,
+    getState,
+    selector,
+    shallowEqual,
   );
 }
 
