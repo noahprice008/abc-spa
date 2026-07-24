@@ -419,3 +419,64 @@ function TreatmentManagement() {
     </div>
   );
 }
+
+function LocksManagement() {
+  const locks = useSpaStore((s) => s.locks);
+  const [form, setForm] = useState({ start_date: "", end_date: "", reason: "" });
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <Card className="border-border/60 shadow-none">
+        <CardHeader>
+          <CardTitle className="font-serif text-2xl">Locked periods</CardTitle>
+          <p className="text-xs text-muted-foreground">Therapists cannot edit their availability for any date inside a locked period.</p>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {locks.length === 0 && (
+            <div className="rounded-lg border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground">
+              No periods are locked. Add one to freeze the roster for a specific window.
+            </div>
+          )}
+          {locks
+            .slice()
+            .sort((a, b) => a.start_date.localeCompare(b.start_date))
+            .map((l) => {
+              const active = today >= l.start_date && today <= l.end_date;
+              return (
+                <div key={l.id} className="flex items-center justify-between rounded-lg border border-border/60 p-4">
+                  <div>
+                    <div className="flex items-center gap-2 font-serif text-lg">
+                      <Lock className="h-4 w-4 text-[color:var(--gold)]" />
+                      {l.start_date} → {l.end_date}
+                      {active && <Badge variant="default" className="bg-[color:var(--gold)] text-[color:var(--accent-foreground)]">Active</Badge>}
+                    </div>
+                    {l.reason && <div className="mt-1 text-xs text-muted-foreground">{l.reason}</div>}
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => { store.removeLock(l.id); toast.success("Lock removed"); }}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              );
+            })}
+        </CardContent>
+      </Card>
+      <Card className="h-fit border-border/60 shadow-none">
+        <CardHeader><CardTitle className="font-serif text-xl">Lock a period</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <div><Label>Start date</Label><Input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} /></div>
+          <div><Label>End date</Label><Input type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} /></div>
+          <div><Label>Reason (optional)</Label><Textarea rows={2} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} placeholder="e.g. Renovation week" /></div>
+          <Button className="w-full" onClick={() => {
+            if (!form.start_date || !form.end_date) return toast.error("Choose start and end dates");
+            if (form.end_date < form.start_date) return toast.error("End date must be after start");
+            store.addLock(form.start_date, form.end_date, form.reason || undefined);
+            setForm({ start_date: "", end_date: "", reason: "" });
+            toast.success("Period locked");
+          }}>
+            <Lock className="mr-2 h-4 w-4" /> Lock period
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
