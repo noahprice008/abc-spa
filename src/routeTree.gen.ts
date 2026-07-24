@@ -13,6 +13,7 @@ import { Route as TreatmentsRouteImport } from './routes/treatments'
 import { Route as TherapistRouteImport } from './routes/therapist'
 import { Route as CustomerRouteImport } from './routes/customer'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as IndexRouteImport } from './routes/index'
 
 const TreatmentsRoute = TreatmentsRouteImport.update({
   id: '/treatments',
@@ -34,14 +35,21 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/customer': typeof CustomerRoute
   '/therapist': typeof TherapistRoute
   '/treatments': typeof TreatmentsRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/customer': typeof CustomerRoute
   '/therapist': typeof TherapistRoute
@@ -49,6 +57,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/customer': typeof CustomerRoute
   '/therapist': typeof TherapistRoute
@@ -56,13 +65,14 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/admin' | '/customer' | '/therapist' | '/treatments'
+  fullPaths: '/' | '/admin' | '/customer' | '/therapist' | '/treatments'
   fileRoutesByTo: FileRoutesByTo
-  to: '/admin' | '/customer' | '/therapist' | '/treatments'
-  id: '__root__' | '/admin' | '/customer' | '/therapist' | '/treatments'
+  to: '/' | '/admin' | '/customer' | '/therapist' | '/treatments'
+  id: '__root__' | '/' | '/admin' | '/customer' | '/therapist' | '/treatments'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   CustomerRoute: typeof CustomerRoute
   TherapistRoute: typeof TherapistRoute
@@ -99,10 +109,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   CustomerRoute: CustomerRoute,
   TherapistRoute: TherapistRoute,
