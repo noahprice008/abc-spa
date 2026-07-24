@@ -16,6 +16,8 @@ import {
   currentUser,
   formatHour,
   HOUR_SLOTS,
+  hasConfirmedWeek,
+  isDateLocked,
   store,
   useSpaStore,
   type User,
@@ -99,8 +101,16 @@ function AvailabilityGrid({ user }: { user: User }) {
   const isOn = (date: string, hour: number) =>
     state.availability.some((a) => a.therapist_id === user.id && a.date === date && a.hour_slot === hour);
 
+  const weekStartStr = format(weekStart, "yyyy-MM-dd");
+  const nextWeekStart = format(addDays(new Date(), 7 - ((new Date().getDay() + 6) % 7)), "yyyy-MM-dd");
+  const confirmed = hasConfirmedWeek(state, user.id, weekStartStr);
+  const lockedDays = days.map((d) => isDateLocked(state, format(d, "yyyy-MM-dd")));
+  const anyLocked = lockedDays.some(Boolean);
+
   const bulk = (on: boolean) => {
-    const entries = days.flatMap((d) => HOUR_SLOTS.map((h) => ({ date: format(d, "yyyy-MM-dd"), hour_slot: h })));
+    const entries = days
+      .filter((d) => !isDateLocked(state, format(d, "yyyy-MM-dd")))
+      .flatMap((d) => HOUR_SLOTS.map((h) => ({ date: format(d, "yyyy-MM-dd"), hour_slot: h })));
     store.bulkSetAvailability(user.id, entries, on);
     toast.success(on ? "Week set fully available" : "Week cleared");
   };
@@ -116,19 +126,37 @@ function AvailabilityGrid({ user }: { user: User }) {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="mb-4 flex gap-2">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => bulk(true)}>Mark all available</Button>
           <Button size="sm" variant="ghost" onClick={() => bulk(false)}>Clear week</Button>
+          <div className="ml-auto flex items-center gap-2">
+            {confirmed ? (
+              <Badge variant="default" className="bg-[color:var(--gold)] text-[color:var(--accent-foreground)]">Week confirmed</Badge>
+            ) : (
+              <Button
+                size="sm"
+                className="rounded-full bg-[color:var(--gold)] text-[color:var(--accent-foreground)] hover:opacity-90"
+                onClick={() => { store.confirmWeek(user.id, weekStartStr); toast.success("Availability confirmed for the week"); }}
+              >
+                Confirm availability for week
+              </Button>
+            )}
+          </div>
+        </div>
+        <div className="mb-4 rounded-md border border-[color:var(--gold)]/30 bg-[color:var(--gold)]/5 p-3 text-xs text-muted-foreground">
+          Please confirm your availability for next week (starting <span className="font-medium text-foreground">{nextWeekStart}</span>) by end of this week.
+          {anyLocked && <span className="ml-1 text-destructive">· Some days are locked by management and cannot be edited.</span>}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-separate border-spacing-1">
             <thead>
               <tr>
                 <th className="text-left text-xs font-medium text-muted-foreground"></th>
-                {days.map((d) => (
-                  <th key={d.toISOString()} className="text-center text-xs font-medium">
+                {days.map((d, i) => (
+                  <th key={d.toISOString()} className={cn("text-center text-xs font-medium", lockedDays[i] && "text-destructive")}>
                     <div>{format(d, "EEE")}</div>
                     <div className="text-muted-foreground">{format(d, "MMM d")}</div>
+                    {lockedDays[i] && <div className="text-[9px] uppercase tracking-widest">Locked</div>}
                   </th>
                 ))}
               </tr>
@@ -137,19 +165,28 @@ function AvailabilityGrid({ user }: { user: User }) {
               {HOUR_SLOTS.map((h) => (
                 <tr key={h}>
                   <td className="pr-2 text-right text-xs text-muted-foreground">{formatHour(h)}</td>
-                  {days.map((d) => {
+                  {days.map((d, i) => {
                     const ds = format(d, "yyyy-MM-dd");
                     const on = isOn(ds, h);
+                    const locked = lockedDays[i];
                     return (
                       <td key={ds}>
                         <button
-                          onClick={() => store.toggleAvailability(user.id, ds, h)}
+                          disabled={locked}
+                          onClick={() => {
+                            if (locked) return toast.error("This period is locked by management");
+                            store.toggleAvailability(user.id, ds, h);
+                          }}
                           className={cn(
                             "h-10 w-full rounded-md border text-xs transition",
-                            on ? "border-primary bg-primary text-primary-foreground" : "border-border/60 bg-background hover:border-primary"
+                            locked
+                              ? "cursor-not-allowed border-dashed border-destructive/30 bg-muted/50 text-muted-foreground"
+                              : on
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border/60 bg-background hover:border-primary"
                           )}
                         >
-                          {on ? "On" : ""}
+                          {locked ? "🔒" : on ? "On" : ""}
                         </button>
                       </td>
                     );

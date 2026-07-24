@@ -1,0 +1,61 @@
+import { useState } from "react";
+import { z } from "zod";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useT } from "@/lib/i18n";
+
+export function ContactForm() {
+  const t = useT();
+  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
+  const [submitting, setSubmitting] = useState(false);
+
+  const schema = z.object({
+    name: z.string().trim().min(1, t("form.errName")).max(100),
+    email: z.string().trim().email(t("form.errEmail")).max(255),
+    phone: z.string().trim().max(40).optional().or(z.literal("")),
+    message: z.string().trim().min(1, t("form.errMessage")).max(1000),
+  });
+
+  const submit = () => {
+    const result = schema.safeParse(form);
+    if (!result.success) {
+      toast.error(result.error.issues[0]?.message ?? "Invalid input");
+      return;
+    }
+    setSubmitting(true);
+    setTimeout(() => {
+      toast.success(t("form.sent"));
+      setForm({ name: "", email: "", phone: "", message: "" });
+      setSubmitting(false);
+    }, 500);
+  };
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div>
+        <Label htmlFor="cf-name" className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("form.name")}</Label>
+        <Input id="cf-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={100} className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0" />
+      </div>
+      <div>
+        <Label htmlFor="cf-email" className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("form.email")}</Label>
+        <Input id="cf-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} maxLength={255} className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0" />
+      </div>
+      <div className="sm:col-span-2">
+        <Label htmlFor="cf-phone" className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("form.phone")}</Label>
+        <Input id="cf-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={40} className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0" />
+      </div>
+      <div className="sm:col-span-2">
+        <Label htmlFor="cf-msg" className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("form.message")}</Label>
+        <Textarea id="cf-msg" rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} maxLength={1000} className="mt-1 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0" />
+      </div>
+      <div className="sm:col-span-2">
+        <Button onClick={submit} disabled={submitting} size="lg" className="rounded-full px-8 tracking-[0.15em] uppercase text-xs">
+          {t("form.send")}
+        </Button>
+      </div>
+    </div>
+  );
+}
