@@ -20,9 +20,7 @@ import {
   availableTherapistsAt,
   currentUser,
   formatHour,
-  hasConfirmedWeek,
   HOUR_SLOTS,
-  isDateLocked,
   store,
   useSpaStore,
 } from "@/lib/spa-store";
