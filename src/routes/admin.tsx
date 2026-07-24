@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { addDays, format, startOfWeek } from "date-fns";
-import { Activity, CalendarRange, CheckCircle2, DollarSign, Plus, Users, XCircle } from "lucide-react";
+import { Activity, CalendarRange, CheckCircle2, DollarSign, Lock, Plus, Trash2, Users, XCircle } from "lucide-react";
 import { SiteHeader } from "@/components/spa/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +20,9 @@ import {
   availableTherapistsAt,
   currentUser,
   formatHour,
+  hasConfirmedWeek,
   HOUR_SLOTS,
+  isDateLocked,
   store,
   useSpaStore,
 } from "@/lib/spa-store";
@@ -73,12 +75,14 @@ function AdminPortal() {
             <TabsTrigger value="calendar">Master calendar</TabsTrigger>
             <TabsTrigger value="book">New booking</TabsTrigger>
             <TabsTrigger value="therapists">Therapists</TabsTrigger>
+            <TabsTrigger value="locks">Availability locks</TabsTrigger>
             <TabsTrigger value="treatments">Treatments</TabsTrigger>
           </TabsList>
           <TabsContent value="overview"><Overview /></TabsContent>
           <TabsContent value="calendar"><MasterCalendar /></TabsContent>
           <TabsContent value="book"><NewBooking /></TabsContent>
           <TabsContent value="therapists"><TherapistManagement /></TabsContent>
+          <TabsContent value="locks"><LocksManagement /></TabsContent>
           <TabsContent value="treatments"><TreatmentManagement /></TabsContent>
         </Tabs>
       </section>
