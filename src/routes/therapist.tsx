@@ -20,7 +20,6 @@ import {
   isDateLocked,
   store,
   useSpaStore,
-  weekStartISO,
   type User,
 } from "@/lib/spa-store";
 
