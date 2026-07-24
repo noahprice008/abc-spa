@@ -43,12 +43,29 @@ export interface Booking {
   created_at: string;
 }
 
+export interface WeekConfirmation {
+  id: string;
+  therapist_id: string;
+  week_start: string; // YYYY-MM-DD (Monday)
+  confirmed_at: string;
+}
+
+export interface AvailabilityLock {
+  id: string;
+  start_date: string; // YYYY-MM-DD inclusive
+  end_date: string;   // YYYY-MM-DD inclusive
+  reason?: string;
+  created_at: string;
+}
+
 interface State {
   session: { userId: string | null };
   users: User[];
   treatments: Treatment[];
   availability: Availability[];
   bookings: Booking[];
+  confirmations: WeekConfirmation[];
+  locks: AvailabilityLock[];
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -124,17 +141,28 @@ const seedBookings: Booking[] = (() => {
   return arr;
 })();
 
-const STORAGE_KEY = "abcspa.state.v2";
+const STORAGE_KEY = "abcspa.state.v3";
 
 function load(): State {
   if (typeof window === "undefined") {
-    return { session: { userId: null }, users: seedUsers, treatments: seedTreatments, availability: seedAvailability, bookings: seedBookings };
+    return { session: { userId: null }, users: seedUsers, treatments: seedTreatments, availability: seedAvailability, bookings: seedBookings, confirmations: [], locks: [] };
   }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as State;
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<State>;
+      return {
+        session: parsed.session ?? { userId: null },
+        users: parsed.users ?? seedUsers,
+        treatments: parsed.treatments ?? seedTreatments,
+        availability: parsed.availability ?? seedAvailability,
+        bookings: parsed.bookings ?? seedBookings,
+        confirmations: parsed.confirmations ?? [],
+        locks: parsed.locks ?? [],
+      };
+    }
   } catch {}
-  return { session: { userId: null }, users: seedUsers, treatments: seedTreatments, availability: seedAvailability, bookings: seedBookings };
+  return { session: { userId: null }, users: seedUsers, treatments: seedTreatments, availability: seedAvailability, bookings: seedBookings, confirmations: [], locks: [] };
 }
 
 let state: State = load();
@@ -183,7 +211,7 @@ export function useSpaStore<T>(selector: (s: State) => T): T {
 
 export const store = {
   get: () => state,
-  reset() { state = { session: { userId: null }, users: seedUsers, treatments: seedTreatments, availability: seedAvailability, bookings: seedBookings }; persist(); },
+  reset() { state = { session: { userId: null }, users: seedUsers, treatments: seedTreatments, availability: seedAvailability, bookings: seedBookings, confirmations: [], locks: [] }; persist(); },
   signIn(userId: string) { state = { ...state, session: { userId } }; persist(); },
   signOut() { state = { ...state, session: { userId: null } }; persist(); },
   signUp(u: Omit<User, "id">) {
@@ -239,6 +267,32 @@ export const store = {
     persist();
   },
   cancelBooking(id: string) { this.updateBooking(id, { status: "cancelled" }); },
+  confirmWeek(therapist_id: string, week_start: string) {
+    const existing = state.confirmations.find((c) => c.therapist_id === therapist_id && c.week_start === week_start);
+    if (existing) return;
+    state = {
+      ...state,
+      confirmations: [
+        ...state.confirmations,
+        { id: uid(), therapist_id, week_start, confirmed_at: new Date().toISOString() },
+      ],
+    };
+    persist();
+  },
+  addLock(start_date: string, end_date: string, reason?: string) {
+    state = {
+      ...state,
+      locks: [
+        ...state.locks,
+        { id: uid(), start_date, end_date, reason, created_at: new Date().toISOString() },
+      ],
+    };
+    persist();
+  },
+  removeLock(id: string) {
+    state = { ...state, locks: state.locks.filter((l) => l.id !== id) };
+    persist();
+  },
 };
 
 /** Available therapists for a specific date/hour slot (approved, has availability, not double-booked). */
@@ -261,3 +315,20 @@ export const formatHour = (h: number) => {
 
 export const currentUser = (s: State): User | null =>
   s.session.userId ? s.users.find((u) => u.id === s.session.userId) ?? null : null;
+
+/** ISO date (YYYY-MM-DD) for the Monday of the week containing `date`. */
+export function weekStartISO(date: Date | string): string {
+  const d = typeof date === "string" ? new Date(date) : new Date(date);
+  const day = d.getDay(); // 0 Sun..6 Sat
+  const diff = (day === 0 ? -6 : 1 - day);
+  d.setDate(d.getDate() + diff);
+  return d.toISOString().slice(0, 10);
+}
+
+export function isDateLocked(s: State, date: string): boolean {
+  return s.locks.some((l) => date >= l.start_date && date <= l.end_date);
+}
+
+export function hasConfirmedWeek(s: State, therapist_id: string, week_start: string): boolean {
+  return s.confirmations.some((c) => c.therapist_id === therapist_id && c.week_start === week_start);
+}
