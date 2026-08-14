@@ -14,6 +14,7 @@ import { Route as TherapistRouteImport } from './routes/therapist'
 import { Route as CustomerRouteImport } from './routes/customer'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiAgentChatRouteImport } from './routes/api/agent-chat'
 
 const TreatmentsRoute = TreatmentsRouteImport.update({
   id: '/treatments',
@@ -40,6 +41,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAgentChatRoute = ApiAgentChatRouteImport.update({
+  id: '/api/agent-chat',
+  path: '/api/agent-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/customer': typeof CustomerRoute
   '/therapist': typeof TherapistRoute
   '/treatments': typeof TreatmentsRoute
+  '/api/agent-chat': typeof ApiAgentChatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/customer': typeof CustomerRoute
   '/therapist': typeof TherapistRoute
   '/treatments': typeof TreatmentsRoute
+  '/api/agent-chat': typeof ApiAgentChatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,33 @@ export interface FileRoutesById {
   '/customer': typeof CustomerRoute
   '/therapist': typeof TherapistRoute
   '/treatments': typeof TreatmentsRoute
+  '/api/agent-chat': typeof ApiAgentChatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/customer' | '/therapist' | '/treatments'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/customer'
+    | '/therapist'
+    | '/treatments'
+    | '/api/agent-chat'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/customer' | '/therapist' | '/treatments'
-  id: '__root__' | '/' | '/admin' | '/customer' | '/therapist' | '/treatments'
+  to:
+    | '/'
+    | '/admin'
+    | '/customer'
+    | '/therapist'
+    | '/treatments'
+    | '/api/agent-chat'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/customer'
+    | '/therapist'
+    | '/treatments'
+    | '/api/agent-chat'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +105,7 @@ export interface RootRouteChildren {
   CustomerRoute: typeof CustomerRoute
   TherapistRoute: typeof TherapistRoute
   TreatmentsRoute: typeof TreatmentsRoute
+  ApiAgentChatRoute: typeof ApiAgentChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/agent-chat': {
+      id: '/api/agent-chat'
+      path: '/api/agent-chat'
+      fullPath: '/api/agent-chat'
+      preLoaderRoute: typeof ApiAgentChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,7 +161,18 @@ const rootRouteChildren: RootRouteChildren = {
   CustomerRoute: CustomerRoute,
   TherapistRoute: TherapistRoute,
   TreatmentsRoute: TreatmentsRoute,
+  ApiAgentChatRoute: ApiAgentChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
