@@ -23,9 +23,18 @@ The chat itself works, but it fails opaquely and the URL is hardcoded. Proposed 
 
 ## Technical notes
 
-- `src/routes/api/agent-chat.ts`: read `process.env['AGENT_WEBHOOK_URL']` inside the handler with the current URL as default; derive both `/webhook/` and `/webhook-test/` variants; sequential fetch with fallback; classify HTML/404 responses as "agent offline" and return `{ error, offline: true }` with status 200 so the UI can render a friendly line.
+- `src/routes/api/agent-chat.ts`: read `process.env['AGENT_WEBHOOK_URL']` inside the handler with the current ngrok URL as default; derive both `/webhook/` and `/webhook-test/` variants; sequential fetch with fallback; classify HTML/404 responses as "agent offline" and return `{ error, offline: true }` with status 200 so the UI can render a friendly line.
 - `src/components/spa/AgentChat.tsx`: render the friendly message, keep the chat usable after a failure, and add a small "offline" hint in the header when the last call failed.
 
 ## What you need to do on your side
 
 For the agent to actually reply, the ngrok tunnel must be running and the n8n workflow active (production webhook, or "Test workflow" clicked for the test URL). If the ngrok URL has changed, send me the new one and I'll set it.
+
+## Recommendation on test vs production webhook
+
+A production webhook is the right choice once this goes live, because:
+- Test webhooks only listen while "Test workflow" is active in n8n.
+- The production webhook URL is stable for the same workflow (no test-mode timeout).
+- The app can call it from any browser, any time.
+
+If you have a production URL, paste it here and I'll store it as `AGENT_WEBHOOK_URL` so the app uses it automatically. If you only have the test URL for now, the fallback/retry logic will keep the chat working whenever the test session is active.
