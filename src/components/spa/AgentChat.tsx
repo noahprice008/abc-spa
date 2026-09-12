@@ -9,6 +9,7 @@ export function AgentChat() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
     { role: "agent", text: "Welcome to Abc Spa. How may I help you today?" },
   ]);
@@ -36,17 +37,34 @@ export function AgentChat() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ message: text, sessionId: sessionId.current }),
       });
-      const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        reply?: string;
+        error?: string;
+        offline?: boolean;
+      };
+      const failed = Boolean(data.offline) || !res.ok || !data.reply;
+      setOffline(failed);
       setMessages((m) => [
         ...m,
-        { role: "agent", text: data.reply || data.error || "Sorry, I couldn't reach the agent." },
+        {
+          role: "agent",
+          text:
+            data.reply ||
+            data.error ||
+            "The concierge assistant is offline right now — please use the contact form below.",
+        },
       ]);
     } catch {
-      setMessages((m) => [...m, { role: "agent", text: "Network error. Please try again." }]);
+      setOffline(true);
+      setMessages((m) => [
+        ...m,
+        { role: "agent", text: "Couldn't reach the assistant, please try again." },
+      ]);
     } finally {
       setSending(false);
     }
   };
+
 
   return (
     <>
