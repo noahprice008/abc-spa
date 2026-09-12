@@ -74,8 +74,9 @@ export function AgentChat() {
             <div>
               <div className="font-serif text-base leading-tight">Spa Concierge</div>
               <div className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--gold)]">
-                AI Assistant
+                {offline ? "Offline" : "AI Assistant"}
               </div>
+
             </div>
             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => setOpen(false)} aria-label="Close chat">
               <X className="h-4 w-4" />
