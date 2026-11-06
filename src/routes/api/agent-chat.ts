@@ -1,10 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-const DEFAULT_WEBHOOK_URL =
-  "https://uncover-quaking-shrouded.ngrok-free.dev/webhook/c7ebfd47-6bda-4443-9e32-48f10b23bc4a";
-
-const OFFLINE_MESSAGE =
-  "The concierge assistant is offline right now — please use the contact form below and we'll get back to you.";
+import { demoConciergeReply } from "@/lib/demo-concierge";
 
 export const Route = createFileRoute("/api/agent-chat")({
   server: {
@@ -19,7 +14,12 @@ export const Route = createFileRoute("/api/agent-chat")({
           return new Response("Message is required", { status: 400 });
         }
 
-        const webhookUrl = process.env["AGENT_WEBHOOK_URL"] || DEFAULT_WEBHOOK_URL;
+        // A real AI agent (n8n) is used when AGENT_WEBHOOK_URL is set; otherwise, and whenever it
+        // fails, the built-in demo concierge answers so the chat always works.
+        const webhookUrl = process.env["AGENT_WEBHOOK_URL"];
+        if (!webhookUrl) {
+          return Response.json({ reply: demoConciergeReply(message) });
+        }
 
         let upstream: Response;
         try {
@@ -27,7 +27,6 @@ export const Route = createFileRoute("/api/agent-chat")({
             method: "POST",
             headers: {
               "content-type": "application/json",
-              "ngrok-skip-browser-warning": "true",
             },
             body: JSON.stringify({
               message,
@@ -38,11 +37,7 @@ export const Route = createFileRoute("/api/agent-chat")({
           });
         } catch (err) {
           console.error("[agent-chat] network failure", err);
-          return Response.json({
-            reply: "",
-            offline: true,
-            error: "Couldn't reach the assistant, please try again.",
-          });
+          return Response.json({ reply: demoConciergeReply(message) });
         }
 
         const text = await upstream.text();
@@ -55,7 +50,7 @@ export const Route = createFileRoute("/api/agent-chat")({
             `[agent-chat] upstream ${upstream.status} from ${webhookUrl}:`,
             text.slice(0, 300),
           );
-          return Response.json({ reply: "", offline: true, error: OFFLINE_MESSAGE });
+          return Response.json({ reply: demoConciergeReply(message) });
         }
 
         let reply = text;

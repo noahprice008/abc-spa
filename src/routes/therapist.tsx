@@ -57,7 +57,7 @@ function TherapistPortal() {
           <h1 className="mt-1 font-serif text-4xl">{user.full_name}</h1>
         </div>
         <Tabs defaultValue="availability">
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="availability">Availability</TabsTrigger>
             <TabsTrigger value="schedule">Schedule</TabsTrigger>
             <TabsTrigger value="earnings">Earnings</TabsTrigger>
@@ -80,7 +80,12 @@ function Gate() {
       <SiteHeader />
       <div className="mx-auto max-w-md px-6 py-16">
         <Card className="border-border/60 shadow-none">
-          <CardHeader><CardTitle className="font-serif text-3xl">Therapist sign in</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="font-serif text-3xl">Therapist sign in</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Demo: pick a therapist to set weekly hours and see their appointments. No password needed.
+            </p>
+          </CardHeader>
           <CardContent className="space-y-2">
             {users.map((u) => (
               <Button key={u.id} variant="outline" className="w-full justify-start" onClick={() => store.signIn(u.id)}>

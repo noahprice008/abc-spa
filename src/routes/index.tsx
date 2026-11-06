@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Clock, Leaf, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Bot, CalendarCheck, Clock, Languages, Leaf, LayoutDashboard, Sparkles, Star, UserRound } from "lucide-react";
+import { MAKER_NAME, MAKER_URL } from "@/lib/brand";
 import heroImg from "@/assets/spa-hero.jpg";
 import { SiteHeader } from "@/components/spa/SiteHeader";
 import { Button } from "@/components/ui/button";
@@ -12,13 +13,44 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Abc Spa — Luxury Wellness Sanctuary" },
-      { name: "description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
+      { name: "description", content: "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge." },
       { property: "og:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
       { property: "og:description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
     ],
   }),
   component: Landing,
 });
+
+const platform = [
+  {
+    icon: CalendarCheck,
+    name: "Online booking",
+    copy: "Guests pick a treatment, a therapist and a free hour, then manage their bookings in their own portal.",
+    to: "/customer" as const,
+    cta: "Book as a guest",
+  },
+  {
+    icon: UserRound,
+    name: "Therapist portal",
+    copy: "Each therapist sets their weekly hours, confirms their week and sees their own appointments.",
+    to: "/therapist" as const,
+    cta: "Open as a therapist",
+  },
+  {
+    icon: LayoutDashboard,
+    name: "Admin dashboard",
+    copy: "The owner sees every booking, approves therapists, edits the treatment menu and locks dates.",
+    to: "/admin" as const,
+    cta: "Open as the owner",
+  },
+  {
+    icon: Bot,
+    name: "AI concierge, 5 languages",
+    copy: "A chat assistant answers guests around the clock, and the whole site switches to Hebrew, Arabic, Russian or French.",
+    to: "/treatments" as const,
+    cta: "Try the chat",
+  },
+];
 
 const testimonials = [
   { name: "Olivia M.", quote: "The most restorative hour I've spent in years. Every detail felt considered." },
@@ -62,6 +94,12 @@ function Landing() {
                 <Link to="/treatments">{t("hero.menu")}</Link>
               </Button>
             </div>
+            <a
+              href="#platform"
+              className="mt-6 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-white/80 underline-offset-4 hover:text-white hover:underline"
+            >
+              <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" /> See the platform behind this site
+            </a>
           </div>
         </div>
       </section>
@@ -95,6 +133,42 @@ function Landing() {
               </CardContent>
             </Card>
           ))}
+        </div>
+      </section>
+
+      {/* Behind the website (demo) */}
+      <section id="platform" className="scroll-mt-20 bg-primary text-primary-foreground">
+        <div className="mx-auto max-w-7xl px-6 py-24">
+          <div className="text-[11px] uppercase tracking-[0.35em] text-[#ecd9a4]">— Behind the website</div>
+          <h2 className="mt-3 max-w-3xl font-serif text-4xl sm:text-5xl">A complete platform that runs the spa.</h2>
+          <p className="mt-5 max-w-2xl leading-relaxed text-primary-foreground/80">
+            This isn&apos;t just a pretty website. Bookings, therapist schedules and the owner&apos;s dashboard all
+            work together. Try each one yourself: no sign-up, no password, just pick a demo account.
+          </p>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {platform.map(({ icon: Icon, name, copy, to, cta }) => (
+              <article key={name} className="flex flex-col rounded-2xl border border-white/15 bg-white/[0.06] p-6">
+                <span className="grid h-11 w-11 place-items-center rounded-full border border-[#ecd9a4]/50 text-[#ecd9a4]">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 font-serif text-2xl">{name}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-primary-foreground/75">{copy}</p>
+                <Link
+                  to={to}
+                  className="mt-5 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#ecd9a4] underline-offset-4 hover:underline"
+                >
+                  {cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </article>
+            ))}
+          </div>
+          <p className="mt-10 text-sm text-primary-foreground/70">
+            Designed and built by{" "}
+            <a href={MAKER_URL} target="_blank" rel="noopener" className="font-medium text-primary-foreground underline underline-offset-4">
+              {MAKER_NAME}
+            </a>
+            . Want this for your business? We build the same platform around your treatments, team and brand.
+          </p>
         </div>
       </section>
 
@@ -148,7 +222,12 @@ function Landing() {
 
       <footer className="mx-auto max-w-7xl px-6 py-12 text-sm text-muted-foreground">
         <div className="flex flex-col items-start justify-between gap-4 border-t border-[color:var(--gold)]/25 pt-8 sm:flex-row">
-          <div>© {new Date().getFullYear()} Abc Spa · A wellness sanctuary</div>
+          <div>
+            © {new Date().getFullYear()} Abc Spa · A fictional spa ·{" "}
+            <a href={MAKER_URL} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">
+              Demo website by {MAKER_NAME}
+            </a>
+          </div>
           <div className="flex gap-6">
             <Link to="/customer" className="hover:text-foreground">{t("nav.customer")}</Link>
             <Link to="/therapist" className="hover:text-foreground">{t("nav.therapist")}</Link>

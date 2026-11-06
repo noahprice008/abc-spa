@@ -12,4 +12,8 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    server: { allowedHosts: ["abcspa.elevex.digital"] },
+    preview: { allowedHosts: ["abcspa.elevex.digital"] },
+  },
 });

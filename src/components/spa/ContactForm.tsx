@@ -55,6 +55,9 @@ export function ContactForm() {
         <Button onClick={submit} disabled={submitting} size="lg" className="rounded-full px-8 tracking-[0.15em] uppercase text-xs">
           {t("form.send")}
         </Button>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Demo: messages here aren&apos;t sent anywhere. To talk about a site like this, visit elevex.digital.
+        </p>
       </div>
     </div>
   );

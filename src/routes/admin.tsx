@@ -46,7 +46,12 @@ function AdminPortal() {
         <SiteHeader />
         <div className="mx-auto max-w-md px-6 py-16">
           <Card className="border-border/60 shadow-none">
-            <CardHeader><CardTitle className="font-serif text-3xl">Admin sign in</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="font-serif text-3xl">Admin sign in</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Demo: sign in as the owner to see every booking, therapist and treatment. No password needed.
+              </p>
+            </CardHeader>
             <CardContent className="space-y-2">
               {admins.map((u) => (
                 <Button key={u.id} variant="outline" className="w-full justify-start" onClick={() => store.signIn(u.id)}>
@@ -68,7 +73,7 @@ function AdminPortal() {
           <h1 className="mt-1 font-serif text-4xl">Operations dashboard</h1>
         </div>
         <Tabs defaultValue="overview">
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="calendar">Master calendar</TabsTrigger>
             <TabsTrigger value="book">New booking</TabsTrigger>
