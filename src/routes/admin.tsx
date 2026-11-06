@@ -73,7 +73,7 @@ function AdminPortal() {
           <h1 className="mt-1 font-serif text-4xl">Operations dashboard</h1>
         </div>
         <Tabs defaultValue="overview">
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="calendar">Master calendar</TabsTrigger>
             <TabsTrigger value="book">New booking</TabsTrigger>

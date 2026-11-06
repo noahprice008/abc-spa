@@ -46,7 +46,7 @@ function CustomerPortal() {
           <h1 className="mt-1 font-serif text-4xl">Hello, {user.full_name.split(" ")[0]}</h1>
         </div>
         <Tabs defaultValue="book">
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="book">Book a treatment</TabsTrigger>
             <TabsTrigger value="dashboard">My appointments</TabsTrigger>
             <TabsTrigger value="profile">Profile</TabsTrigger>
@@ -76,10 +76,13 @@ function AuthGate() {
           <CardContent className="space-y-4">
             {mode === "in" ? (
               <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">Select a demo customer to continue:</p>
+                <p className="text-sm text-muted-foreground">Demo: pick any guest to book a treatment and manage appointments. No password needed.</p>
                 {users.filter((u) => u.role === "customer").map((u) => (
                   <Button key={u.id} variant="outline" className="w-full justify-start" onClick={() => store.signIn(u.id)}>
-                    <UserIcon className="mr-2 h-4 w-4" /> {u.full_name} · {u.email}
+                    <UserIcon className="mr-2 h-4 w-4 shrink-0" />
+                    <span className="truncate">
+                      {u.full_name} <span className="text-muted-foreground">· {u.email}</span>
+                    </span>
                   </Button>
                 ))}
               </div>
@@ -149,9 +152,9 @@ function BookingWizard({ user }: { user: User }) {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <Card className="border-border/60 shadow-none">
-        <CardContent className="p-8">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <Card className="min-w-0 border-border/60 shadow-none">
+        <CardContent className="p-5 sm:p-8">
           <Stepper current={step} />
           <div className="mt-8">
             {step === 1 && (
@@ -290,9 +293,9 @@ function Summary({ label, value }: { label: string; value: string }) {
 function Stepper({ current }: { current: number }) {
   const steps = ["Treatment", "Date", "Time", "Therapist", "Confirm"];
   return (
-    <div className="flex items-center gap-2 overflow-x-auto">
+    <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
       {steps.map((s, i) => (
-        <div key={s} className="flex items-center gap-2">
+        <div key={s} className="flex shrink-0 items-center gap-2">
           <div className={cn("flex h-7 w-7 items-center justify-center rounded-full text-xs", i + 1 <= current ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{i + 1}</div>
           <span className={cn("text-sm", i + 1 === current ? "font-medium text-foreground" : "text-muted-foreground")}>{s}</span>
           {i < steps.length - 1 && <div className="h-px w-8 bg-border" />}
@@ -309,7 +312,7 @@ function CustomerDashboard({ user }: { user: User }) {
   const past = mine.filter((b) => !upcoming.includes(b));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
       <Card className="border-border/60 shadow-none">
         <CardHeader><CardTitle className="font-serif text-2xl">Upcoming</CardTitle></CardHeader>
         <CardContent className="space-y-3">

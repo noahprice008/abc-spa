@@ -57,7 +57,7 @@ function TherapistPortal() {
           <h1 className="mt-1 font-serif text-4xl">{user.full_name}</h1>
         </div>
         <Tabs defaultValue="availability">
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="availability">Availability</TabsTrigger>
             <TabsTrigger value="schedule">Schedule</TabsTrigger>
             <TabsTrigger value="earnings">Earnings</TabsTrigger>
