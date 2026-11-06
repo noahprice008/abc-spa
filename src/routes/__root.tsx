@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { LanguageProvider } from "@/lib/i18n";
 import { AgentChat } from "@/components/spa/AgentChat";
+import { DemoBanner } from "@/components/spa/DemoBanner";
 
 function NotFoundComponent() {
   return (
@@ -81,16 +82,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Abc Spa — Luxury Wellness Sanctuary" },
-      { name: "description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
-      { name: "author", content: "Abc Spa" },
+      { name: "description", content: "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge." },
+      { name: "author", content: "ELEVEX" },
       { property: "og:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
-      { property: "og:description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
+      { property: "og:description", content: "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
-      { name: "twitter:description", content: "A modern sanctuary for restorative massage, facials, aromatherapy and hot stone rituals." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6c9222fd-079e-4a8b-90ad-92c121880038/id-preview-9d314610--58d92f63-c25d-4549-aa42-b8276439982b.lovable.app-1784747975191.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6c9222fd-079e-4a8b-90ad-92c121880038/id-preview-9d314610--58d92f63-c25d-4549-aa42-b8276439982b.lovable.app-1784747975191.png" },
+      { name: "twitter:description", content: "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge." },
+      { property: "og:image", content: "https://abcspa.elevex.digital/og-image.jpg" },
+      { name: "twitter:image", content: "https://abcspa.elevex.digital/og-image.jpg" },
     ],
     links: [
       {
@@ -130,6 +131,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <DemoBanner />
         <Outlet />
         <AgentChat />
         <Toaster />

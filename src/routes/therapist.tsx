@@ -80,7 +80,12 @@ function Gate() {
       <SiteHeader />
       <div className="mx-auto max-w-md px-6 py-16">
         <Card className="border-border/60 shadow-none">
-          <CardHeader><CardTitle className="font-serif text-3xl">Therapist sign in</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="font-serif text-3xl">Therapist sign in</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Demo: pick a therapist to set weekly hours and see their appointments. No password needed.
+            </p>
+          </CardHeader>
           <CardContent className="space-y-2">
             {users.map((u) => (
               <Button key={u.id} variant="outline" className="w-full justify-start" onClick={() => store.signIn(u.id)}>

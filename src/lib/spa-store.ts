@@ -77,7 +77,6 @@ const dstr = (offset: number) => {
 };
 
 const seedUsers: User[] = [
-  { id: "u_admin_noah", email: "noahprice.ai@gmail.com", full_name: "Noah Price", phone: "+1 555 0001", role: "admin" },
   { id: "u_admin", email: "admin@abcspa.com", full_name: "Isabella Chen", phone: "+1 555 0100", role: "admin" },
   { id: "u_cust", email: "sarah@example.com", full_name: "Sarah Johnson", phone: "+1 555 0110", role: "customer" },
   { id: "u_c2", email: "emma.wright@example.com", full_name: "Emma Wright", phone: "+1 555 0111", role: "customer" },
@@ -86,13 +85,13 @@ const seedUsers: User[] = [
   { id: "u_c5", email: "james.kim@example.com", full_name: "James Kim", phone: "+1 555 0114", role: "customer" },
   { id: "u_c6", email: "sophia.lee@example.com", full_name: "Sophia Lee", phone: "+1 555 0115", role: "customer" },
   { id: "u_t1", email: "amelia@abcspa.com", full_name: "Amelia Rivers", phone: "+1 555 0201", role: "therapist", bio: "10 years of holistic bodywork.", specialties: ["Deep Tissue", "Aromatherapy"], approved: true },
-  { id: "u_t2", email: "noah@abcspa.com", full_name: "Noah Bennett", phone: "+1 555 0202", role: "therapist", bio: "Certified esthetician and facialist.", specialties: ["Signature Facial", "Hot Stone"], approved: true },
+  { id: "u_t2", email: "leo@abcspa.com", full_name: "Leo Bennett", phone: "+1 555 0202", role: "therapist", bio: "Certified esthetician and facialist.", specialties: ["Signature Facial", "Hot Stone"], approved: true },
   { id: "u_t3", email: "lily@abcspa.com", full_name: "Lily Park", phone: "+1 555 0203", role: "therapist", bio: "Prenatal & Swedish massage specialist.", specialties: ["Swedish Massage", "Prenatal"], approved: true },
   { id: "u_t4", email: "mia@abcspa.com", full_name: "Mia Suzuki", phone: "+1 555 0204", role: "therapist", bio: "Shiatsu and reflexology expert.", specialties: ["Shiatsu", "Reflexology"], approved: true },
   { id: "u_t5", email: "ethan@abcspa.com", full_name: "Ethan Cole", phone: "+1 555 0205", role: "therapist", bio: "Sports massage specialist.", specialties: ["Sports", "Deep Tissue"], approved: true },
 ];
 
-const seedTreatments: Treatment[] = [
+export const seedTreatments: Treatment[] = [
   { id: "t_deep", title: "Deep Tissue Massage", description: "Targeted pressure to release chronic muscle tension.", duration_minutes: 60, price: 145, active: true },
   { id: "t_swed", title: "Swedish Massage", description: "Long, flowing strokes to soothe and relax the body.", duration_minutes: 60, price: 125, active: true },
   { id: "t_facial", title: "Signature Facial", description: "Custom-blended botanicals for a luminous glow.", duration_minutes: 60, price: 165, active: true },
@@ -141,7 +140,8 @@ const seedBookings: Booking[] = (() => {
   return arr;
 })();
 
-const STORAGE_KEY = "abcspa.state.v3";
+// v4: demo cleanup (no real people in the seed data).
+const STORAGE_KEY = "abcspa.state.v4";
 
 function load(): State {
   if (typeof window === "undefined") {
