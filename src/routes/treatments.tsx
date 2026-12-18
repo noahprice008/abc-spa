@@ -1,3 +1,4 @@
+import { FeatureGate } from "@/components/spa/FeatureGate";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Clock } from "lucide-react";
 import { SiteHeader } from "@/components/spa/SiteHeader";
@@ -20,7 +21,11 @@ export const Route = createFileRoute("/treatments")({
       },
     ],
   }),
-  component: TreatmentsPage,
+  component: () => (
+    <FeatureGate feature="publicSite" title="The public treatment menu">
+      <TreatmentsPage />
+    </FeatureGate>
+  ),
 });
 
 function TreatmentsPage() {

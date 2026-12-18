@@ -1,3 +1,4 @@
+import { FeatureGate } from "@/components/spa/FeatureGate";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { addDays, format, startOfWeek } from "date-fns";
@@ -14,6 +15,8 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "@/components/spa/SiteHeader";
 import { InboxPanel, SettingsPanel, WaitlistCard } from "@/components/spa/AdminOps";
+import { BookingToolPanel } from "@/components/spa/BookingToolPanel";
+import { usePackage } from "@/lib/package-preview";
 import { RescheduleDialog } from "@/components/spa/RescheduleDialog";
 import { SubmissionBoard } from "@/components/spa/SubmissionBoard";
 import { Button } from "@/components/ui/button";
@@ -63,13 +66,18 @@ export const Route = createFileRoute("/admin")({
       },
     ],
   }),
-  component: AdminPortal,
+  component: () => (
+    <FeatureGate feature="staffScheduling" title="Manager dashboard">
+      <AdminPortal />
+    </FeatureGate>
+  ),
 });
 
 function AdminPortal() {
   const user = useSpaStore(currentUser);
   const admins = useSpaStore((s) => s.users.filter((u) => u.role === "admin"));
   const unread = useSpaStore((s) => s.inbox.filter((m) => !m.read).length);
+  const f = usePackage().features;
   if (!user || user.role !== "admin") {
     return (
       <div className="min-h-screen bg-secondary/30">
@@ -110,20 +118,28 @@ function AdminPortal() {
           </div>
           <h1 className="mt-1 font-serif text-4xl">Operations dashboard</h1>
         </div>
-        <Tabs defaultValue="overview">
+        <Tabs defaultValue={f.bookings ? "overview" : "submissions"}>
           <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
+            {f.bookings && <TabsTrigger value="overview">Overview</TabsTrigger>}
             <TabsTrigger value="submissions">Submissions</TabsTrigger>
-            <TabsTrigger value="calendar">Master calendar</TabsTrigger>
-            <TabsTrigger value="book">New booking</TabsTrigger>
+            {f.bookings && <TabsTrigger value="calendar">Master calendar</TabsTrigger>}
+            {f.bookings && <TabsTrigger value="book">New booking</TabsTrigger>}
+            {!f.bookings && f.bookingToolConnection && (
+              <TabsTrigger value="connect">Booking tool</TabsTrigger>
+            )}
             <TabsTrigger value="therapists">Therapists</TabsTrigger>
             <TabsTrigger value="locks">Availability locks</TabsTrigger>
             <TabsTrigger value="treatments">Treatments</TabsTrigger>
-            <TabsTrigger value="inbox">Inbox{unread > 0 ? ` (${unread})` : ""}</TabsTrigger>
+            {f.publicSite && (
+              <TabsTrigger value="inbox">Inbox{unread > 0 ? ` (${unread})` : ""}</TabsTrigger>
+            )}
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
           <TabsContent value="overview">
             <Overview />
+          </TabsContent>
+          <TabsContent value="connect">
+            <BookingToolPanel />
           </TabsContent>
           <TabsContent value="submissions">
             <SubmissionBoard />

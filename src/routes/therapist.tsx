@@ -1,3 +1,4 @@
+import { FeatureGate } from "@/components/spa/FeatureGate";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { addDays, format, startOfWeek } from "date-fns";
@@ -44,7 +45,11 @@ export const Route = createFileRoute("/therapist")({
       { property: "og:description", content: "Manage availability, schedule and earnings." },
     ],
   }),
-  component: TherapistPortal,
+  component: () => (
+    <FeatureGate feature="staffScheduling" title="Therapist portal">
+      <TherapistPortal />
+    </FeatureGate>
+  ),
 });
 
 function TherapistPortal() {

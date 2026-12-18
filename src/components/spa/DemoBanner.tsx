@@ -1,25 +1,85 @@
+import { useRouter } from "@tanstack/react-router";
 import { ArrowUpRight, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { MAKER_NAME, MAKER_URL } from "@/lib/brand";
+import { PACKAGES, type PackageId } from "@/lib/config";
+import { setPreviewPackage, usePackage } from "@/lib/package-preview";
 import { store } from "@/lib/spa-store";
+import { track } from "@/lib/tracking";
+import { cn } from "@/lib/utils";
 
-/** Slim notice at the top of every page: this is a demo, not a real spa. */
+const ROLES = [
+  { role: "therapist", label: "Therapist", to: "/therapist", needs: "staffScheduling" },
+  { role: "admin", label: "Manager", to: "/admin", needs: "staffScheduling" },
+  { role: "customer", label: "Customer", to: "/customer", needs: "bookings" },
+] as const;
+
+/** Slim strip at the top of every page: this is a demo, with a package preview and one-tap roles. */
 export function DemoBanner() {
+  const router = useRouter();
+  const pkg = usePackage();
+
+  const actAs = (role: (typeof ROLES)[number]) => {
+    const user = store
+      .get()
+      .users.find((u) => u.role === role.role && (role.role !== "therapist" || u.approved));
+    if (!user) return;
+    store.signIn(user.id);
+    track("role_switch", { role: role.role });
+    router.navigate({ to: role.to });
+  };
+
   return (
     <div className="bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-x-4 gap-y-1 px-4 py-2 text-center text-xs sm:flex-row">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-x-6 gap-y-2 px-4 py-2 text-center text-xs lg:flex-row lg:text-left">
         <span>
-          <strong className="font-semibold">Live demo by {MAKER_NAME}.</strong> Abc Spa is a
-          fictional business, and every name, booking and review here is sample data.
+          <strong className="font-semibold">Live demo.</strong> Everything here is sample data.
         </span>
-        <span className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          {pkg.switchable && (
+            <span className="flex items-center gap-1.5">
+              <span className="opacity-80">Preview as</span>
+              <span className="inline-flex overflow-hidden rounded-full border border-white/30">
+                {(Object.keys(PACKAGES) as PackageId[]).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={pkg.id === id}
+                    onClick={() => {
+                      setPreviewPackage(id);
+                      track("package_preview", { package: id });
+                    }}
+                    className={cn(
+                      "px-3 py-1 font-semibold transition-colors",
+                      pkg.id === id ? "bg-white text-primary" : "hover:bg-white/15",
+                    )}
+                  >
+                    {PACKAGES[id].name}
+                  </button>
+                ))}
+              </span>
+            </span>
+          )}
+          <span className="flex items-center gap-1.5">
+            <span className="opacity-80">Act as</span>
+            {ROLES.filter((r) => pkg.features[r.needs]).map((r) => (
+              <button
+                key={r.role}
+                type="button"
+                onClick={() => actAs(r)}
+                className="rounded-full border border-white/30 px-3 py-1 font-semibold hover:bg-white/15"
+              >
+                {r.label}
+              </button>
+            ))}
+          </span>
           <a
             href={MAKER_URL}
             target="_blank"
             rel="noopener"
             className="inline-flex items-center gap-0.5 font-semibold underline underline-offset-2"
           >
-            Get a platform like this <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            By {MAKER_NAME} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
           <button
             type="button"
@@ -31,7 +91,7 @@ export function DemoBanner() {
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" /> Reset demo
           </button>
-        </span>
+        </div>
       </div>
     </div>
   );

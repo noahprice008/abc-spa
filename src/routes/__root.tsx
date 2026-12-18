@@ -15,6 +15,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { LanguageProvider } from "@/lib/i18n";
 import { AgentChat } from "@/components/spa/AgentChat";
 import { DemoBanner } from "@/components/spa/DemoBanner";
+import { usePackage } from "@/lib/package-preview";
+import { captureAttribution } from "@/lib/tracking";
 
 function NotFoundComponent() {
   return (
@@ -143,7 +145,13 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function ConciergeIfIncluded() {
+  const pkg = usePackage();
+  return pkg.features.concierge ? <AgentChat /> : null;
+}
+
 function RootComponent() {
+  useEffect(() => captureAttribution(), []);
   const { queryClient } = Route.useRouteContext();
 
   return (
@@ -152,7 +160,7 @@ function RootComponent() {
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <DemoBanner />
         <Outlet />
-        <AgentChat />
+        <ConciergeIfIncluded />
         <Toaster />
       </LanguageProvider>
     </QueryClientProvider>

@@ -1,4 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
+import { usePackage } from "@/lib/package-preview";
 import { Globe, LogOut, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,11 +14,11 @@ import { currentUser, store, useSpaStore } from "@/lib/spa-store";
 import { LOCALES, useI18n } from "@/lib/i18n";
 
 const nav = [
-  { to: "/", key: "nav.home" },
-  { to: "/treatments", key: "nav.treatments" },
-  { to: "/customer", key: "nav.customer" },
-  { to: "/therapist", key: "nav.therapist" },
-  { to: "/admin", key: "nav.admin" },
+  { to: "/", key: "nav.home", needs: null },
+  { to: "/treatments", key: "nav.treatments", needs: "publicSite" },
+  { to: "/customer", key: "nav.customer", needs: "bookings" },
+  { to: "/therapist", key: "nav.therapist", needs: "staffScheduling" },
+  { to: "/admin", key: "nav.admin", needs: "staffScheduling" },
 ] as const;
 
 export function SiteHeader() {
@@ -25,6 +26,7 @@ export function SiteHeader() {
   const users = useSpaStore((s) => s.users);
   const router = useRouter();
   const { t, locale, setLocale } = useI18n();
+  const pkg = usePackage();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[color:var(--gold)]/20 bg-background/85 backdrop-blur-xl">
@@ -46,19 +48,21 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
-          {nav.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              activeProps={{
-                className: "rounded-full px-3 py-1.5 text-sm bg-secondary text-foreground",
-              }}
-              activeOptions={{ exact: n.to === "/" }}
-            >
-              {t(n.key)}
-            </Link>
-          ))}
+          {nav
+            .filter((n) => !n.needs || pkg.features[n.needs])
+            .map((n) => (
+              <Link
+                key={n.to}
+                to={n.to}
+                className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                activeProps={{
+                  className: "rounded-full px-3 py-1.5 text-sm bg-secondary text-foreground",
+                }}
+                activeOptions={{ exact: n.to === "/" }}
+              >
+                {t(n.key)}
+              </Link>
+            ))}
         </nav>
 
         <div className="flex items-center gap-2">
