@@ -57,9 +57,12 @@ import {
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin · Abc Spa" },
-      { name: "description", content: "Manage bookings, therapists and treatments at Abc Spa." },
-      { property: "og:title", content: "Admin · Abc Spa" },
+      { title: "Admin · Aurelle Spa" },
+      {
+        name: "description",
+        content: "Manage bookings, therapists and treatments at Aurelle Spa.",
+      },
+      { property: "og:title", content: "Admin · Aurelle Spa" },
       {
         property: "og:description",
         content: "Master calendar, therapist approvals and treatment CRUD.",

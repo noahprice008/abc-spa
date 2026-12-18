@@ -1,6 +1,7 @@
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { ArrowUpRight, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+import { ExternalLink } from "@/components/spa/ExternalLink";
 import { MAKER_NAME, MAKER_URL } from "@/lib/brand";
 import { PACKAGES, type PackageId } from "@/lib/config";
 import { setPreviewPackage, usePackage } from "@/lib/package-preview";
@@ -73,14 +74,19 @@ export function DemoBanner() {
               </button>
             ))}
           </span>
-          <a
+          <ExternalLink
             href={MAKER_URL}
-            target="_blank"
-            rel="noopener"
             className="inline-flex items-center gap-0.5 font-semibold underline underline-offset-2"
           >
             By {MAKER_NAME} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          </ExternalLink>
+          <Link
+            to="/start"
+            onClick={() => track("intake_cta", { from: "banner" })}
+            className="rounded-full bg-white px-3 py-1 font-semibold text-primary hover:bg-white/90"
+          >
+            Order your own
+          </Link>
           <button
             type="button"
             onClick={() => {

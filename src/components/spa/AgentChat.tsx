@@ -14,7 +14,7 @@ export function AgentChat() {
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "agent",
-      text: "Welcome to Abc Spa. Ask me about treatments, prices, opening hours or booking.",
+      text: "Welcome to Aurelle Spa. Ask me about treatments, prices, opening hours or booking.",
     },
   ]);
   const sessionId = useRef(Math.random().toString(36).slice(2));

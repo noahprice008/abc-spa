@@ -9,41 +9,21 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as ChooseRouteImport } from './routes/choose'
-import { Route as CustomerRouteImport } from './routes/customer'
-import { Route as StartRouteImport } from './routes/start'
-import { Route as TherapistRouteImport } from './routes/therapist'
 import { Route as TreatmentsRouteImport } from './routes/treatments'
-import { Route as ApiAgentChatRouteImport } from './routes/api/agent-chat'
-import { Route as ApiContactRouteImport } from './routes/api/contact'
-import { Route as ApiIntakeRouteImport } from './routes/api/intake'
+import { Route as TherapistRouteImport } from './routes/therapist'
+import { Route as StartRouteImport } from './routes/start'
+import { Route as CustomerRouteImport } from './routes/customer'
+import { Route as ChooseRouteImport } from './routes/choose'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiIntakeAcceptRouteImport } from './routes/api/intake-accept'
+import { Route as ApiIntakeRouteImport } from './routes/api/intake'
+import { Route as ApiContactRouteImport } from './routes/api/contact'
+import { Route as ApiAgentChatRouteImport } from './routes/api/agent-chat'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChooseRoute = ChooseRouteImport.update({
-  id: '/choose',
-  path: '/choose',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CustomerRoute = CustomerRouteImport.update({
-  id: '/customer',
-  path: '/customer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StartRoute = StartRouteImport.update({
-  id: '/start',
-  path: '/start',
+const TreatmentsRoute = TreatmentsRouteImport.update({
+  id: '/treatments',
+  path: '/treatments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TherapistRoute = TherapistRouteImport.update({
@@ -51,19 +31,34 @@ const TherapistRoute = TherapistRouteImport.update({
   path: '/therapist',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TreatmentsRoute = TreatmentsRouteImport.update({
-  id: '/treatments',
-  path: '/treatments',
+const StartRoute = StartRouteImport.update({
+  id: '/start',
+  path: '/start',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAgentChatRoute = ApiAgentChatRouteImport.update({
-  id: '/api/agent-chat',
-  path: '/api/agent-chat',
+const CustomerRoute = CustomerRouteImport.update({
+  id: '/customer',
+  path: '/customer',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiContactRoute = ApiContactRouteImport.update({
-  id: '/api/contact',
-  path: '/api/contact',
+const ChooseRoute = ChooseRouteImport.update({
+  id: '/choose',
+  path: '/choose',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIntakeAcceptRoute = ApiIntakeAcceptRouteImport.update({
+  id: '/api/intake-accept',
+  path: '/api/intake-accept',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiIntakeRoute = ApiIntakeRouteImport.update({
@@ -71,9 +66,14 @@ const ApiIntakeRoute = ApiIntakeRouteImport.update({
   path: '/api/intake',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiIntakeAcceptRoute = ApiIntakeAcceptRouteImport.update({
-  id: '/api/intake-accept',
-  path: '/api/intake-accept',
+const ApiContactRoute = ApiContactRouteImport.update({
+  id: '/api/contact',
+  path: '/api/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentChatRoute = ApiAgentChatRouteImport.update({
+  id: '/api/agent-chat',
+  path: '/api/agent-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -175,39 +175,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/choose': {
-      id: '/choose'
-      path: '/choose'
-      fullPath: '/choose'
-      preLoaderRoute: typeof ChooseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/customer': {
-      id: '/customer'
-      path: '/customer'
-      fullPath: '/customer'
-      preLoaderRoute: typeof CustomerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/start': {
-      id: '/start'
-      path: '/start'
-      fullPath: '/start'
-      preLoaderRoute: typeof StartRouteImport
+    '/treatments': {
+      id: '/treatments'
+      path: '/treatments'
+      fullPath: '/treatments'
+      preLoaderRoute: typeof TreatmentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/therapist': {
@@ -217,25 +189,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TherapistRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/treatments': {
-      id: '/treatments'
-      path: '/treatments'
-      fullPath: '/treatments'
-      preLoaderRoute: typeof TreatmentsRouteImport
+    '/start': {
+      id: '/start'
+      path: '/start'
+      fullPath: '/start'
+      preLoaderRoute: typeof StartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/agent-chat': {
-      id: '/api/agent-chat'
-      path: '/api/agent-chat'
-      fullPath: '/api/agent-chat'
-      preLoaderRoute: typeof ApiAgentChatRouteImport
+    '/customer': {
+      id: '/customer'
+      path: '/customer'
+      fullPath: '/customer'
+      preLoaderRoute: typeof CustomerRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/contact': {
-      id: '/api/contact'
-      path: '/api/contact'
-      fullPath: '/api/contact'
-      preLoaderRoute: typeof ApiContactRouteImport
+    '/choose': {
+      id: '/choose'
+      path: '/choose'
+      fullPath: '/choose'
+      preLoaderRoute: typeof ChooseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/intake-accept': {
+      id: '/api/intake-accept'
+      path: '/api/intake-accept'
+      fullPath: '/api/intake-accept'
+      preLoaderRoute: typeof ApiIntakeAcceptRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/intake': {
@@ -245,11 +238,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntakeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/intake-accept': {
-      id: '/api/intake-accept'
-      path: '/api/intake-accept'
-      fullPath: '/api/intake-accept'
-      preLoaderRoute: typeof ApiIntakeAcceptRouteImport
+    '/api/contact': {
+      id: '/api/contact'
+      path: '/api/contact'
+      fullPath: '/api/contact'
+      preLoaderRoute: typeof ApiContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent-chat': {
+      id: '/api/agent-chat'
+      path: '/api/agent-chat'
+      fullPath: '/api/agent-chat'
+      preLoaderRoute: typeof ApiAgentChatRouteImport
       parentRoute: typeof rootRouteImport
     }
   }

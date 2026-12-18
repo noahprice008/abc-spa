@@ -84,7 +84,7 @@ export function demoConciergeReply(message: string, live?: LiveSummary): string 
     return "The whole site is available in English, Hebrew, Arabic, Russian and French. Use the globe button at the top of the page to switch.";
   }
   if (has("demo", "elevex", "who built", "real", "website like this", "platform")) {
-    return "Abc Spa is a demo by ELEVEX. The booking system, therapist and admin portals and this chat all come as one platform. Visit elevex.digital to get one for your business.";
+    return "Aurelle Spa is a demo by ELEVEX. The booking system, therapist and admin portals and this chat all come as one platform. Visit elevex.digital to get one for your business.";
   }
   if (has("hello", "hi", "hey", "shalom", "good morning", "good evening")) {
     return "Hello and welcome! I can help with treatments and prices, opening hours or booking an appointment. What would you like to know?";

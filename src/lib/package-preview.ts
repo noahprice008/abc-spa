@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { appConfig, PACKAGES, type FeatureFlags, type PackageId } from "@/lib/config";
 
 /**
- * In the demo, a visitor can preview the site as Rise, Climb or Summit. The choice is remembered
+ * In the demo, a visitor can preview the site as Calm, Glow or Bliss. The choice is remembered
  * in this browser only. In a client's own build (mode "client") the package is fixed by config.ts.
  */
 const KEY = "abcspa.package";
@@ -57,7 +57,7 @@ export function usePackage(): PackageView {
   };
 }
 
-/** Lowest package that includes a feature, for "available in Climb" notes. */
+/** Lowest package that includes a feature, for "available in Glow" notes. */
 export function packageWith(feature: keyof FeatureFlags): PackageId {
   return (
     (["rise", "climb", "summit"] as const).find((p) => PACKAGES[p].features[feature]) ?? "summit"

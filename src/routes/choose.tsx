@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { SiteFooter } from "@/components/spa/SiteFooter";
 import { SiteHeader } from "@/components/spa/SiteHeader";
 import { PACKAGES, type PackageId } from "@/lib/config";
 import { track } from "@/lib/tracking";
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/choose")({
   }),
   head: () => ({
     meta: [
-      { title: "Your choice — Abc Spa demo by ELEVEX" },
+      { title: "Your choice — Aurelle Spa demo by ELEVEX" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -44,7 +45,7 @@ function Choose() {
 
   return (
     <div className="min-h-screen bg-secondary/30">
-      <SiteHeader />
+      <SiteHeader variant="landing" />
       <div className="mx-auto max-w-xl px-6 py-24 text-center">
         {state === "working" && (
           <Loader2
@@ -75,6 +76,7 @@ function Choose() {
           </>
         )}
       </div>
+      <SiteFooter />
     </div>
   );
 }

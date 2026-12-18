@@ -1,124 +1,177 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import {
   ArrowRight,
-  Bot,
   CalendarCheck,
-  Clock,
-  Languages,
-  Leaf,
+  CalendarX2,
+  Check,
+  Hourglass,
   LayoutDashboard,
-  Sparkles,
-  Star,
+  MessageCircle,
   UserRound,
 } from "lucide-react";
-import { MAKER_NAME, MAKER_URL } from "@/lib/brand";
-import heroImg from "@/assets/spa-hero.jpg";
-import { SiteHeader } from "@/components/spa/SiteHeader";
+import { useEffect, useRef, useState } from "react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { store, useSpaStore } from "@/lib/spa-store";
-import { usePackage } from "@/lib/package-preview";
+import { ExternalLink } from "@/components/spa/ExternalLink";
+import { HeroStack } from "@/components/spa/HeroStack";
+import { PriceSticker } from "@/components/spa/PriceSticker";
+import { SiteFooter } from "@/components/spa/SiteFooter";
+import { SiteHeader } from "@/components/spa/SiteHeader";
+import { MAKER_NAME, MAKER_URL, SPA_NAME } from "@/lib/brand";
+import { PACKAGES, type PackageId } from "@/lib/config";
+import { setPreviewPackage } from "@/lib/package-preview";
+import { store } from "@/lib/spa-store";
 import { track } from "@/lib/tracking";
-import { useT } from "@/lib/i18n";
-import { ContactForm } from "@/components/spa/ContactForm";
+
+const TITLE = `${SPA_NAME}: staff scheduling for spas. Try the live demo`;
+const DESCRIPTION =
+  "Stop chasing your therapists for their availability. Try a working demo of staff scheduling and online booking for spas in three minutes, then order your own.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Abc Spa demo — staff scheduling for spas" },
-      {
-        name: "description",
-        content:
-          "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge.",
-      },
-      { property: "og:title", content: "Abc Spa demo — staff scheduling for spas" },
-      {
-        property: "og:description",
-        content:
-          "A working demo for spa owners and managers: test staff scheduling and bookings before you order.",
-      },
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
     ],
   }),
   component: Landing,
 });
 
-const platform = [
+const problems = [
   {
-    icon: CalendarCheck,
-    name: "Online booking",
-    copy: "Guests pick a treatment, a therapist and a free hour, then manage their bookings in their own portal.",
-    to: "/customer" as const,
-    needs: "bookings" as const,
-    cta: "Book as a guest",
+    icon: MessageCircle,
+    title: "Availability arrives late",
+    copy: "It comes by WhatsApp, on paper or in a spreadsheet, and someone always forgets.",
   },
   {
-    icon: UserRound,
-    name: "Therapist portal",
-    copy: "Each therapist sets their weekly hours, confirms their week and sees their own appointments.",
-    to: "/therapist" as const,
-    needs: "staffScheduling" as const,
-    cta: "Open as a therapist",
+    icon: CalendarX2,
+    title: "Bookings clash",
+    copy: "Phone and online bookings land on hours that nobody confirmed.",
   },
   {
-    icon: LayoutDashboard,
-    name: "Admin dashboard",
-    copy: "The owner sees every booking, approves therapists, edits the treatment menu and locks dates.",
-    to: "/admin" as const,
-    needs: "staffScheduling" as const,
-    cta: "Open as the owner",
-  },
-  {
-    icon: Bot,
-    name: "AI concierge, 5 languages",
-    copy: "A chat assistant answers guests around the clock, and the whole site switches to Hebrew, Arabic, Russian or French.",
-    to: "/treatments" as const,
-    needs: "concierge" as const,
-    cta: "Try the chat",
+    icon: Hourglass,
+    title: "Your weekend disappears",
+    copy: "You spend it chasing replies and building next week's schedule by hand.",
   },
 ];
 
-const tour = [
+const steps = [
   {
     role: "therapist",
     to: "/therapist" as const,
-    needs: "staffScheduling" as const,
-    title: "Act as a therapist",
-    copy: "Open next week, tick the hours you can work and confirm. This is the step that normally arrives by WhatsApp, paper or a spreadsheet.",
-    cta: "Submit next week",
+    icon: UserRound,
+    title: "Your therapists send their week",
+    copy: "Each therapist ticks the hours they can work and confirms. It takes two minutes, on any phone.",
+    cta: "Try it as a therapist",
   },
   {
     role: "admin",
     to: "/admin" as const,
-    needs: "staffScheduling" as const,
-    title: "Act as the manager",
-    copy: "See who has submitted, who is late, and nudge the rest. The calendar fills itself from what the team confirmed.",
-    cta: "Open the manager view",
+    icon: LayoutDashboard,
+    title: "You see everything in one place",
+    copy: "See who has sent their week and who is late, and send a reminder with one tap. The calendar fills itself.",
+    cta: "Try it as the manager",
   },
   {
     role: "customer",
     to: "/customer" as const,
-    needs: "bookings" as const,
-    title: "Act as a customer",
-    copy: "Book a treatment. Only hours a qualified therapist confirmed are offered, so the clash never happens.",
-    cta: "Take a booking",
+    icon: CalendarCheck,
+    title: "Guests only book real times",
+    copy: "Online and phone bookings only offer hours a qualified therapist confirmed. No more clashes.",
+    cta: "Try it as a guest",
   },
 ];
 
-const testimonials = [
+/** Short plan cards. The full lists and the prices are in the email the visitor receives. */
+const plans: {
+  id: PackageId;
+  tag: string;
+  line: string;
+  bullets: string[];
+  previewTo: "/admin" | "/customer";
+}[] = [
   {
-    name: "Olivia M.",
-    quote: "The most restorative hour I've spent in years. Every detail felt considered.",
+    id: "rise",
+    tag: "Staff scheduling",
+    line: "Your team sends their hours online. Your own booking tool reads the confirmed times.",
+    bullets: [
+      "Weekly hours and reminders",
+      "A clear schedule for you",
+      "Works with your booking tool",
+    ],
+    previewTo: "/admin",
   },
-  { name: "Daniel R.", quote: "Booking was effortless and the therapists are world class." },
-  { name: "Priya S.", quote: "A true sanctuary. I leave lighter every single visit." },
+  {
+    id: "climb",
+    tag: "Scheduling and bookings",
+    line: "Everything in Calm, plus online bookings and a website with your treatment menu.",
+    bullets: [
+      "Guests book online, day or night",
+      "Booking calendar and phone bookings",
+      "Your own treatment menu",
+    ],
+    previewTo: "/customer",
+  },
+  {
+    id: "summit",
+    tag: "The full platform",
+    line: "Everything in Glow, plus extra tools for a busier spa.",
+    bullets: [
+      "Rooms, waiting list, rescheduling",
+      "More languages, including Hebrew and Arabic",
+      "A chat assistant for guests",
+    ],
+    previewTo: "/customer",
+  },
+];
+
+const faqs = [
+  {
+    q: "Do I need to be good with computers?",
+    a: "No. Therapists tick boxes on their phone and you look at a calendar. We build and set up everything for you.",
+  },
+  {
+    q: "What does it cost?",
+    a: "Plans start from $99 a month. Tell us about your spa and we email your exact prices, in your own currency, straight away. There is no obligation.",
+  },
+  {
+    q: "Can I start small and upgrade later?",
+    a: "Yes, anytime, no fuss. You can move up from Calm to Glow or Bliss whenever you are ready. The build fee for an upgrade is quoted to you before you decide.",
+  },
+  {
+    q: "Will it work with the booking tool I already use?",
+    a: "Usually, yes. Every plan can share the confirmed hours with your booking tool, so you can keep what you have. Tell us which one you use when you order.",
+  },
+  {
+    q: "What happens after I tell you about my spa?",
+    a: "You get an email with your prices and three plans. Choose one with a single tap. If you have a question, just reply to that email and it goes straight to our team.",
+  },
 ];
 
 function Landing() {
-  const treatments = useSpaStore((s) => s.treatments.filter((t) => t.active).slice(0, 6));
-  const t = useT();
   const router = useRouter();
-  const pkg = usePackage();
-  const startStep = (step: (typeof tour)[number]) => {
+  const heroRef = useRef<HTMLElement>(null);
+  const [showBar, setShowBar] = useState(false);
+
+  // The phone bar appears once the hero has scrolled out of view.
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const startStep = (step: (typeof steps)[number]) => {
+    // The demo always shows everything, whatever package a visitor looked at before.
+    setPreviewPackage("summit");
     const user = store
       .get()
       .users.find((u) => u.role === step.role && (u.role !== "therapist" || u.approved));
@@ -127,303 +180,287 @@ function Landing() {
     router.navigate({ to: step.to });
   };
 
+  const previewPlan = (plan: (typeof plans)[number]) => {
+    setPreviewPackage(plan.id);
+    const role = plan.previewTo === "/admin" ? "admin" : "customer";
+    const user = store.get().users.find((u) => u.role === role);
+    if (user) store.signIn(user.id);
+    track("package_preview", { package: plan.id, from: "plans" });
+    router.navigate({ to: plan.previewTo });
+  };
+
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
+    <div className="min-h-screen pb-20 md:pb-0">
+      <SiteHeader variant="landing" />
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src={heroImg}
-            alt="Abc Spa interior"
-            className="h-full w-full object-cover"
-            width={1600}
-            height={1000}
-          />
-          <div className="absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
-        </div>
-        <div className="relative mx-auto max-w-7xl px-6 py-32 sm:py-40 lg:py-52">
-          <div className="max-w-2xl text-primary-foreground">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/50 bg-white/10 px-4 py-1.5 text-[10px] uppercase tracking-[0.32em] text-white/90 backdrop-blur">
-              <Sparkles className="h-3 w-3 text-[color:var(--gold)]" /> A working demo for spa
-              owners
+      <section
+        ref={heroRef}
+        className="relative overflow-hidden bg-[radial-gradient(60rem_30rem_at_85%_-10%,var(--teal-soft),transparent)]"
+      >
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:py-24">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/30 bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.18em] text-[color:var(--gold)]">
+              Staff scheduling for spas
             </div>
-            <h1 className="font-serif text-4xl leading-[1.08] sm:text-5xl lg:text-6xl">
-              Try the scheduling tool your spa has been missing.
+            <h1 className="mt-6 text-balance text-[2.6rem] leading-[1.06] sm:text-6xl lg:text-[4.25rem]">
+              Stop chasing your therapists for their availability.
             </h1>
-            <div className="mt-6 h-px w-16 bg-[color:var(--gold)]/70" />
-            <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-white/85">
-              This is a working demo for spa owners and managers to test before ordering. Set up a
-              therapist&apos;s week, watch it reach the manager&apos;s calendar, then take a
-              booking. No sign-up and no password.
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              Therapists send their hours online. You see the whole week in one place. Guests can
+              only book times that are really free. Try the working demo yourself in three minutes.
             </p>
-            <div className="mt-10 flex flex-wrap gap-3">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button
                 asChild
                 size="lg"
-                className="rounded-full px-8 text-xs uppercase tracking-[0.18em]"
+                className="h-14 rounded-full px-8 text-base shadow-[var(--shadow-luxe)]"
               >
-                <a href="#try" onClick={() => track("tour_start")}>
-                  Test it in 3 minutes <ArrowRight className="ml-2 h-4 w-4" />
+                <a href="#try" onClick={() => track("demo_cta", { from: "hero" })}>
+                  Try the live demo <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
                 </a>
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="rounded-full border-white/50 bg-transparent px-8 text-xs uppercase tracking-[0.18em] text-white hover:bg-white/10 hover:text-white"
+                className="h-14 rounded-full bg-card px-8 text-base"
               >
                 <Link to="/start" onClick={() => track("intake_cta", { from: "hero" })}>
                   Order your own
                 </Link>
               </Button>
             </div>
-            <a
-              href="#contact"
-              className="mt-6 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-white/80 underline-offset-4 hover:text-white hover:underline"
-            >
-              Talk to us
-            </a>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-primary" aria-hidden="true" /> Free to try
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-primary" aria-hidden="true" /> No sign-up
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-primary" aria-hidden="true" /> No password
+              </span>
+              <PriceSticker />
+            </div>
+          </div>
+          <HeroStack />
+        </div>
+      </section>
+
+      {/* The problem */}
+      <section className="border-y border-border bg-secondary/50">
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:py-20">
+          <h2 className="max-w-2xl text-4xl sm:text-5xl">Sound familiar?</h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {problems.map(({ icon: Icon, title, copy }) => (
+              <div key={title} className="rounded-2xl border border-border bg-card p-7">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-[color:var(--teal-soft)] text-primary">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-2xl">{title}</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{copy}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Guided test path */}
-      <section
-        id="try"
-        className="scroll-mt-20 border-b border-[color:var(--gold)]/20 bg-background"
-      >
-        <div className="mx-auto max-w-7xl px-6 py-20">
-          <div className="text-[10px] uppercase tracking-[0.35em] text-[color:var(--gold)]">
-            — Test it in 3 minutes
+      {/* How it works, with the demo */}
+      <section id="how" className="scroll-mt-20">
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24">
+          <div className="max-w-2xl">
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--gold)]">
+              How it works
+            </div>
+            <h2 className="mt-3 text-4xl sm:text-5xl">Three steps. Try each one yourself.</h2>
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+              This is a real working demo of a fictional spa. Tap a step and you will be inside it.
+            </p>
           </div>
-          <h2 className="mt-3 max-w-3xl font-serif text-4xl sm:text-5xl">
-            Three steps, three roles, one tap each.
-          </h2>
-          <ol className="mt-10 grid gap-5 md:grid-cols-3">
-            {tour
-              .filter((x) => pkg.features[x.needs])
-              .map((step, i) => (
-                <li
-                  key={step.title}
-                  className="flex flex-col rounded-2xl border border-border/50 p-6"
-                >
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+          <ol id="try" className="mt-12 grid scroll-mt-24 gap-6 md:grid-cols-3">
+            {steps.map((step, i) => (
+              <li
+                key={step.title}
+                className="lift-3d flex flex-col rounded-2xl border border-border bg-card p-7"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-primary text-base font-semibold text-primary-foreground">
                     {i + 1}
                   </span>
-                  <h3 className="mt-4 font-serif text-2xl">{step.title}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-                    {step.copy}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => startStep(step)}
-                    className="mt-5 inline-flex items-center gap-1 self-start text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--gold)] underline-offset-4 hover:underline"
-                  >
-                    {step.cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
+                  <step.icon className="h-6 w-6 text-[color:var(--gold)]" aria-hidden="true" />
+                </div>
+                <h3 className="mt-6 text-2xl">{step.title}</h3>
+                <p className="mt-2 flex-1 leading-relaxed text-muted-foreground">{step.copy}</p>
+                <Button
+                  type="button"
+                  onClick={() => startStep(step)}
+                  className="mt-6 h-12 justify-between rounded-full px-6 text-base"
+                >
+                  {step.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
           </ol>
         </div>
       </section>
 
-      {/* Treatments */}
-      {pkg.features.publicSite && (
-        <section className="mx-auto max-w-7xl px-6 py-24">
-          <div className="mb-14 flex items-end justify-between">
-            <div>
-              <div className="text-[10px] uppercase tracking-[0.35em] text-[color:var(--gold)]">
-                — {t("section.signature")}
+      {/* Plans */}
+      <section id="plans" className="scroll-mt-20 border-t border-border bg-secondary/50">
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--gold)]">
+                Plans
               </div>
-              <h2 className="mt-3 font-serif text-4xl sm:text-5xl">{t("section.treatments")}</h2>
+              <h2 className="mt-3 text-4xl sm:text-5xl">Pick the size that fits your spa.</h2>
+              <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+                Every plan includes staff scheduling. Start small and upgrade anytime, no fuss.
+              </p>
             </div>
-            <Link
-              to="/treatments"
-              className="hidden text-xs uppercase tracking-[0.2em] text-[color:var(--gold)] hover:opacity-80 sm:inline"
-            >
-              {t("section.viewAll")} →
-            </Link>
+            <PriceSticker className="self-start sm:self-auto" />
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {treatments.map((tt) => (
-              <Card
-                key={tt.id}
-                className="group border border-border/40 bg-card shadow-none transition-all duration-500 hover:-translate-y-1 hover:border-[color:var(--gold)]/50 hover:shadow-[var(--shadow-luxe)]"
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {plans.map((plan) => (
+              <article
+                key={plan.id}
+                className="lift-3d flex flex-col rounded-2xl border border-border bg-card p-7"
               >
-                <CardContent className="p-7">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[color:var(--gold)]/40 bg-[color:var(--gold)]/10 text-[color:var(--gold)]">
-                    <Leaf className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-5 font-serif text-2xl">{tt.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {tt.description}
-                  </p>
-                  <div className="mt-7 flex items-center justify-between border-t border-[color:var(--gold)]/25 pt-4 text-sm">
-                    <span className="inline-flex items-center gap-1 text-muted-foreground">
-                      <Clock className="h-3.5 w-3.5" /> {tt.duration_minutes} min
-                    </span>
-                    <span className="font-serif text-xl tracking-wide text-[color:var(--gold)]">
-                      ${tt.price}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
+                <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--gold)]">
+                  {plan.tag}
+                </div>
+                <h3 className="mt-2 text-4xl">{PACKAGES[plan.id].name}</h3>
+                <p className="mt-3 leading-relaxed text-muted-foreground">{plan.line}</p>
+                <ul className="mt-5 flex-1 space-y-2.5">
+                  {plan.bullets.map((b) => (
+                    <li key={b} className="flex items-start gap-2.5 text-[0.95rem]">
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={() => previewPlan(plan)}
+                  className="mt-6 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  See {PACKAGES[plan.id].name} in the demo{" "}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </article>
             ))}
           </div>
-        </section>
-      )}
+          <div className="mt-10 flex flex-col items-start gap-4 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-xl leading-relaxed">
+              <strong className="font-semibold">Your exact prices come by email.</strong> Tell us
+              about your spa and we send them in your own currency, with no obligation. Upgrade
+              build fees are quoted before you decide.
+            </p>
+            <Button asChild size="lg" className="h-14 shrink-0 rounded-full px-8 text-base">
+              <Link to="/start" onClick={() => track("intake_cta", { from: "plans" })}>
+                Get my prices <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
 
-      {/* Behind the website (demo) */}
-      <section id="platform" className="scroll-mt-20 bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-7xl px-6 py-24">
-          <div className="text-[11px] uppercase tracking-[0.35em] text-[#ecd9a4]">
-            — What is behind it
+      {/* Questions */}
+      <section id="faq" className="scroll-mt-20">
+        <div className="mx-auto max-w-3xl px-6 py-16 sm:py-24">
+          <div className="text-center">
+            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--gold)]">
+              Questions
+            </div>
+            <h2 className="mt-3 text-4xl sm:text-5xl">Good to know.</h2>
           </div>
-          <h2 className="mt-3 max-w-3xl font-serif text-4xl sm:text-5xl">What your spa gets.</h2>
-          <p className="mt-5 max-w-2xl leading-relaxed text-primary-foreground/80">
-            Staff scheduling is the core. Depending on the package you choose, bookings, a public
-            site and an AI concierge work from the same schedule. Use the switch at the top of the
-            page to preview Rise, Climb or Summit.
+          <Accordion type="single" collapsible className="mt-10">
+            {faqs.map((f) => (
+              <AccordionItem key={f.q} value={f.q}>
+                <AccordionTrigger className="py-5 text-left text-lg font-medium">
+                  {f.q}
+                </AccordionTrigger>
+                <AccordionContent className="pb-5 text-base leading-relaxed text-muted-foreground">
+                  {f.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      {/* Last call */}
+      <section className="bg-primary text-primary-foreground">
+        <div className="mx-auto max-w-4xl px-6 py-16 text-center sm:py-20">
+          <h2 className="text-balance text-4xl sm:text-5xl">Ready to stop chasing availability?</h2>
+          <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-primary-foreground/80">
+            See it working first, then tell us about your spa. We email your prices straight away.
           </p>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {platform
-              .filter((x) => pkg.features[x.needs])
-              .map(({ icon: Icon, name, copy, to, cta }) => (
-                <article
-                  key={name}
-                  className="flex flex-col rounded-2xl border border-white/15 bg-white/[0.06] p-6"
-                >
-                  <span className="grid h-11 w-11 place-items-center rounded-full border border-[#ecd9a4]/50 text-[#ecd9a4]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-5 font-serif text-2xl">{name}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-primary-foreground/75">
-                    {copy}
-                  </p>
-                  <Link
-                    to={to}
-                    className="mt-5 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#ecd9a4] underline-offset-4 hover:underline"
-                  >
-                    {cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </article>
-              ))}
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="h-14 rounded-full px-8 text-base text-primary"
+            >
+              <a href="#try" onClick={() => track("demo_cta", { from: "final" })}>
+                Try the live demo
+              </a>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="h-14 rounded-full border-white/50 bg-transparent px-8 text-base text-white hover:bg-white/10 hover:text-white"
+            >
+              <Link to="/start" onClick={() => track("intake_cta", { from: "final" })}>
+                Order your own
+              </Link>
+            </Button>
           </div>
-          <p className="mt-10 text-sm text-primary-foreground/70">
+          <div className="mt-6">
+            <PriceSticker tone="dark" />
+          </div>
+          <p className="mt-8 text-sm text-primary-foreground/70">
             Designed and built by{" "}
-            <a
+            <ExternalLink
               href={MAKER_URL}
-              target="_blank"
-              rel="noopener"
               className="font-medium text-primary-foreground underline underline-offset-4"
             >
               {MAKER_NAME}
-            </a>
-            . We build your own copy around your treatments, team and brand.
+            </ExternalLink>
+            .
           </p>
-          <Link
-            to="/start"
-            onClick={() => track("intake_cta", { from: "platform" })}
-            className="mt-6 inline-flex rounded-full bg-white px-7 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary"
+        </div>
+      </section>
+
+      <SiteFooter />
+
+      {/* Phone only: keeps both actions one tap away once the hero is out of view */}
+      <div
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-300 md:hidden ${
+          showBar ? "translate-y-0" : "translate-y-full"
+        }`}
+        aria-hidden={!showBar}
+      >
+        <div className="mx-auto flex max-w-md gap-2">
+          <Button asChild className="h-12 flex-1 rounded-full" tabIndex={showBar ? 0 : -1}>
+            <a href="#try" onClick={() => track("demo_cta", { from: "bar" })}>
+              Try the demo
+            </a>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            className="h-12 flex-1 rounded-full bg-card"
+            tabIndex={showBar ? 0 : -1}
           >
-            Order your own
-          </Link>
-        </div>
-      </section>
-
-      {/* About */}
-      <section className="border-y border-[color:var(--gold)]/20 bg-secondary/40">
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 py-24 lg:grid-cols-2 lg:items-center">
-          <div>
-            <div className="text-[10px] uppercase tracking-[0.35em] text-[color:var(--gold)]">
-              — {t("section.philosophy")}
-            </div>
-            <h2 className="mt-3 font-serif text-4xl sm:text-5xl">{t("section.philosophyTitle")}</h2>
-            <p className="mt-6 leading-relaxed text-muted-foreground">
-              Abc Spa is a small collective of independent therapists brought together under one
-              calm roof. We keep our schedule intentionally light — one guest, one therapist, one
-              hour at a time — so every ritual gets our full attention.
-            </p>
-            <ul className="mt-8 space-y-3 text-sm">
-              {[
-                "Organic, small-batch product apothecary",
-                "Hourly appointments, 9am – 5pm daily",
-                "Independent, expertly-vetted therapists",
-              ].map((x) => (
-                <li key={x} className="flex items-center gap-3">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--gold)]" /> {x}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {testimonials.map((tt) => (
-              <Card
-                key={tt.name}
-                className="border border-[color:var(--gold)]/25 bg-background shadow-none"
-              >
-                <CardContent className="p-6">
-                  <div className="flex gap-0.5 text-[color:var(--gold)]">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                    ))}
-                  </div>
-                  <p className="mt-3 font-serif text-lg leading-snug">"{tt.quote}"</p>
-                  <div className="mt-4 text-xs uppercase tracking-widest text-muted-foreground">
-                    {tt.name}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section id="contact" className="mx-auto max-w-3xl px-6 py-24">
-        <div className="text-center">
-          <div className="text-[10px] uppercase tracking-[0.35em] text-[color:var(--gold)]">
-            — Talk to us
-          </div>
-          <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Questions before you order?</h2>
-          <p className="mx-auto mt-4 max-w-xl leading-relaxed text-muted-foreground">
-            Tell us about your spa and we will reply within one business day.
-          </p>
-          <div className="mx-auto mt-6 h-px w-16 bg-[color:var(--gold)]/60" />
-        </div>
-        <div className="mt-12">
-          <ContactForm />
-        </div>
-      </section>
-
-      <footer className="mx-auto max-w-7xl px-6 py-12 text-sm text-muted-foreground">
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-[color:var(--gold)]/25 pt-8 sm:flex-row">
-          <div>
-            © {new Date().getFullYear()} Abc Spa · A fictional spa ·{" "}
-            <a
-              href={MAKER_URL}
-              target="_blank"
-              rel="noopener"
-              className="underline underline-offset-2 hover:text-foreground"
-            >
-              Demo website by {MAKER_NAME}
-            </a>
-          </div>
-          <div className="flex gap-6">
-            <Link to="/customer" className="hover:text-foreground">
-              {t("nav.customer")}
+            <Link to="/start" onClick={() => track("intake_cta", { from: "bar" })}>
+              Order yours
             </Link>
-            <Link to="/therapist" className="hover:text-foreground">
-              {t("nav.therapist")}
-            </Link>
-            <Link to="/admin" className="hover:text-foreground">
-              {t("nav.admin")}
-            </Link>
-          </div>
+          </Button>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

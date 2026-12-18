@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AreaField, Chips, Field, TextField } from "@/components/spa/IntakeFields";
+import { SiteFooter } from "@/components/spa/SiteFooter";
 import { SiteHeader } from "@/components/spa/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,7 +29,7 @@ import { attribution, track } from "@/lib/tracking";
 export const Route = createFileRoute("/start")({
   head: () => ({
     meta: [
-      { title: "Order your own — Abc Spa demo by ELEVEX" },
+      { title: "Order your own — Aurelle Spa demo by ELEVEX" },
       {
         name: "description",
         content:
@@ -128,16 +129,14 @@ function StartPage() {
       top.current?.scrollIntoView({ behavior: "smooth" });
     } catch {
       setStatus("editing");
-      setError(
-        "We could not send that. Please try again in a moment, or use Talk to us on the home page.",
-      );
+      setError("We could not send that. Please try again in a moment.");
     }
   };
 
   if (status === "sent") {
     return (
       <div className="min-h-screen bg-secondary/30">
-        <SiteHeader />
+        <SiteHeader variant="landing" />
         <div ref={top} className="mx-auto max-w-xl px-6 py-24 text-center">
           <CheckCircle2 className="mx-auto h-12 w-12 text-[color:var(--gold)]" aria-hidden="true" />
           <h1 className="mt-6 font-serif text-4xl">Check your inbox.</h1>
@@ -145,23 +144,31 @@ function StartPage() {
             We have sent your prices to {form.email}. Choose a package with one tap when you are
             ready. If it is not there in a few minutes, look in your spam folder.
           </p>
-          <Button asChild variant="outline" className="mt-8">
-            <Link to="/">Back to the demo</Link>
+          <Button asChild className="mt-8 rounded-full">
+            <Link to="/" hash="try">
+              Try the live demo while you wait
+            </Link>
           </Button>
         </div>
+        <SiteFooter />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-secondary/30">
-      <SiteHeader />
+      <SiteHeader variant="landing" />
       <div ref={top} className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
         <div className="mb-6">
           <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">
             Order your own · step {step + 1} of {STEPS.length}
           </div>
           <h1 className="mt-1 font-serif text-3xl sm:text-4xl">{STEPS[step]}</h1>
+          {step === 0 && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Free and with no obligation. We email your prices straight away.
+            </p>
+          )}
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-border" aria-hidden="true">
             <div
               className="h-full bg-primary transition-all"
@@ -637,6 +644,7 @@ function StartPage() {
           </CardContent>
         </Card>
       </div>
+      <SiteFooter />
     </div>
   );
 }

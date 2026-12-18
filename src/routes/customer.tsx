@@ -36,12 +36,12 @@ import { RescheduleDialog } from "@/components/spa/RescheduleDialog";
 export const Route = createFileRoute("/customer")({
   head: () => ({
     meta: [
-      { title: "Customer Portal · Abc Spa" },
+      { title: "Customer Portal · Aurelle Spa" },
       {
         name: "description",
-        content: "Book your next treatment and manage upcoming appointments at Abc Spa.",
+        content: "Book your next treatment and manage upcoming appointments at Aurelle Spa.",
       },
-      { property: "og:title", content: "Customer Portal · Abc Spa" },
+      { property: "og:title", content: "Customer Portal · Aurelle Spa" },
       { property: "og:description", content: "Book treatments and manage appointments." },
     ],
   }),

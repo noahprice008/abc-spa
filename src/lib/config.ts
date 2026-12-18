@@ -7,6 +7,11 @@
  * this file for every new client.
  */
 
+/**
+ * Package ids stay "rise" | "climb" | "summit" because the n8n intake workflow, the price-email
+ * links and the saved rows use them. Visitors only ever see the display names below:
+ * rise = Calm, climb = Glow, summit = Bliss.
+ */
 export type PackageId = "rise" | "climb" | "summit";
 export type DataStore = "browser" | "airtable" | "hosted";
 export type PaymentMethod = "none" | "pay-at-spa" | "card-provider" | "paypal" | "local-provider";
@@ -34,7 +39,7 @@ export interface FeatureFlags {
 
 export const PACKAGES: Record<PackageId, { name: string; features: FeatureFlags }> = {
   rise: {
-    name: "Rise",
+    name: "Calm",
     features: {
       staffScheduling: true,
       bookingToolConnection: true,
@@ -47,7 +52,7 @@ export const PACKAGES: Record<PackageId, { name: string; features: FeatureFlags 
     },
   },
   climb: {
-    name: "Climb",
+    name: "Glow",
     features: {
       staffScheduling: true,
       bookingToolConnection: true,
@@ -60,7 +65,7 @@ export const PACKAGES: Record<PackageId, { name: string; features: FeatureFlags 
     },
   },
   summit: {
-    name: "Summit",
+    name: "Bliss",
     features: {
       staffScheduling: true,
       bookingToolConnection: true,
@@ -78,7 +83,7 @@ export const appConfig = {
   /** "demo" shows sample data, the banner and the reset button. "client" is a real build. */
   mode: "demo" as "demo" | "client",
   package: "summit" as PackageId,
-  businessName: "Abc Spa",
+  businessName: "Aurelle Spa",
   currency: "USD",
   /** Opening hours: appointments start on the hour, from openHour to lastStartHour inclusive. */
   openHour: 9,

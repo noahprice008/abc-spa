@@ -1,6 +1,7 @@
 import { FeatureGate } from "@/components/spa/FeatureGate";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Clock } from "lucide-react";
+import { SiteFooter } from "@/components/spa/SiteFooter";
 import { SiteHeader } from "@/components/spa/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,12 +10,12 @@ import { useSpaStore } from "@/lib/spa-store";
 export const Route = createFileRoute("/treatments")({
   head: () => ({
     meta: [
-      { title: "Treatments · Abc Spa" },
+      { title: "Treatments · Aurelle Spa" },
       {
         name: "description",
-        content: "Explore Abc Spa's full menu of massage, facial and aromatherapy rituals.",
+        content: "Explore Aurelle Spa's full menu of massage, facial and aromatherapy rituals.",
       },
-      { property: "og:title", content: "Treatments · Abc Spa" },
+      { property: "og:title", content: "Treatments · Aurelle Spa" },
       {
         property: "og:description",
         content: "Massage, facials, hot stone, prenatal and aromatherapy.",
@@ -63,6 +64,7 @@ function TreatmentsPage() {
           ))}
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

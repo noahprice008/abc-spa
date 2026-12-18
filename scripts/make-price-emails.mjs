@@ -31,7 +31,7 @@ const shell = (
 <tr><td style="padding:18px 8px 0 8px;font-family:${F};font-size:12px;line-height:1.6;color:#7a879c;text-align:center;">ELEVEX &middot; Digital Solutions &amp; Systems Development<br><a href="https://elevex.digital" style="color:#7a879c;">elevex.digital</a> &middot; You are receiving this because you asked for prices at abcspa.elevex.digital.</td></tr>
 </table></td></tr></table></body></html>`;
 
-function card(sym, id, [price, monthly], recommended) {
+function card(sym, id, [monthly, build], recommended) {
   const c = PACKAGE_COPY[id];
   const border = recommended ? "2px solid #2563eb" : "1px solid #dbe4f0";
   const btnBg = recommended ? "#2563eb" : "#ffffff";
@@ -45,8 +45,8 @@ function card(sym, id, [price, monthly], recommended) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff;border:${border};border-radius:14px;margin:0 0 14px 0;"><tr><td style="padding:22px;">
 <p style="margin:0;font-size:12px;letter-spacing:2px;font-weight:800;color:#2563eb;font-family:${F};text-transform:uppercase;">${c.tag}</p>
 <p style="margin:4px 0 0 0;font-size:24px;line-height:1.2;font-weight:800;color:#0f1b2d;font-family:${F};">${c.name}</p>
-<p style="margin:8px 0 0 0;font-size:34px;line-height:1.1;font-weight:800;color:#0f1b2d;font-family:${F};">${money(sym, price)}</p>
-<p style="margin:2px 0 0 0;font-size:14px;color:#52607a;font-family:${F};">one-off build, then ${money(sym, monthly)} a month for hosting and support</p>
+<p style="margin:8px 0 0 0;font-size:34px;line-height:1.1;font-weight:800;color:#0f1b2d;font-family:${F};">${money(sym, monthly)}<span style="font-size:16px;font-weight:600;color:#52607a;"> a month</span></p>
+<p style="margin:2px 0 0 0;font-size:14px;color:#52607a;font-family:${F};">One-off build fee of ${money(sym, build)}, which includes your first month.</p>
 <p style="margin:12px 0;font-size:15px;line-height:1.5;color:#0f1b2d;font-family:${F};">${c.line}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 16px 0;">${rows}</table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${btnBg}" style="background:${btnBg};border:2px solid #2563eb;border-radius:10px;"><a href="${HOST}/choose?r=ZZIDZZ&amp;p=${id}" target="_blank" style="display:block;padding:14px 18px;font-family:${F};font-size:16px;font-weight:800;color:${btnFg};text-decoration:none;">Choose ${c.name}</a></td></tr></table>
@@ -63,7 +63,7 @@ for (const [cur, v] of Object.entries(CURRENCIES)) {
     new URL(`options-${cur}.html`, out),
     shell(
       "ELEVEX",
-      "Your Abc Spa prices",
+      "Your prices",
       "Pick the package that fits your spa",
       "Hi ZZNAMEZZ, thank you for telling us about your spa. Here are your three packages in " +
         cur +
@@ -72,7 +72,7 @@ for (const [cur, v] of Object.entries(CURRENCIES)) {
         "ZZSUGGESTZZ" +
         cards +
         note(
-          "Prices are valid for 14 days. Names, treatments and photos are added after the build. Questions? Just reply to this email.",
+          "Start small and upgrade anytime, no fuss. Build fees for upgrades are quoted before you commit. Prices are valid for 14 days. Names, treatments and photos are added after the build. Questions? Just reply to this email.",
         ),
       "Your three packages and prices. Choose one with a single tap.",
     ),
@@ -83,7 +83,7 @@ for (const [cur, v] of Object.entries(CURRENCIES)) {
       "ELEVEX",
       "A quick reminder",
       "Your prices are still waiting",
-      "Hi ZZNAMEZZ, a gentle reminder that your Abc Spa price list is open. Pick a package with one tap, or reply with any question.",
+      "Hi ZZNAMEZZ, a gentle reminder that your price list is open. Pick a package with one tap, or reply with any question.",
       cards + note("Not for you? No need to do anything. We will not email again about this."),
       "Your package prices are still open.",
     ),

@@ -19,12 +19,12 @@ const WAYS = [
   },
 ];
 
-/** Shown in the Rise preview, where bookings stay in the client's own tool. */
+/** Shown in the Calm preview, where bookings stay in the client's own tool. */
 export function BookingToolPanel() {
   return (
     <div className="space-y-4">
       <p className="max-w-2xl text-sm text-muted-foreground">
-        Rise covers staff scheduling only. Your phone and online bookings stay in the tool you use
+        Calm covers staff scheduling only. Your phone and online bookings stay in the tool you use
         today, and it reads the hours your therapists confirm here, so it never offers a time nobody
         is working. Staff scheduling itself is never connected to another tool.
       </p>

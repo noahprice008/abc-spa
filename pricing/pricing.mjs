@@ -1,49 +1,56 @@
 /**
- * PLACEHOLDER prices for Rise, Climb and Summit. Final pricing is decided in a follow-up.
+ * Prices for the three packages: Calm, Glow and Bliss (ids stay rise, climb, summit because the
+ * n8n intake workflow and the price-email links use them).
+ *
  * This is the ONLY place amounts live. They are baked into the price emails by
  * scripts/make-price-emails.mjs, and are never shown on the website or kept in n8n.
- * Amounts are one-off build prices; "monthly" is hosting and support.
+ * Each pair is [monthly plan, build fee]. The build fee is three times the monthly plan, rounded
+ * up to end in 9, and it includes the first month. The monthly plan starts from month two.
+ * Upgrade build fees are quoted per client, so they are not listed here.
+ * USD is the master price list. The other currencies are rounded up from it.
  */
 export const CURRENCIES = {
-  USD: { symbol: "$", rise: [490, 19], climb: [1190, 39], summit: [2490, 69] },
-  GBP: { symbol: "£", rise: [390, 15], climb: [950, 31], summit: [1990, 55] },
-  CAD: { symbol: "CA$", rise: [650, 25], climb: [1590, 52], summit: [3390, 94] },
-  ILS: { symbol: "₪", rise: [1790, 69], climb: [4290, 139], summit: [8990, 249] },
-  EUR: { symbol: "€", rise: [450, 17], climb: [1090, 36], summit: [2290, 63] },
+  USD: { symbol: "$", rise: [99, 299], climb: [199, 599], summit: [299, 899] },
+  GBP: { symbol: "£", rise: [79, 239], climb: [159, 479], summit: [239, 719] },
+  CAD: { symbol: "CA$", rise: [139, 419], climb: [279, 839], summit: [419, 1259] },
+  ILS: { symbol: "₪", rise: [329, 989], climb: [659, 1979], summit: [989, 2969] },
+  EUR: { symbol: "€", rise: [89, 269], climb: [179, 539], summit: [269, 809] },
 };
 
 export const PACKAGE_COPY = {
   rise: {
-    name: "Rise",
+    name: "Calm",
     tag: "Staff scheduling",
-    line: "Therapists send their week, you see who is in and who is late, and your own booking tool reads the confirmed hours.",
+    line: "Therapists send their week online. You see who is in and who is late, and your own booking tool reads the confirmed hours.",
     bullets: [
-      "Weekly availability and submission board",
-      "Deadline, reminder emails and a manager schedule view",
-      "Booking-tool connection (feed or import)",
-      "Your branding, domain and login",
+      "Therapists send their weekly hours online",
+      "Deadline and reminder emails, sent for you",
+      "A clear weekly schedule for the manager",
+      "Connects to the booking tool you already use",
+      "Your own name, colours and web address",
     ],
   },
   climb: {
-    name: "Climb",
+    name: "Glow",
     tag: "Scheduling and bookings",
-    line: "Everything in Rise, with online bookings that only offer hours a qualified therapist confirmed.",
+    line: "Everything in Calm, plus online bookings that only offer hours a qualified therapist has confirmed.",
     bullets: [
-      "Everything in Rise",
-      "Customer booking and manager calendar",
-      "Phone bookings screen for reception",
-      "Public website with your treatment menu",
+      "Everything in Calm",
+      "Guests book online, day or night",
+      "A booking calendar for the manager",
+      "A screen for reception to add phone bookings",
+      "A website with your treatment menu",
     ],
   },
   summit: {
-    name: "Summit",
+    name: "Bliss",
     tag: "The full platform",
-    line: "Everything in Climb, plus the tools that run a busier spa.",
+    line: "Everything in Glow, plus extra tools for a busier spa.",
     bullets: [
-      "Everything in Climb",
-      "AI concierge answering from live availability",
-      "Rooms, waitlist and rescheduling",
-      "More languages, right-to-left included",
+      "Everything in Glow",
+      "A chat assistant that answers guests from live availability",
+      "Rooms, a waiting list and easy rescheduling",
+      "More languages, including Hebrew and Arabic",
     ],
   },
 };

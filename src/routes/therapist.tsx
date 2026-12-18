@@ -36,12 +36,12 @@ import {
 export const Route = createFileRoute("/therapist")({
   head: () => ({
     meta: [
-      { title: "Therapist Portal · Abc Spa" },
+      { title: "Therapist Portal · Aurelle Spa" },
       {
         name: "description",
-        content: "Manage your availability, bookings and earnings at Abc Spa.",
+        content: "Manage your availability, bookings and earnings at Aurelle Spa.",
       },
-      { property: "og:title", content: "Therapist Portal · Abc Spa" },
+      { property: "og:title", content: "Therapist Portal · Aurelle Spa" },
       { property: "og:description", content: "Manage availability, schedule and earnings." },
     ],
   }),

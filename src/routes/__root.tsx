@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -17,6 +18,7 @@ import { AgentChat } from "@/components/spa/AgentChat";
 import { DemoBanner } from "@/components/spa/DemoBanner";
 import { usePackage } from "@/lib/package-preview";
 import { captureAttribution } from "@/lib/tracking";
+import { SITE_URL, SPA_NAME } from "@/lib/brand";
 
 function NotFoundComponent() {
   return (
@@ -82,46 +84,46 @@ function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () 
   );
 }
 
+const SITE_TITLE = `${SPA_NAME}: staff scheduling demo for spas`;
+const SITE_DESCRIPTION =
+  "A live demo by ELEVEX: staff scheduling and online booking for spas, with therapist and manager portals. Try it in three minutes, then order your own.";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Abc Spa — Luxury Wellness Sanctuary" },
-      {
-        name: "description",
-        content:
-          "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge.",
-      },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
       { name: "author", content: "ELEVEX" },
-      { property: "og:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
-      {
-        property: "og:description",
-        content:
-          "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge.",
-      },
+      { name: "application-name", content: SPA_NAME },
+      { name: "apple-mobile-web-app-title", content: SPA_NAME },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "theme-color", content: "#22494E" },
+      { property: "og:site_name", content: SPA_NAME },
+      { property: "og:title", content: SITE_TITLE },
+      { property: "og:description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: `${SITE_URL}/og-image.jpg` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
-      {
-        name: "twitter:description",
-        content:
-          "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge.",
-      },
-      { property: "og:image", content: "https://abcspa.elevex.digital/og-image.jpg" },
-      { name: "twitter:image", content: "https://abcspa.elevex.digital/og-image.jpg" },
+      { name: "twitter:title", content: SITE_TITLE },
+      { name: "twitter:description", content: SITE_DESCRIPTION },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.jpg` },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon-32.png", type: "image/png", sizes: "32x32" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Noto+Sans+Hebrew:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Hebrew:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap",
       },
     ],
   }),
@@ -145,9 +147,18 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Pages that are a clean sales funnel: no demo strip and no chat bubble. */
+const FUNNEL_PAGES = ["/", "/start", "/choose"];
+
 function ConciergeIfIncluded() {
   const pkg = usePackage();
-  return pkg.features.concierge ? <AgentChat /> : null;
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  return pkg.features.concierge && !FUNNEL_PAGES.includes(path) ? <AgentChat /> : null;
+}
+
+function BannerOutsideFunnel() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  return FUNNEL_PAGES.includes(path) ? null : <DemoBanner />;
 }
 
 function RootComponent() {
@@ -158,7 +169,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <DemoBanner />
+        <BannerOutsideFunnel />
         <Outlet />
         <ConciergeIfIncluded />
         <Toaster />
