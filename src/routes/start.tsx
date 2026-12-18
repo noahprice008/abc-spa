@@ -6,7 +6,6 @@ import { SiteHeader } from "@/components/spa/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { PACKAGES, type PackageId } from "@/lib/config";
 import { useI18n, type Locale } from "@/lib/i18n";
 import {
   BOOKINGS_ARRIVE,
@@ -17,7 +16,10 @@ import {
   DAYS,
   LANGUAGES,
   LENGTHS,
-  MODULES,
+  SCHEDULE_PROBLEMS,
+  SPECIALITIES,
+  TREATMENT_TYPES,
+  WANTS,
   currencyForCountry,
   emptyIntake,
 } from "@/lib/intake";
@@ -40,25 +42,19 @@ export const Route = createFileRoute("/start")({
 
 const DRAFT_KEY = "abcspa.intake.draft";
 const STEPS = [
-  "Your business",
-  "Size",
-  "Package and features",
-  "Scheduling today",
-  "Existing tools",
-  "Hours and rules",
-  "Look and languages",
-  "Login, data and payments",
+  "Your spa",
+  "Your team",
+  "Treatments and rooms",
+  "Opening hours and booking rules",
+  "How you schedule staff today",
+  "How bookings arrive today",
+  "What it should do",
+  "Look, languages and set-up",
   "Timing",
 ] as const;
 
 type Form = ReturnType<typeof emptyIntake>;
 type Status = "editing" | "sending" | "sent";
-
-const PACKAGE_BLURB: Record<PackageId, string> = {
-  rise: "Staff scheduling only. Your bookings stay in your current tool.",
-  climb: "Staff scheduling, online bookings, manager calendar and a public site.",
-  summit: "Everything in Climb, plus AI concierge, rooms, waitlist and more languages.",
-};
 
 function StartPage() {
   const { locale } = useI18n();
@@ -122,7 +118,7 @@ function StartPage() {
         body: JSON.stringify({ ...form, consent: true, utm: attribution(), website }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      track("intake_submit", { package: form.package, currency: form.currency });
+      track("intake_submit", { currency: form.currency });
       try {
         localStorage.removeItem(DRAFT_KEY);
       } catch {
@@ -156,9 +152,6 @@ function StartPage() {
       </div>
     );
   }
-
-  const pkg = PACKAGES[form.package];
-  const includedByPackage = (id: string) => pkg.features[id as keyof typeof pkg.features];
 
   return (
     <div className="min-h-screen bg-secondary/30">
@@ -258,29 +251,69 @@ function StartPage() {
             {step === 1 && (
               <>
                 <TextField
-                  label="How many therapists, employed or freelance?"
+                  label="How many therapists do you have?"
                   type="number"
                   value={form.therapists}
                   onChange={(v) => set("therapists", v)}
                 />
-                <TextField
-                  label="How many locations?"
-                  type="number"
-                  value={form.locations}
-                  onChange={(v) => set("locations", v)}
+                <Chips
+                  label="Are they employed or freelance?"
+                  options={["employed", "freelance", "both"] as const}
+                  value={form.employment}
+                  onChange={(v: string) => set("employment", v)}
                 />
-                <TextField
-                  label="How many treatment rooms?"
-                  type="number"
-                  value={form.rooms}
-                  onChange={(v) => set("rooms", v)}
+                <Chips
+                  label="What do your therapists do?"
+                  hint="Tick all that apply. You add the names after the build."
+                  multiple
+                  options={SPECIALITIES}
+                  value={form.specialities}
+                  onChange={(v: string[]) => set("specialities", v)}
+                />
+                <Chips
+                  label="Do you approve new therapists before they appear?"
+                  options={["yes", "no"] as const}
+                  value={form.approveTherapists ? "yes" : "no"}
+                  onChange={(v: string) => set("approveTherapists", v === "yes")}
+                />
+                <Chips
+                  label="How are therapists paid?"
+                  options={["commission", "fixed", "employed", "other"] as const}
+                  labels={{
+                    commission: "Share of each treatment",
+                    fixed: "Fixed rate",
+                    employed: "Salary",
+                    other: "Other",
+                  }}
+                  value={form.payoutModel}
+                  onChange={(v: string) => set("payoutModel", v)}
+                />
+                {form.payoutModel === "commission" && (
+                  <TextField
+                    label="Therapist share, in percent"
+                    type="number"
+                    value={form.payoutPercent}
+                    onChange={(v) => set("payoutPercent", v)}
+                  />
+                )}
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                <Chips
+                  label="What kinds of treatment do you offer?"
+                  hint="A rough idea is enough. You add the full menu after the build."
+                  multiple
+                  options={TREATMENT_TYPES}
+                  value={form.treatmentTypes}
+                  onChange={(v: string[]) => set("treatmentTypes", v)}
                 />
                 <TextField
                   label="Roughly how many different treatments?"
                   type="number"
                   value={form.treatmentCount}
                   onChange={(v) => set("treatmentCount", v)}
-                  hint="You add the names and prices after the build."
                 />
                 <Chips
                   label="Usual treatment lengths, in minutes"
@@ -289,73 +322,72 @@ function StartPage() {
                   value={form.lengths}
                   onChange={(v: string[]) => set("lengths", v)}
                 />
-              </>
-            )}
-
-            {step === 2 && (
-              <>
-                <Field label="Package">
-                  <div className="grid gap-3">
-                    {(Object.keys(PACKAGES) as PackageId[]).map((id) => (
-                      <button
-                        key={id}
-                        type="button"
-                        aria-pressed={form.package === id}
-                        onClick={() => set("package", id)}
-                        className={`rounded-xl border p-4 text-left transition-colors ${form.package === id ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
-                      >
-                        <div className="font-serif text-xl">{PACKAGES[id].name}</div>
-                        <div className="text-sm text-muted-foreground">{PACKAGE_BLURB[id]}</div>
-                      </button>
-                    ))}
-                  </div>
-                </Field>
-                <Field
-                  label="Modules"
-                  hint="Ticked modules are in your package. Tick others to ask for them as add-ons."
-                >
-                  <div className="space-y-2">
-                    {MODULES.map((m) => {
-                      const inPackage = includedByPackage(m.id);
-                      const checked = inPackage || form.features.includes(m.id);
-                      return (
-                        <label
-                          key={m.id}
-                          className="flex cursor-pointer items-start gap-3 rounded-lg border border-border/60 p-3"
-                        >
-                          <Checkbox
-                            checked={checked}
-                            disabled={inPackage}
-                            onCheckedChange={(c) =>
-                              set(
-                                "features",
-                                c
-                                  ? [...form.features, m.id]
-                                  : form.features.filter((x) => x !== m.id),
-                              )
-                            }
-                            className="mt-0.5"
-                          />
-                          <span>
-                            <span className="block text-sm font-medium">
-                              {m.label}
-                              {!inPackage && checked && (
-                                <span className="ml-2 text-xs text-[color:var(--gold)]">
-                                  add-on
-                                </span>
-                              )}
-                            </span>
-                            <span className="block text-xs text-muted-foreground">{m.desc}</span>
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </Field>
+                <TextField
+                  label="How many treatment rooms?"
+                  type="number"
+                  value={form.rooms}
+                  onChange={(v) => set("rooms", v)}
+                />
+                <TextField
+                  label="How many of them are for couples?"
+                  type="number"
+                  value={form.couplesRooms}
+                  onChange={(v) => set("couplesRooms", v)}
+                />
+                <TextField
+                  label="How many locations?"
+                  type="number"
+                  value={form.locations}
+                  onChange={(v) => set("locations", v)}
+                />
               </>
             )}
 
             {step === 3 && (
+              <>
+                <Chips
+                  label="Days you are open"
+                  multiple
+                  options={DAYS}
+                  value={form.openDays}
+                  onChange={(v: string[]) => set("openDays", v)}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                  <TextField
+                    label="Opens at (hour)"
+                    type="number"
+                    value={form.openHour}
+                    onChange={(v) => set("openHour", v)}
+                  />
+                  <TextField
+                    label="Closes at (hour)"
+                    type="number"
+                    value={form.closeHour}
+                    onChange={(v) => set("closeHour", v)}
+                  />
+                </div>
+                <Chips
+                  label="Appointment slot length, in minutes"
+                  options={["30", "60"] as const}
+                  value={form.slotMinutes}
+                  onChange={(v: string) => set("slotMinutes", v)}
+                />
+                <TextField
+                  label="Break between clients, in minutes"
+                  type="number"
+                  value={form.bufferMinutes}
+                  onChange={(v) => set("bufferMinutes", v)}
+                />
+                <TextField
+                  label="Free cancellation up to how many hours before?"
+                  type="number"
+                  value={form.cancelHours}
+                  onChange={(v) => set("cancelHours", v)}
+                />
+              </>
+            )}
+
+            {step === 4 && (
               <>
                 <Chips
                   label="How do therapists send you their availability today?"
@@ -382,16 +414,18 @@ function StartPage() {
                   onChange={(v) => set("scheduleManager", v)}
                   hint="A role is fine."
                 />
+                <Chips
+                  label="What goes wrong most?"
+                  multiple
+                  options={SCHEDULE_PROBLEMS}
+                  value={form.problems}
+                  onChange={(v: string[]) => set("problems", v)}
+                />
               </>
             )}
 
-            {step === 4 && (
+            {step === 5 && (
               <>
-                <TextField
-                  label="Which booking tool do you use now, if any?"
-                  value={form.bookingTool}
-                  onChange={(v) => set("bookingTool", v)}
-                />
                 <Chips
                   label="How do bookings reach you?"
                   multiple
@@ -399,8 +433,19 @@ function StartPage() {
                   value={form.bookingsArrive}
                   onChange={(v: string[]) => set("bookingsArrive", v)}
                 />
+                <TextField
+                  label="Roughly how many bookings a week?"
+                  type="number"
+                  value={form.bookingsPerWeek}
+                  onChange={(v) => set("bookingsPerWeek", v)}
+                />
+                <TextField
+                  label="Which booking tool do you use now, if any?"
+                  value={form.bookingTool}
+                  onChange={(v) => set("bookingTool", v)}
+                />
                 <Chips
-                  label="Should it connect to your booking tool?"
+                  label="Should the new system connect to it?"
                   options={["none", "feed", "import", "direct", "unsure"] as const}
                   labels={{
                     none: "No",
@@ -416,71 +461,38 @@ function StartPage() {
               </>
             )}
 
-            {step === 5 && (
-              <>
-                <Chips
-                  label="Days you are open"
-                  multiple
-                  options={DAYS}
-                  value={form.openDays}
-                  onChange={(v: string[]) => set("openDays", v)}
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <TextField
-                    label="Opens at (hour)"
-                    type="number"
-                    value={form.openHour}
-                    onChange={(v) => set("openHour", v)}
-                  />
-                  <TextField
-                    label="Closes at (hour)"
-                    type="number"
-                    value={form.closeHour}
-                    onChange={(v) => set("closeHour", v)}
-                  />
+            {step === 6 && (
+              <Field
+                label="What should it do for you?"
+                hint="Tick everything you would like. We use this to suggest the right package for your price list."
+              >
+                <div className="space-y-2">
+                  {WANTS.map((m) => (
+                    <label
+                      key={m.id}
+                      className="flex cursor-pointer items-start gap-3 rounded-lg border border-border/60 p-3"
+                    >
+                      <Checkbox
+                        checked={form.features.includes(m.id)}
+                        onCheckedChange={(c) =>
+                          set(
+                            "features",
+                            c ? [...form.features, m.id] : form.features.filter((x) => x !== m.id),
+                          )
+                        }
+                        className="mt-0.5"
+                      />
+                      <span>
+                        <span className="block text-sm font-medium">{m.label}</span>
+                        <span className="block text-xs text-muted-foreground">{m.desc}</span>
+                      </span>
+                    </label>
+                  ))}
                 </div>
-                <Chips
-                  label="Slot length, in minutes"
-                  options={["30", "60"] as const}
-                  value={form.slotMinutes}
-                  onChange={(v: string) => set("slotMinutes", v)}
-                />
-                <TextField
-                  label="Break between clients, in minutes"
-                  type="number"
-                  value={form.bufferMinutes}
-                  onChange={(v) => set("bufferMinutes", v)}
-                />
-                <TextField
-                  label="Free cancellation up to how many hours before?"
-                  type="number"
-                  value={form.cancelHours}
-                  onChange={(v) => set("cancelHours", v)}
-                />
-                <Chips
-                  label="Do you approve new therapists before they appear?"
-                  options={["yes", "no"] as const}
-                  value={form.approveTherapists ? "yes" : "no"}
-                  onChange={(v: string) => set("approveTherapists", v === "yes")}
-                />
-                <Chips
-                  label="How are therapists paid?"
-                  options={["commission", "fixed", "employed", "other"] as const}
-                  value={form.payoutModel}
-                  onChange={(v: string) => set("payoutModel", v)}
-                />
-                {form.payoutModel === "commission" && (
-                  <TextField
-                    label="Therapist share, in percent"
-                    type="number"
-                    value={form.payoutPercent}
-                    onChange={(v) => set("payoutPercent", v)}
-                  />
-                )}
-              </>
+              </Field>
             )}
 
-            {step === 6 && (
+            {step === 7 && (
               <>
                 <Chips
                   label="Logo"
@@ -510,11 +522,6 @@ function StartPage() {
                   value={form.languages}
                   onChange={(v: string[]) => set("languages", v)}
                 />
-              </>
-            )}
-
-            {step === 7 && (
-              <>
                 <Chips
                   label="How should people sign in?"
                   options={["email-link", "password", "google"] as const}

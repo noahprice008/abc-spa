@@ -54,36 +54,80 @@ export const LANGUAGES = [
   { code: "fr", name: "French" },
 ] as const;
 
-export const MODULES = [
+export const SPECIALITIES = [
+  "Massage",
+  "Facials",
+  "Body treatments",
+  "Nails",
+  "Hair",
+  "Waxing and beauty",
+  "Physiotherapy",
+  "Medical aesthetics",
+] as const;
+export const TREATMENT_TYPES = [
+  "Massage",
+  "Facials",
+  "Body wraps and scrubs",
+  "Hydrotherapy, sauna or pool",
+  "Nails",
+  "Hair",
+  "Waxing and beauty",
+  "Couples treatments",
+  "Packages and memberships",
+  "Medical aesthetics",
+] as const;
+export const SCHEDULE_PROBLEMS = [
+  "Double bookings",
+  "Therapists send availability late",
+  "Last-minute changes",
+  "Time off and sick days",
+  "Hard to see who is free",
+  "Phone and online bookings clash",
+] as const;
+
+/** What the spa wants the system to do. We suggest a package from these, in the price email. */
+export const WANTS = [
   {
     id: "staffScheduling",
-    label: "Staff scheduling",
-    desc: "Weekly availability, submission board, deadline and reminders",
-  },
-  {
-    id: "bookingToolConnection",
-    label: "Booking tool connection",
-    desc: "Your existing booking tool reads confirmed hours",
+    label: "Therapists submit their weekly availability",
+    desc: "With a deadline, reminders and a manager view of who has sent theirs",
   },
   {
     id: "bookings",
-    label: "Online bookings and manager calendar",
-    desc: "Customers book, you see everything in one calendar",
+    label: "Customers book online",
+    desc: "Only hours a qualified therapist confirmed are offered, plus a manager calendar",
   },
-  { id: "publicSite", label: "Public website", desc: "Home, treatment menu, about and contact" },
-  { id: "concierge", label: "AI concierge", desc: "Answers guests from live availability" },
   {
-    id: "advancedOperations",
-    label: "Rooms, waitlist and rescheduling",
-    desc: "Plus reports for the manager",
+    id: "publicSite",
+    label: "A public website for the spa",
+    desc: "Home page, treatment menu, about and contact",
   },
+  {
+    id: "bookingToolConnection",
+    label: "Connect to the booking tool we already use",
+    desc: "Your tool reads the confirmed hours",
+  },
+  {
+    id: "concierge",
+    label: "An AI assistant that answers guests",
+    desc: "Answers from live availability",
+  },
+  { id: "advancedOperations", label: "Rooms, waitlist and rescheduling", desc: "For a busier spa" },
   {
     id: "extraLanguages",
-    label: "More languages",
-    desc: "Hebrew, Arabic, Russian and French, right-to-left included",
+    label: "More than one language",
+    desc: "Hebrew, Arabic, Russian, French, right-to-left included",
   },
   { id: "payments", label: "Online payments", desc: "One payment method of your choice" },
 ] as const;
+
+/** Suggested package for a set of wishes. Mirrors the n8n workflow. */
+export function suggestPackage(wants: string[]): "rise" | "climb" | "summit" {
+  if (["concierge", "advancedOperations", "extraLanguages"].some((w) => wants.includes(w)))
+    return "summit";
+  if (["bookings", "publicSite", "payments"].some((w) => wants.includes(w))) return "climb";
+  return "rise";
+}
 
 const str = (max: number) => z.string().trim().max(max).optional().or(z.literal(""));
 
@@ -98,40 +142,45 @@ export const intakeSchema = z.object({
   contactName: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(255),
   phone: str(40),
-  // 2 Size
+  // 2 Team
   therapists: str(10),
-  locations: str(10),
-  rooms: str(10),
+  employment: str(30),
+  specialities: z.array(z.string().max(40)).max(12),
+  approveTherapists: z.boolean(),
+  payoutModel: str(30),
+  payoutPercent: str(10),
+  // 3 Treatments and rooms
+  treatmentTypes: z.array(z.string().max(40)).max(12),
   treatmentCount: str(10),
   lengths: z.array(z.string().max(5)).max(10),
-  // 3 Package and features
-  package: z.enum(["rise", "climb", "summit"]),
-  features: z.array(z.string().max(40)).max(20),
-  // 4 Scheduling today
-  collectToday: z.array(z.string().max(40)).max(10),
-  deadline: str(60),
-  weeksAhead: str(10),
-  scheduleManager: str(100),
-  // 5 Existing tools
-  bookingTool: str(120),
-  bookingsArrive: z.array(z.string().max(20)).max(10),
-  connection: str(30),
-  // 6 Hours and rules
+  rooms: str(10),
+  couplesRooms: str(10),
+  locations: str(10),
+  // 4 Opening hours and booking rules
   openDays: z.array(z.string().max(5)).max(7),
   openHour: str(10),
   closeHour: str(10),
   slotMinutes: str(10),
   bufferMinutes: str(10),
   cancelHours: str(10),
-  approveTherapists: z.boolean(),
-  payoutModel: str(30),
-  payoutPercent: str(10),
-  // 7 Look and languages
+  // 5 Scheduling today
+  collectToday: z.array(z.string().max(40)).max(10),
+  deadline: str(60),
+  weeksAhead: str(10),
+  scheduleManager: str(100),
+  problems: z.array(z.string().max(60)).max(10),
+  // 6 Bookings today
+  bookingsArrive: z.array(z.string().max(20)).max(10),
+  bookingTool: str(120),
+  connection: str(30),
+  bookingsPerWeek: str(10),
+  // 7 What it should do
+  features: z.array(z.string().max(40)).max(20),
+  // 8 Look, languages and set-up
   logo: str(30),
   colours: str(200),
   domain: str(120),
   languages: z.array(z.string().max(5)).max(5),
-  // 8 Login, data and payments
   login: str(30),
   dataStore: str(30),
   payment: str(30),
@@ -164,28 +213,33 @@ export const emptyIntake = (): IntakeForm => ({
   email: "",
   phone: "",
   therapists: "",
-  locations: "1",
-  rooms: "",
+  employment: "",
+  specialities: [],
+  approveTherapists: true,
+  payoutModel: "",
+  payoutPercent: "",
+  treatmentTypes: [],
   treatmentCount: "",
   lengths: [],
-  package: "climb",
-  features: [],
-  collectToday: [],
-  deadline: "",
-  weeksAhead: "1",
-  scheduleManager: "",
-  bookingTool: "",
-  bookingsArrive: [],
-  connection: "",
+  rooms: "",
+  couplesRooms: "",
+  locations: "1",
   openDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
   openHour: "9",
   closeHour: "18",
   slotMinutes: "60",
   bufferMinutes: "0",
   cancelHours: "24",
-  approveTherapists: true,
-  payoutModel: "",
-  payoutPercent: "",
+  collectToday: [],
+  deadline: "",
+  weeksAhead: "1",
+  scheduleManager: "",
+  problems: [],
+  bookingsArrive: [],
+  bookingTool: "",
+  connection: "",
+  bookingsPerWeek: "",
+  features: ["staffScheduling"],
   logo: "",
   colours: "",
   domain: "",

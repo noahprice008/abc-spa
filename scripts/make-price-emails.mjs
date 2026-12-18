@@ -57,9 +57,7 @@ const note = (t) =>
   `<p style="margin:4px 4px 18px 4px;font-size:14px;line-height:1.5;color:#52607a;font-family:${F};">${t}</p>`;
 
 for (const [cur, v] of Object.entries(CURRENCIES)) {
-  const cards = ["rise", "climb", "summit"]
-    .map((id) => card(v.symbol, id, v[id], id === "climb"))
-    .join("");
+  const cards = ["rise", "climb", "summit"].map((id) => card(v.symbol, id, v[id], false)).join("");
   const summary = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eaf3ff" style="background:#eaf3ff;border-left:4px solid #38bdf8;border-radius:10px;margin:0 0 18px 0;"><tr><td style="padding:14px 18px;font-family:${F};font-size:14px;line-height:1.5;color:#0f1b2d;"><strong>What you told us</strong><br>ZZSUMMARYZZ</td></tr></table>`;
   writeFileSync(
     new URL(`options-${cur}.html`, out),
@@ -71,6 +69,7 @@ for (const [cur, v] of Object.entries(CURRENCIES)) {
         cur +
         ". Choose one with a single tap, with no obligation.",
       summary +
+        "ZZSUGGESTZZ" +
         cards +
         note(
           "Prices are valid for 14 days. Names, treatments and photos are added after the build. Questions? Just reply to this email.",

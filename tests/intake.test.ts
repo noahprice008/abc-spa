@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { COUNTRIES, currencyForCountry, emptyIntake, intakeSchema } from "../src/lib/intake";
+import {
+  COUNTRIES,
+  currencyForCountry,
+  emptyIntake,
+  intakeSchema,
+  suggestPackage,
+} from "../src/lib/intake";
 import { PACKAGES } from "../src/lib/config";
 import { packageWith } from "../src/lib/package-preview";
 
@@ -54,8 +60,24 @@ test("price email templates keep their placeholders and every package button", (
       new URL(`../public/email/t/options-${cur}.html`, import.meta.url),
       "utf8",
     );
-    for (const token of ["ZZNAMEZZ", "ZZIDZZ", "ZZSUMMARYZZ", "p=rise", "p=climb", "p=summit"]) {
+    for (const token of [
+      "ZZNAMEZZ",
+      "ZZIDZZ",
+      "ZZSUMMARYZZ",
+      "ZZSUGGESTZZ",
+      "p=rise",
+      "p=climb",
+      "p=summit",
+    ]) {
       assert.ok(html.includes(token), `${cur} missing ${token}`);
     }
   }
+});
+
+test("the suggested package follows what the spa wants", () => {
+  assert.equal(suggestPackage(["staffScheduling"]), "rise");
+  assert.equal(suggestPackage(["staffScheduling", "bookingToolConnection"]), "rise");
+  assert.equal(suggestPackage(["staffScheduling", "bookings", "publicSite"]), "climb");
+  assert.equal(suggestPackage(["bookings", "extraLanguages"]), "summit");
+  assert.equal(suggestPackage(["concierge"]), "summit");
 });
