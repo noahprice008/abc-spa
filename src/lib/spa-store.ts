@@ -55,6 +55,43 @@ export interface Booking {
   duration_slots?: number;
   status: BookingStatus;
   created_at: string;
+  /** Treatment room the booking uses, when the spa has rooms set up. */
+  room_id?: string;
+  /** Where the booking came from. Older bookings omit it and count as online. */
+  source?: "online" | "phone" | "manager";
+}
+
+export interface Room {
+  id: string;
+  name: string;
+}
+
+export interface Settings {
+  /** Share of each completed treatment paid to the therapist. */
+  payoutPercent: number;
+  /** Day (0 = Sunday .. 6 = Saturday) and hour by which therapists must confirm next week. */
+  deadlineWeekday: number;
+  deadlineHour: number;
+}
+
+export interface WaitlistEntry {
+  id: string;
+  customer_id: string;
+  treatment_id: string;
+  date: string;
+  /** "opened" once a cancellation or move frees a matching time. */
+  status: "waiting" | "opened";
+  created_at: string;
+}
+
+export interface InboxMessage {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  message: string;
+  created_at: string;
+  read: boolean;
 }
 
 export interface WeekConfirmation {
@@ -108,6 +145,10 @@ export interface State {
   timeOff: TimeOff[];
   patterns: WeeklyPattern[];
   reminders: ReminderLog[];
+  rooms: Room[];
+  settings: Settings;
+  waitlist: WaitlistEntry[];
+  inbox: InboxMessage[];
 }
 
 /** Outcome of an action that can be refused. `reason` is safe to show to the user. */
@@ -115,6 +156,18 @@ export type Failure = { ok: false; reason: string };
 export type Result<T extends object = object> = ({ ok: true } & T) | Failure;
 
 const fail = (reason: string): Failure => ({ ok: false, reason });
+
+export const defaultRooms = (): Room[] => [
+  { id: "room1", name: "Room 1" },
+  { id: "room2", name: "Room 2" },
+  { id: "room3", name: "Room 3" },
+];
+
+export const defaultSettings = (): Settings => ({
+  payoutPercent: appConfig.payoutPercent,
+  deadlineWeekday: appConfig.submissionDeadline.weekday,
+  deadlineHour: appConfig.submissionDeadline.hour,
+});
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -370,6 +423,10 @@ function buildSeedBookings(availability: Availability[], now: Date): Booking[] {
     timeOff: [],
     patterns: [],
     reminders: [],
+    rooms: defaultRooms(),
+    settings: defaultSettings(),
+    waitlist: [],
+    inbox: [],
   };
   const out: Booking[] = [];
   let seed = 7;
@@ -377,8 +434,8 @@ function buildSeedBookings(availability: Availability[], now: Date): Booking[] {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
   };
-  for (let attempt = 0; attempt < 400 && out.length < 18; attempt++) {
-    const dOff = Math.floor(rand() * 14) - 5;
+  for (let attempt = 0; attempt < 6000 && out.length < 100; attempt++) {
+    const dOff = Math.floor(rand() * 14) - 7;
     const h = HOUR_SLOTS[Math.floor(rand() * HOUR_SLOTS.length)];
     const treatment = seedTreatments[Math.floor(rand() * seedTreatments.length)];
     const therapist = therapists[Math.floor(rand() * therapists.length)];
@@ -389,8 +446,10 @@ function buildSeedBookings(availability: Availability[], now: Date): Booking[] {
       requireQualification: true,
     });
     if (!check.ok) continue;
+    const room = pickRoom({ ...base, bookings: out }, date, h, slotsForTreatment(treatment));
     out.push({
       id: `bk${out.length + 1}`,
+      room_id: room?.id,
       customer_id: customer,
       therapist_id: therapist.id,
       treatment_id: treatment.id,
@@ -430,6 +489,10 @@ function buildSeedState(): State {
     timeOff: [],
     patterns: [],
     reminders: [],
+    rooms: defaultRooms(),
+    settings: defaultSettings(),
+    waitlist: [],
+    inbox: [],
   };
 }
 
@@ -519,7 +582,47 @@ export function checkTherapistFor(
   if (isBusy(s, therapist.id, date, hours, opts.ignoreBookingId)) {
     return fail(`${therapist.full_name} already has a booking then.`);
   }
+  if (
+    !hours.every((h) => roomsInUse(s, date, h, opts.ignoreBookingId) < s.rooms.length) &&
+    s.rooms.length > 0
+  ) {
+    return fail("No treatment room is free at that time.");
+  }
   return { ok: true };
+}
+
+/** Live bookings using a treatment room during one hour. */
+function roomsInUse(s: State, date: string, hour: number, ignoreBookingId?: string): number {
+  return s.bookings.filter(
+    (b) =>
+      b.id !== ignoreBookingId &&
+      b.status !== "cancelled" &&
+      b.date === date &&
+      hour >= b.hour_slot &&
+      hour < b.hour_slot + bookingSlots(s, b),
+  ).length;
+}
+
+/** A named room that is free for every hour of a booking, or undefined when rooms are not set up. */
+export function pickRoom(
+  s: State,
+  date: string,
+  hour: number,
+  slots: number,
+  ignoreBookingId?: string,
+): Room | undefined {
+  const hours = hoursOf(hour, slots);
+  return s.rooms.find(
+    (room) =>
+      !s.bookings.some(
+        (b) =>
+          b.id !== ignoreBookingId &&
+          b.status !== "cancelled" &&
+          b.room_id === room.id &&
+          b.date === date &&
+          hours.some((h) => h >= b.hour_slot && h < b.hour_slot + bookingSlots(s, b)),
+      ),
+  );
 }
 
 /** Approved therapists who can take the treatment (or any treatment, if none is given) at that time. */
@@ -655,8 +758,8 @@ export function validateUserFields(
 // The store
 // ---------------------------------------------------------------------------
 
-// v5: durations, three new treatments, local-time dates in the sample data.
-const STORAGE_KEY = "abcspa.state.v5";
+// v6: rooms, settings, waitlist, inbox and a fuller set of sample bookings.
+const STORAGE_KEY = "abcspa.state.v6";
 const adapter = createBrowserAdapter<State>(STORAGE_KEY);
 
 function load(): State {
@@ -674,6 +777,10 @@ function load(): State {
       timeOff: saved.timeOff ?? [],
       patterns: saved.patterns ?? [],
       reminders: saved.reminders ?? [],
+      rooms: saved.rooms ?? defaultRooms(),
+      settings: saved.settings ?? defaultSettings(),
+      waitlist: saved.waitlist ?? [],
+      inbox: saved.inbox ?? [],
     };
   }
   return buildSeedState();
@@ -716,12 +823,28 @@ export function useSpaStore<T>(selector: (s: State) => T): T {
   return useSyncExternalStoreWithSelector(subscribe, getState, getState, selector, shallowEqual);
 }
 
+/** Mark waitlist entries "opened" when a time for that treatment is free on their day. */
+function refreshWaitlist() {
+  const today = todayISO();
+  state = {
+    ...state,
+    waitlist: state.waitlist
+      .filter((w) => w.date >= today)
+      .map((w) => {
+        const t = state.treatments.find((x) => x.id === w.treatment_id);
+        const open = HOUR_SLOTS.some((h) => availableTherapistsAt(state, w.date, h, t).length > 0);
+        return { ...w, status: open ? ("opened" as const) : ("waiting" as const) };
+      }),
+  };
+}
+
 export interface NewBooking {
   customer_id: string;
   therapist_id: string;
   treatment_id: string;
   date: string;
   hour_slot: number;
+  source?: Booking["source"];
 }
 
 export const store = {
@@ -854,10 +977,13 @@ export const store = {
       requireQualification: qualificationRequired(state, treatment),
     });
     if (!check.ok) return check;
+    const slots = slotsForTreatment(treatment);
     const booking: Booking = {
       ...b,
       id: uid(),
-      duration_slots: slotsForTreatment(treatment),
+      duration_slots: slots,
+      room_id: pickRoom(state, b.date, b.hour_slot, slots)?.id,
+      source: b.source ?? "online",
       status: "confirmed",
       created_at: new Date().toISOString(),
     };
@@ -889,6 +1015,157 @@ export const store = {
       ...state,
       bookings: state.bookings.map((b) => (b.id === id ? { ...b, status: "cancelled" } : b)),
     };
+    refreshWaitlist();
+    persist();
+  },
+  /** Move a booking to another date or hour, keeping the therapist when possible. */
+  rescheduleBooking(
+    id: string,
+    date: string,
+    hour_slot: number,
+    therapistId?: string,
+  ): Result<{ booking: Booking }> {
+    const booking = state.bookings.find((b) => b.id === id);
+    if (!booking || booking.status !== "confirmed") return fail("Booking not found.");
+    if (isBookingCompleted(state, booking)) return fail("That booking has already taken place.");
+    const treatment = state.treatments.find((t) => t.id === booking.treatment_id);
+    const wanted = therapistId ?? booking.therapist_id;
+    const candidates = [
+      state.users.find((u) => u.id === wanted),
+      ...(therapistId ? [] : availableTherapistsAt(state, date, hour_slot, treatment, id)),
+    ].filter((u): u is User => !!u);
+    let lastFailure: Failure = fail("No therapist is available at that time.");
+    for (const therapist of candidates) {
+      const check = checkTherapistFor(state, therapist, date, hour_slot, treatment, {
+        requireQualification: qualificationRequired(state, treatment),
+        ignoreBookingId: id,
+      });
+      if (!check.ok) {
+        lastFailure = check;
+        continue;
+      }
+      const slots = slotsForTreatment(treatment);
+      const moved: Booking = {
+        ...booking,
+        date,
+        hour_slot,
+        therapist_id: therapist.id,
+        duration_slots: slots,
+        room_id: pickRoom(state, date, hour_slot, slots, id)?.id,
+      };
+      state = { ...state, bookings: state.bookings.map((b) => (b.id === id ? moved : b)) };
+      refreshWaitlist();
+      persist();
+      return { ok: true, booking: moved };
+    }
+    return lastFailure;
+  },
+  /** A customer who phoned or walked in. Email is optional. */
+  addWalkInCustomer(c: {
+    full_name: string;
+    phone: string;
+    email?: string;
+  }): Result<{ user: User }> {
+    if (!c.full_name.trim()) return fail("Please enter a name.");
+    if (!c.phone.trim() && !c.email?.trim())
+      return fail("Please enter a phone number or an email.");
+    const email = c.email?.trim() ?? "";
+    if (email) {
+      const problem = validateUserFields(state, { email });
+      if (problem) return fail(problem);
+    }
+    const user: User = {
+      id: uid(),
+      role: "customer",
+      full_name: c.full_name.trim(),
+      phone: c.phone.trim(),
+      email,
+    };
+    state = { ...state, users: [...state.users, user] };
+    persist();
+    return { ok: true, user };
+  },
+  joinWaitlist(customer_id: string, treatment_id: string, date: string): Result {
+    if (date < todayISO()) return fail("Choose a date that has not passed.");
+    const dup = state.waitlist.some(
+      (w) => w.customer_id === customer_id && w.treatment_id === treatment_id && w.date === date,
+    );
+    if (dup) return fail("You are already on the waitlist for this day.");
+    state = {
+      ...state,
+      waitlist: [
+        ...state.waitlist,
+        {
+          id: uid(),
+          customer_id,
+          treatment_id,
+          date,
+          status: "waiting",
+          created_at: new Date().toISOString(),
+        },
+      ],
+    };
+    refreshWaitlist();
+    persist();
+    return { ok: true };
+  },
+  leaveWaitlist(id: string) {
+    state = { ...state, waitlist: state.waitlist.filter((w) => w.id !== id) };
+    persist();
+  },
+  addRoom(name: string): Result {
+    if (!name.trim()) return fail("Give the room a name.");
+    if (state.rooms.some((r) => norm(r.name) === norm(name)))
+      return fail("That room already exists.");
+    state = { ...state, rooms: [...state.rooms, { id: uid(), name: name.trim() }] };
+    persist();
+    return { ok: true };
+  },
+  /** Removing a room is refused if it would leave fewer rooms than a future booking needs. */
+  removeRoom(id: string): Result {
+    const rooms = state.rooms.filter((r) => r.id !== id);
+    const today = todayISO();
+    const tight = state.bookings
+      .filter((b) => b.status === "confirmed" && b.date >= today)
+      .some((b) =>
+        hoursOf(b.hour_slot, bookingSlots(state, b)).some(
+          (h) => roomsInUse(state, b.date, h) > rooms.length,
+        ),
+      );
+    if (rooms.length > 0 && tight) {
+      return fail("Upcoming bookings need this room. Move or cancel them first.");
+    }
+    state = { ...state, rooms };
+    persist();
+    return { ok: true };
+  },
+  updateSettings(patch: Partial<Settings>): Result {
+    const next = { ...state.settings, ...patch };
+    if (!(next.payoutPercent >= 0 && next.payoutPercent <= 100)) {
+      return fail("Payout must be between 0 and 100 percent.");
+    }
+    if (!(next.deadlineHour >= 0 && next.deadlineHour <= 23))
+      return fail("Choose an hour from 0 to 23.");
+    state = { ...state, settings: next };
+    persist();
+    return { ok: true };
+  },
+  addInboxMessage(m: { name: string; email: string; phone?: string; message: string }) {
+    state = {
+      ...state,
+      inbox: [
+        { ...m, id: uid(), created_at: new Date().toISOString(), read: false },
+        ...state.inbox,
+      ].slice(0, 100),
+    };
+    persist();
+  },
+  markInboxRead(id: string, read = true) {
+    state = { ...state, inbox: state.inbox.map((m) => (m.id === id ? { ...m, read } : m)) };
+    persist();
+  },
+  removeInboxMessage(id: string) {
+    state = { ...state, inbox: state.inbox.filter((m) => m.id !== id) };
     persist();
   },
   confirmWeek(therapist_id: string, week_start: string) {
@@ -1071,8 +1348,11 @@ export function weekHours(s: State, therapist_id: string, weekStart: string) {
 }
 
 /** Moment (local time) by which the week starting `weekStart` should be confirmed. */
-export function submissionDeadline(weekStart: string): Date {
-  const { weekday, hour } = appConfig.submissionDeadline;
+export function submissionDeadline(
+  weekStart: string,
+  cfg: { weekday: number; hour: number } = appConfig.submissionDeadline,
+): Date {
+  const { weekday, hour } = cfg;
   // Latest such weekday before the week starts (Monday = 1 ... Sunday = 0).
   const monday = parseISODate(weekStart);
   const back = (monday.getDay() - weekday + 7) % 7 || 7;
@@ -1098,7 +1378,10 @@ export function submissionBoard(
   weekStart: string,
   now: Date = new Date(),
 ): SubmissionRow[] {
-  const deadline = submissionDeadline(weekStart);
+  const deadline = submissionDeadline(weekStart, {
+    weekday: s.settings.deadlineWeekday,
+    hour: s.settings.deadlineHour,
+  });
   const days = Array.from({ length: 7 }, (_, i) => addDaysISO(weekStart, i));
   return s.users
     .filter((u) => u.role === "therapist" && u.approved)
@@ -1124,4 +1407,48 @@ export function submissionBoard(
       };
     })
     .sort((a, b) => a.therapist.full_name.localeCompare(b.therapist.full_name));
+}
+
+export interface LiveSummary {
+  hours: string;
+  treatments: Array<{
+    title: string;
+    description: string;
+    duration_minutes: number;
+    price: number;
+    /** Next open times, soonest first, e.g. "2026-12-21 10:00 AM – 11:00 AM". */
+    nextTimes: string[];
+  }>;
+}
+
+/** A small snapshot of what is really bookable, sent with chat messages so the concierge can answer from live data. */
+export function liveSummary(s: State, now: Date = new Date(), perTreatment = 3): LiveSummary {
+  const today = todayISO(now);
+  const first = HOUR_SLOTS[0];
+  const last = HOUR_SLOTS[HOUR_SLOTS.length - 1];
+  return {
+    hours: `${formatHour(first)} to ${formatHour(last + 1)}`,
+    treatments: s.treatments
+      .filter((t) => t.active)
+      .slice(0, 20)
+      .map((t) => {
+        const nextTimes: string[] = [];
+        for (let d = 0; d < 14 && nextTimes.length < perTreatment; d++) {
+          const date = addDaysISO(today, d);
+          for (const h of HOUR_SLOTS) {
+            if (nextTimes.length >= perTreatment) break;
+            if (availableTherapistsAt(s, date, h, t, undefined, now).length > 0) {
+              nextTimes.push(`${date} ${formatRange(h, slotsForTreatment(t))}`);
+            }
+          }
+        }
+        return {
+          title: t.title,
+          description: t.description,
+          duration_minutes: t.duration_minutes,
+          price: t.price,
+          nextTimes,
+        };
+      }),
+  };
 }

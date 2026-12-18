@@ -30,6 +30,7 @@ import {
   type User,
 } from "@/lib/spa-store";
 import { startOfToday } from "date-fns";
+import { RescheduleDialog } from "@/components/spa/RescheduleDialog";
 
 export const Route = createFileRoute("/customer")({
   head: () => ({
@@ -285,6 +286,19 @@ function BookingWizard({ user }: { user: User }) {
                     <button className="underline" onClick={() => setStep(2)}>
                       Choose another date
                     </button>
+                    , or{" "}
+                    <button
+                      className="underline"
+                      onClick={() => {
+                        if (!treatment || !dateStr) return;
+                        const res = store.joinWaitlist(user.id, treatment.id, dateStr);
+                        if (res.ok)
+                          toast.success("You are on the waitlist. It shows in your dashboard.");
+                        else toast.error(res.reason);
+                      }}
+                    >
+                      join the waitlist for this day
+                    </button>
                     .
                   </p>
                 )}
@@ -501,6 +515,7 @@ function CustomerDashboard({ user }: { user: User }) {
     .sort((a, b) => bookingSortKey(a).localeCompare(bookingSortKey(b)));
   const upcoming = mine.filter((b) => b.status === "confirmed" && !isBookingCompleted(state, b));
   const past = mine.filter((b) => !upcoming.includes(b)).reverse();
+  const myWaitlist = state.waitlist.filter((w) => w.customer_id === user.id);
 
   return (
     <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
@@ -516,6 +531,7 @@ function CustomerDashboard({ user }: { user: User }) {
             <BookingRow
               key={b.id}
               b={b}
+              canMove
               onCancel={() => {
                 store.cancelBooking(b.id);
                 toast.success("Booking cancelled");
@@ -524,6 +540,36 @@ function CustomerDashboard({ user }: { user: User }) {
           ))}
         </CardContent>
       </Card>
+      {myWaitlist.length > 0 && (
+        <Card className="border-border/60 shadow-none lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="font-serif text-2xl">Waitlist</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {myWaitlist.map((w) => (
+              <div
+                key={w.id}
+                className="flex items-center justify-between rounded-lg border border-border/60 p-4"
+              >
+                <div>
+                  <div className="font-serif text-lg">
+                    {state.treatments.find((t) => t.id === w.treatment_id)?.title}
+                  </div>
+                  <div className="text-xs text-muted-foreground">{w.date}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={w.status === "opened" ? "default" : "outline"}>
+                    {w.status === "opened" ? "A time opened up" : "Waiting"}
+                  </Badge>
+                  <Button size="sm" variant="ghost" onClick={() => store.leaveWaitlist(w.id)}>
+                    Remove
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
       <Card className="border-border/60 shadow-none">
         <CardHeader>
           <CardTitle className="font-serif text-2xl">History</CardTitle>
@@ -539,8 +585,17 @@ function CustomerDashboard({ user }: { user: User }) {
   );
 }
 
-function BookingRow({ b, onCancel }: { b: Booking; onCancel?: () => void }) {
+function BookingRow({
+  b,
+  onCancel,
+  canMove,
+}: {
+  b: Booking;
+  onCancel?: () => void;
+  canMove?: boolean;
+}) {
   const state = useSpaStore((s) => s);
+  const [moving, setMoving] = useState(false);
   const t = state.treatments.find((x) => x.id === b.treatment_id);
   const th = state.users.find((x) => x.id === b.therapist_id);
   return (
@@ -564,6 +619,12 @@ function BookingRow({ b, onCancel }: { b: Booking; onCancel?: () => void }) {
         >
           {displayStatus(state, b)}
         </Badge>
+        {canMove && (
+          <Button size="sm" variant="ghost" onClick={() => setMoving(true)}>
+            Change time
+          </Button>
+        )}
+        {canMove && <RescheduleDialog booking={b} open={moving} onOpenChange={setMoving} />}
         {onCancel && (
           <Button size="sm" variant="ghost" onClick={onCancel}>
             <X className="mr-1 h-3 w-3" />

@@ -13,6 +13,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { SiteHeader } from "@/components/spa/SiteHeader";
+import { InboxPanel, SettingsPanel, WaitlistCard } from "@/components/spa/AdminOps";
+import { RescheduleDialog } from "@/components/spa/RescheduleDialog";
 import { SubmissionBoard } from "@/components/spa/SubmissionBoard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +33,6 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { appConfig } from "@/lib/config";
 import { todayISO } from "@/lib/dates";
 import {
   availableTherapistsAt,
@@ -47,6 +48,7 @@ import {
   store,
   useSpaStore,
   weeklyStats,
+  type Booking,
 } from "@/lib/spa-store";
 
 export const Route = createFileRoute("/admin")({
@@ -67,6 +69,7 @@ export const Route = createFileRoute("/admin")({
 function AdminPortal() {
   const user = useSpaStore(currentUser);
   const admins = useSpaStore((s) => s.users.filter((u) => u.role === "admin"));
+  const unread = useSpaStore((s) => s.inbox.filter((m) => !m.read).length);
   if (!user || user.role !== "admin") {
     return (
       <div className="min-h-screen bg-secondary/30">
@@ -116,6 +119,8 @@ function AdminPortal() {
             <TabsTrigger value="therapists">Therapists</TabsTrigger>
             <TabsTrigger value="locks">Availability locks</TabsTrigger>
             <TabsTrigger value="treatments">Treatments</TabsTrigger>
+            <TabsTrigger value="inbox">Inbox{unread > 0 ? ` (${unread})` : ""}</TabsTrigger>
+            <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
           <TabsContent value="overview">
             <Overview />
@@ -134,6 +139,12 @@ function AdminPortal() {
           </TabsContent>
           <TabsContent value="locks">
             <LocksManagement />
+          </TabsContent>
+          <TabsContent value="inbox">
+            <InboxPanel />
+          </TabsContent>
+          <TabsContent value="settings">
+            <SettingsPanel />
           </TabsContent>
           <TabsContent value="treatments">
             <TreatmentManagement />
@@ -180,31 +191,44 @@ function Overview() {
             .filter((b) => !isBookingCompleted(state, b))
             .sort((a, b) => bookingSortKey(a).localeCompare(bookingSortKey(b)))
             .slice(0, 6)
-            .map((b) => {
-              const t = state.treatments.find((x) => x.id === b.treatment_id);
-              const c = state.users.find((x) => x.id === b.customer_id);
-              const th = state.users.find((x) => x.id === b.therapist_id);
-              return (
-                <div
-                  key={b.id}
-                  className="flex items-center justify-between rounded-lg border border-border/60 p-3 text-sm"
-                >
-                  <div className="font-medium">{t?.title}</div>
-                  <div className="text-muted-foreground">
-                    {c?.full_name} · {th?.full_name}
-                  </div>
-                  <div className="text-muted-foreground">
-                    {b.date} · {formatRange(b.hour_slot, bookingSlots(state, b))}
-                  </div>
-                  <Badge variant="secondary">{displayStatus(state, b)}</Badge>
-                </div>
-              );
-            })}
+            .map((b) => (
+              <NextBookingRow key={b.id} b={b} />
+            ))}
           {active.every((b) => isBookingCompleted(state, b)) && (
             <p className="text-sm text-muted-foreground">No upcoming bookings.</p>
           )}
         </CardContent>
       </Card>
+      <WaitlistCard />
+    </div>
+  );
+}
+
+function NextBookingRow({ b }: { b: Booking }) {
+  const state = useSpaStore((s) => s);
+  const [moving, setMoving] = useState(false);
+  const t = state.treatments.find((x) => x.id === b.treatment_id);
+  const c = state.users.find((x) => x.id === b.customer_id);
+  const th = state.users.find((x) => x.id === b.therapist_id);
+  const room = state.rooms.find((r) => r.id === b.room_id);
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 p-3 text-sm">
+      <div className="font-medium">{t?.title}</div>
+      <div className="text-muted-foreground">
+        {c?.full_name} · {th?.full_name}
+        {room ? ` · ${room.name}` : ""}
+      </div>
+      <div className="text-muted-foreground">
+        {b.date} · {formatRange(b.hour_slot, bookingSlots(state, b))}
+      </div>
+      <div className="flex items-center gap-2">
+        {b.source === "phone" && <Badge variant="outline">Phone</Badge>}
+        <Badge variant="secondary">{displayStatus(state, b)}</Badge>
+        <Button size="sm" variant="ghost" onClick={() => setMoving(true)}>
+          Move
+        </Button>
+        <RescheduleDialog booking={b} open={moving} onOpenChange={setMoving} />
+      </div>
     </div>
   );
 }
@@ -327,6 +351,9 @@ function MasterCalendar() {
                               <div className="truncate font-medium">{c?.full_name}</div>
                               <div className="truncate text-[10px] text-muted-foreground">
                                 {t?.title} · {formatRange(b.hour_slot, bookingSlots(state, b))}
+                                {state.rooms.find((r) => r.id === b.room_id)
+                                  ? ` · ${state.rooms.find((r) => r.id === b.room_id)?.name}`
+                                  : ""}
                               </div>
                               <div className="mt-1 flex items-center justify-between">
                                 <Select
@@ -403,7 +430,7 @@ function TherapistManagement() {
               (b) => b.therapist_id === t.id && isBookingCompleted(state, b),
             );
             const payout = completed.reduce(
-              (sum, b) => sum + priceOf(state, b) * (appConfig.payoutPercent / 100),
+              (sum, b) => sum + priceOf(state, b) * (state.settings.payoutPercent / 100),
               0,
             );
             return (
@@ -516,6 +543,8 @@ function NewBooking() {
   const customers = state.users.filter((u) => u.role === "customer");
   const activeTreatments = state.treatments.filter((t) => t.active);
   const [customerId, setCustomerId] = useState("");
+  const [newCustomer, setNewCustomer] = useState(false);
+  const [walkIn, setWalkIn] = useState({ full_name: "", phone: "", email: "" });
   const [treatmentId, setTreatmentId] = useState("");
   const [date, setDate] = useState(todayISO());
   const [hour, setHour] = useState<number | null>(null);
@@ -531,20 +560,51 @@ function NewBooking() {
         <CardTitle className="font-serif text-2xl">Book on behalf of a customer</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2">
-        <div>
-          <Label>Customer</Label>
-          <Select value={customerId} onValueChange={setCustomerId}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select customer" />
-            </SelectTrigger>
-            <SelectContent>
-              {customers.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.full_name} · {c.email}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <Label>Customer</Label>
+            <button
+              className="text-xs underline"
+              onClick={() => {
+                setNewCustomer(!newCustomer);
+                setCustomerId("");
+              }}
+            >
+              {newCustomer ? "Choose an existing customer" : "New customer (phone or walk-in)"}
+            </button>
+          </div>
+          {newCustomer ? (
+            <div className="grid gap-2">
+              <Input
+                placeholder="Full name"
+                value={walkIn.full_name}
+                onChange={(e) => setWalkIn({ ...walkIn, full_name: e.target.value })}
+              />
+              <Input
+                placeholder="Phone"
+                value={walkIn.phone}
+                onChange={(e) => setWalkIn({ ...walkIn, phone: e.target.value })}
+              />
+              <Input
+                placeholder="Email (optional)"
+                value={walkIn.email}
+                onChange={(e) => setWalkIn({ ...walkIn, email: e.target.value })}
+              />
+            </div>
+          ) : (
+            <Select value={customerId} onValueChange={setCustomerId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select customer" />
+              </SelectTrigger>
+              <SelectContent>
+                {customers.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.full_name} · {c.email || c.phone}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
         <div>
           <Label>Treatment</Label>
@@ -636,11 +696,21 @@ function NewBooking() {
           <Button
             className="w-full"
             onClick={() => {
-              if (!customerId || !treatmentId || hour == null || !therapistId) {
+              if ((!customerId && !newCustomer) || !treatmentId || hour == null || !therapistId) {
                 return toast.error("Fill in all fields");
               }
+              let who = customerId;
+              if (newCustomer) {
+                const made = store.addWalkInCustomer(walkIn);
+                if (!made.ok) return toast.error(made.reason);
+                who = made.user.id;
+                // If the booking below is refused, keep this customer so a retry does not duplicate them.
+                setNewCustomer(false);
+                setCustomerId(who);
+              }
               const res = store.createBooking({
-                customer_id: customerId,
+                source: "phone",
+                customer_id: who,
                 therapist_id: therapistId,
                 treatment_id: treatmentId,
                 date,
@@ -648,6 +718,9 @@ function NewBooking() {
               });
               if (!res.ok) return toast.error(res.reason);
               toast.success("Booking created");
+              setNewCustomer(false);
+              setWalkIn({ full_name: "", phone: "", email: "" });
+              setCustomerId("");
               setTreatmentId("");
               setHour(null);
               setTherapistId("");

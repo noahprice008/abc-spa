@@ -1,5 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { demoConciergeReply } from "@/lib/demo-concierge";
+import type { LiveSummary } from "@/lib/spa-store";
+
+/** The browser's store is the only place the live data exists, so the page sends a small snapshot. */
+function parseContext(raw: unknown): LiveSummary | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Partial<LiveSummary>;
+  if (typeof r.hours !== "string" || !Array.isArray(r.treatments)) return undefined;
+  const treatments = r.treatments.slice(0, 20).flatMap((t) => {
+    if (!t || typeof t.title !== "string") return [];
+    return [
+      {
+        title: t.title.slice(0, 80),
+        description: typeof t.description === "string" ? t.description.slice(0, 300) : "",
+        duration_minutes: Number(t.duration_minutes) || 60,
+        price: Number(t.price) || 0,
+        nextTimes: Array.isArray(t.nextTimes)
+          ? t.nextTimes
+              .filter((x): x is string => typeof x === "string")
+              .slice(0, 5)
+              .map((x) => x.slice(0, 60))
+          : [],
+      },
+    ];
+  });
+  return { hours: r.hours.slice(0, 40), treatments };
+}
 
 export const Route = createFileRoute("/api/agent-chat")({
   server: {
@@ -8,7 +34,9 @@ export const Route = createFileRoute("/api/agent-chat")({
         const body = (await request.json().catch(() => ({}))) as {
           message?: unknown;
           sessionId?: unknown;
+          context?: unknown;
         };
+        const context = parseContext(body.context);
         const message = typeof body.message === "string" ? body.message.trim() : "";
         if (!message || message.length > 2000) {
           return new Response("Message is required", { status: 400 });
@@ -18,7 +46,7 @@ export const Route = createFileRoute("/api/agent-chat")({
         // fails, the built-in demo concierge answers so the chat always works.
         const webhookUrl = process.env["AGENT_WEBHOOK_URL"];
         if (!webhookUrl) {
-          return Response.json({ reply: demoConciergeReply(message) });
+          return Response.json({ reply: demoConciergeReply(message, context) });
         }
 
         let upstream: Response;
@@ -32,12 +60,14 @@ export const Route = createFileRoute("/api/agent-chat")({
               message,
               sessionId: typeof body.sessionId === "string" ? body.sessionId : undefined,
               source: "abc-spa-web",
+              // What is really bookable right now, so an AI agent can answer from live data.
+              availability: context,
               sentAt: new Date().toISOString(),
             }),
           });
         } catch (err) {
           console.error("[agent-chat] network failure", err);
-          return Response.json({ reply: demoConciergeReply(message) });
+          return Response.json({ reply: demoConciergeReply(message, context) });
         }
 
         const text = await upstream.text();
@@ -49,7 +79,7 @@ export const Route = createFileRoute("/api/agent-chat")({
             `[agent-chat] upstream ${upstream.status} from ${webhookUrl}:`,
             text.slice(0, 300),
           );
-          return Response.json({ reply: demoConciergeReply(message) });
+          return Response.json({ reply: demoConciergeReply(message, context) });
         }
 
         let reply = text;

@@ -1,18 +1,45 @@
-import { seedTreatments } from "@/lib/spa-store";
+import { seedTreatments, type LiveSummary } from "@/lib/spa-store";
 
 /**
  * Built-in concierge for the demo: answers common guest questions from the spa's own data,
  * so the chat always works even when no AI agent webhook is configured.
  */
-export function demoConciergeReply(message: string): string {
+export function demoConciergeReply(message: string, live?: LiveSummary): string {
   const q = message.toLowerCase();
   const has = (...words: string[]) => words.some((w) => q.includes(w));
-  const active = seedTreatments.filter((t) => t.active);
+  // Use the visitor's live data when the page sent it, otherwise the built-in menu.
+  const active: Array<{
+    title: string;
+    description: string;
+    duration_minutes: number;
+    price: number;
+    nextTimes?: string[];
+  }> = live?.treatments ?? seedTreatments.filter((t) => t.active);
+  const asksTimes = has(
+    "available",
+    "availability",
+    "free",
+    "soonest",
+    "earliest",
+    "next",
+    "when can",
+    "slot",
+    "today",
+    "tomorrow",
+    "this week",
+    "book",
+    "appointment",
+  );
 
   const match = active.find((t) => {
     const name = t.title.toLowerCase();
     return q.includes(name) || name.split(" ").some((w) => w.length > 4 && q.includes(w));
   });
+  if (match && asksTimes && live) {
+    return match.nextTimes?.length
+      ? `The next open times for ${match.title} (${match.duration_minutes} min, $${match.price}) are: ${match.nextTimes.join("; ")}. You can book one in the Customer portal.`
+      : `There is nothing open for ${match.title} in the next two weeks. You can join the waitlist from the Customer portal and we'll show you when a time opens.`;
+  }
   if (match) {
     return `${match.title}: ${match.description} It's ${match.duration_minutes} minutes and costs $${match.price}. You can book it in the Customer portal: pick a therapist and any free hour.`;
   }
@@ -22,16 +49,27 @@ export function demoConciergeReply(message: string): string {
       .join(", ");
     return `Our treatments: ${list}. Which one would you like to know more about?`;
   }
+  if (asksTimes && live) {
+    const soonest = live.treatments
+      .filter((t) => t.nextTimes.length > 0)
+      .map((t) => ({ title: t.title, at: t.nextTimes[0] }))
+      .sort((a, b) => a.at.localeCompare(b.at))
+      .slice(0, 3);
+    if (soonest.length > 0) {
+      return `The soonest open times right now: ${soonest.map((x) => `${x.title}, ${x.at}`).join("; ")}. Tell me which treatment you'd like and I'll check its next times.`;
+    }
+    return "There is nothing open in the next two weeks. You can join the waitlist from the Customer portal.";
+  }
   if (
     has("book", "appointment", "reserve", "available", "availability", "slot", "today", "tomorrow")
   ) {
     return "You can book online in a minute: open the Customer portal, choose a treatment, then pick a therapist and a free hour. You'll see your booking straight away and can cancel it from the same page.";
   }
   if (has("hour", "open", "close", "when")) {
-    return "We're open every day from 9am to 5pm, with one-hour appointments on the hour.";
+    return `We're open every day from ${live?.hours ?? "9:00 AM to 6:00 PM"}, with appointments on the hour.`;
   }
   if (has("cancel", "reschedul", "change")) {
-    return "No problem. Sign in to the Customer portal and you can cancel any upcoming booking, then simply book a new time.";
+    return "No problem. Sign in to the Customer portal and you can change the time of any upcoming booking, or cancel it.";
   }
   if (has("therapist", "who", "staff", "team")) {
     return "Our therapists each have their own specialities, from deep tissue and sports massage to facials and prenatal care. When you book, you can choose who you'd like to see.";

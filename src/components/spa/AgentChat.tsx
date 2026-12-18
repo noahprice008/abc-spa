@@ -1,3 +1,4 @@
+import { liveSummary, store } from "@/lib/spa-store";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,11 @@ export function AgentChat() {
       const res = await fetch("/api/agent-chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message: text, sessionId: sessionId.current }),
+        body: JSON.stringify({
+          message: text,
+          sessionId: sessionId.current,
+          context: liveSummary(store.get()),
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         reply?: string;

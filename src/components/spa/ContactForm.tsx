@@ -6,11 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/lib/i18n";
+import { store } from "@/lib/spa-store";
 
 export function ContactForm() {
   const t = useT();
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [submitting, setSubmitting] = useState(false);
+  // Hidden field: real visitors never fill it in, bots usually do.
+  const [website, setWebsite] = useState("");
 
   const schema = z.object({
     name: z.string().trim().min(1, t("form.errName")).max(100),
@@ -26,15 +29,38 @@ export function ContactForm() {
       return;
     }
     setSubmitting(true);
-    setTimeout(() => {
-      toast.success(t("form.sent"));
-      setForm({ name: "", email: "", phone: "", message: "" });
-      setSubmitting(false);
-    }, 500);
+    fetch("/api/contact", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...result.data, website }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        store.addInboxMessage({
+          name: result.data.name,
+          email: result.data.email,
+          phone: result.data.phone || undefined,
+          message: result.data.message,
+        });
+        toast.success(t("form.sent"));
+        setForm({ name: "", email: "", phone: "", message: "" });
+      })
+      .catch(() => toast.error("Your message could not be sent. Please try again in a moment."))
+      .finally(() => setSubmitting(false));
   };
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        className="absolute -left-[9999px] h-0 w-0 opacity-0"
+      />
       <div>
         <Label
           htmlFor="cf-name"
