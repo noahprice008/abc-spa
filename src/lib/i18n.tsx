@@ -27,7 +27,8 @@ const dictionaries: Record<Locale, Dict> = {
     "brand.tagline": "Wellness Sanctuary",
     "hero.eyebrow": "Est. Wellness Sanctuary",
     "hero.title": "A quiet ritual for the modern soul.",
-    "hero.body": "Restorative bodywork, botanical facials, and aromatherapy — thoughtfully guided by our collective of expert therapists.",
+    "hero.body":
+      "Restorative bodywork, botanical facials, and aromatherapy — thoughtfully guided by our collective of expert therapists.",
     "hero.book": "Book a treatment",
     "hero.menu": "Browse the menu",
     "section.signature": "Signature Menu",
@@ -37,7 +38,8 @@ const dictionaries: Record<Locale, Dict> = {
     "section.philosophyTitle": "Slow, intentional care.",
     "section.contact": "Reserve · Enquire",
     "section.contactTitle": "Begin your ritual.",
-    "section.contactBody": "Tell us how we can care for you. Our concierge replies within one business day.",
+    "section.contactBody":
+      "Tell us how we can care for you. Our concierge replies within one business day.",
     "form.name": "Full name",
     "form.email": "Email",
     "form.phone": "Phone",
@@ -75,13 +77,13 @@ const dictionaries: Record<Locale, Dict> = {
     "section.contactTitle": "פתחו את הטקס שלכם.",
     "section.contactBody": "ספרו לנו כיצד נוכל לפנק אתכם. הקונסיירז' שלנו מגיב תוך יום עסקים.",
     "form.name": "שם מלא",
-    "form.email": "דוא\"ל",
+    "form.email": 'דוא"ל',
     "form.phone": "טלפון",
     "form.message": "כיצד נוכל לעזור?",
     "form.send": "שליחה",
     "form.sent": "תודה — נחזור אליכם בקרוב.",
     "form.errName": "נא לציין שם.",
-    "form.errEmail": "נדרש דוא\"ל תקין.",
+    "form.errEmail": 'נדרש דוא"ל תקין.',
     "form.errMessage": "הודעה קצרה תסייע לנו.",
     "lang.label": "שפה",
   },
@@ -99,7 +101,8 @@ const dictionaries: Record<Locale, Dict> = {
     "brand.tagline": "ملاذ العافية",
     "hero.eyebrow": "ملاذ العافية والاسترخاء",
     "hero.title": "طقس هادئ للروح المعاصرة.",
-    "hero.body": "علاجات جسدية مجددة، وعناية نباتية بالبشرة، وعلاج بالروائح — بإشراف نخبة من المعالجين.",
+    "hero.body":
+      "علاجات جسدية مجددة، وعناية نباتية بالبشرة، وعلاج بالروائح — بإشراف نخبة من المعالجين.",
     "hero.book": "احجز جلسة",
     "hero.menu": "استعرض القائمة",
     "section.signature": "قائمتنا المميزة",
@@ -135,7 +138,8 @@ const dictionaries: Record<Locale, Dict> = {
     "brand.tagline": "Оазис благополучия",
     "hero.eyebrow": "Санктуарий велнеса",
     "hero.title": "Тихий ритуал для современной души.",
-    "hero.body": "Восстанавливающие процедуры, ботанические уходы за лицом и ароматерапия — под руководством наших мастеров.",
+    "hero.body":
+      "Восстанавливающие процедуры, ботанические уходы за лицом и ароматерапия — под руководством наших мастеров.",
     "hero.book": "Записаться",
     "hero.menu": "Смотреть меню",
     "section.signature": "Фирменное меню",
@@ -145,7 +149,8 @@ const dictionaries: Record<Locale, Dict> = {
     "section.philosophyTitle": "Медленный, осознанный уход.",
     "section.contact": "Запись · Запрос",
     "section.contactTitle": "Начните свой ритуал.",
-    "section.contactBody": "Расскажите, чем мы можем помочь. Консьерж ответит в течение рабочего дня.",
+    "section.contactBody":
+      "Расскажите, чем мы можем помочь. Консьерж ответит в течение рабочего дня.",
     "form.name": "Полное имя",
     "form.email": "Email",
     "form.phone": "Телефон",
@@ -171,7 +176,8 @@ const dictionaries: Record<Locale, Dict> = {
     "brand.tagline": "Sanctuaire de bien-être",
     "hero.eyebrow": "Sanctuaire de bien-être",
     "hero.title": "Un rituel paisible pour l'âme moderne.",
-    "hero.body": "Massages réparateurs, soins botaniques et aromathérapie — guidés par notre collectif de thérapeutes experts.",
+    "hero.body":
+      "Massages réparateurs, soins botaniques et aromathérapie — guidés par notre collectif de thérapeutes experts.",
     "hero.book": "Réserver un soin",
     "hero.menu": "Parcourir le menu",
     "section.signature": "Menu Signature",
@@ -181,7 +187,8 @@ const dictionaries: Record<Locale, Dict> = {
     "section.philosophyTitle": "Soin lent et intentionnel.",
     "section.contact": "Réserver · Contact",
     "section.contactTitle": "Commencez votre rituel.",
-    "section.contactBody": "Dites-nous comment vous accompagner. Notre conciergerie répond sous un jour ouvré.",
+    "section.contactBody":
+      "Dites-nous comment vous accompagner. Notre conciergerie répond sous un jour ouvré.",
     "form.name": "Nom complet",
     "form.email": "Email",
     "form.phone": "Téléphone",
@@ -225,15 +232,22 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLocale = (l: Locale) => {
     setLocaleState(l);
-    try { window.localStorage.setItem(STORAGE_KEY, l); } catch { /* noop */ }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, l);
+    } catch {
+      /* noop */
+    }
   };
 
-  const value = useMemo<Ctx>(() => ({
-    locale,
-    dir,
-    setLocale,
-    t: (key: string) => dictionaries[locale][key] ?? dictionaries.en[key] ?? key,
-  }), [locale, dir]);
+  const value = useMemo<Ctx>(
+    () => ({
+      locale,
+      dir,
+      setLocale,
+      t: (key: string) => dictionaries[locale][key] ?? dictionaries.en[key] ?? key,
+    }),
+    [locale, dir],
+  );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

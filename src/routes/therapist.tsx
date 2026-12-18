@@ -13,11 +13,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
+  bookingSlots,
+  bookingSortKey,
   currentUser,
+  displayStatus,
   formatHour,
+  formatRange,
   HOUR_SLOTS,
   hasConfirmedWeek,
+  isBookingCompleted,
   isDateLocked,
+  priceOf,
   store,
   useSpaStore,
   type User,
@@ -27,7 +33,10 @@ export const Route = createFileRoute("/therapist")({
   head: () => ({
     meta: [
       { title: "Therapist Portal · Abc Spa" },
-      { name: "description", content: "Manage your availability, bookings and earnings at Abc Spa." },
+      {
+        name: "description",
+        content: "Manage your availability, bookings and earnings at Abc Spa.",
+      },
       { property: "og:title", content: "Therapist Portal · Abc Spa" },
       { property: "og:description", content: "Manage availability, schedule and earnings." },
     ],
@@ -38,22 +47,27 @@ export const Route = createFileRoute("/therapist")({
 function TherapistPortal() {
   const user = useSpaStore(currentUser);
   if (!user || user.role !== "therapist") return <Gate />;
-  if (!user.approved) return (
-    <div className="min-h-screen bg-secondary/30">
-      <SiteHeader />
-      <div className="mx-auto max-w-md px-6 py-24 text-center">
-        <Sparkles className="mx-auto h-8 w-8 text-[color:var(--gold)]" />
-        <h1 className="mt-3 font-serif text-3xl">Pending approval</h1>
-        <p className="mt-2 text-muted-foreground">Your therapist profile is awaiting review by our team.</p>
+  if (!user.approved)
+    return (
+      <div className="min-h-screen bg-secondary/30">
+        <SiteHeader />
+        <div className="mx-auto max-w-md px-6 py-24 text-center">
+          <Sparkles className="mx-auto h-8 w-8 text-[color:var(--gold)]" />
+          <h1 className="mt-3 font-serif text-3xl">Pending approval</h1>
+          <p className="mt-2 text-muted-foreground">
+            Your therapist profile is awaiting review by our team.
+          </p>
+        </div>
       </div>
-    </div>
-  );
+    );
   return (
     <div className="min-h-screen bg-secondary/30">
       <SiteHeader />
       <section className="mx-auto max-w-6xl px-6 py-12">
         <div className="mb-8">
-          <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">Therapist Portal</div>
+          <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">
+            Therapist Portal
+          </div>
           <h1 className="mt-1 font-serif text-4xl">{user.full_name}</h1>
         </div>
         <Tabs defaultValue="availability">
@@ -63,10 +77,18 @@ function TherapistPortal() {
             <TabsTrigger value="earnings">Earnings</TabsTrigger>
             <TabsTrigger value="profile">Profile</TabsTrigger>
           </TabsList>
-          <TabsContent value="availability"><AvailabilityGrid user={user} /></TabsContent>
-          <TabsContent value="schedule"><ScheduleView user={user} /></TabsContent>
-          <TabsContent value="earnings"><Earnings user={user} /></TabsContent>
-          <TabsContent value="profile"><ProfileForm user={user} /></TabsContent>
+          <TabsContent value="availability">
+            <AvailabilityGrid user={user} />
+          </TabsContent>
+          <TabsContent value="schedule">
+            <ScheduleView user={user} />
+          </TabsContent>
+          <TabsContent value="earnings">
+            <Earnings user={user} />
+          </TabsContent>
+          <TabsContent value="profile">
+            <ProfileForm user={user} />
+          </TabsContent>
         </Tabs>
       </section>
     </div>
@@ -83,12 +105,18 @@ function Gate() {
           <CardHeader>
             <CardTitle className="font-serif text-3xl">Therapist sign in</CardTitle>
             <p className="text-sm text-muted-foreground">
-              Demo: pick a therapist to set weekly hours and see their appointments. No password needed.
+              Demo: pick a therapist to set weekly hours and see their appointments. No password
+              needed.
             </p>
           </CardHeader>
           <CardContent className="space-y-2">
             {users.map((u) => (
-              <Button key={u.id} variant="outline" className="w-full justify-start" onClick={() => store.signIn(u.id)}>
+              <Button
+                key={u.id}
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => store.signIn(u.id)}
+              >
                 {u.full_name} {u.approved ? "" : "(pending)"}
               </Button>
             ))}
@@ -102,12 +130,20 @@ function Gate() {
 function AvailabilityGrid({ user }: { user: User }) {
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
   const state = useSpaStore((s) => s);
-  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart]);
+  const days = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)),
+    [weekStart],
+  );
   const isOn = (date: string, hour: number) =>
-    state.availability.some((a) => a.therapist_id === user.id && a.date === date && a.hour_slot === hour);
+    state.availability.some(
+      (a) => a.therapist_id === user.id && a.date === date && a.hour_slot === hour,
+    );
 
   const weekStartStr = format(weekStart, "yyyy-MM-dd");
-  const nextWeekStart = format(addDays(new Date(), 7 - ((new Date().getDay() + 6) % 7)), "yyyy-MM-dd");
+  const nextWeekStart = format(
+    addDays(new Date(), 7 - ((new Date().getDay() + 6) % 7)),
+    "yyyy-MM-dd",
+  );
   const confirmed = hasConfirmedWeek(state, user.id, weekStartStr);
   const lockedDays = days.map((d) => isDateLocked(state, format(d, "yyyy-MM-dd")));
   const anyLocked = lockedDays.some(Boolean);
@@ -116,8 +152,13 @@ function AvailabilityGrid({ user }: { user: User }) {
     const entries = days
       .filter((d) => !isDateLocked(state, format(d, "yyyy-MM-dd")))
       .flatMap((d) => HOUR_SLOTS.map((h) => ({ date: format(d, "yyyy-MM-dd"), hour_slot: h })));
-    store.bulkSetAvailability(user.id, entries, on);
-    toast.success(on ? "Week set fully available" : "Week cleared");
+    const { skippedBooked } = store.bulkSetAvailability(user.id, entries, on);
+    if (on) toast.success("Week set fully available");
+    else if (skippedBooked > 0)
+      toast.success(
+        `Week cleared, except ${skippedBooked} booked hour${skippedBooked === 1 ? "" : "s"}`,
+      );
+    else toast.success("Week cleared");
   };
 
   return (
@@ -125,23 +166,41 @@ function AvailabilityGrid({ user }: { user: User }) {
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="font-serif text-2xl">Weekly availability</CardTitle>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, -7))}>‹ Prev</Button>
-          <div className="text-sm text-muted-foreground">{format(weekStart, "MMM d")} – {format(addDays(weekStart, 6), "MMM d")}</div>
-          <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, 7))}>Next ›</Button>
+          <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, -7))}>
+            ‹ Prev
+          </Button>
+          <div className="text-sm text-muted-foreground">
+            {format(weekStart, "MMM d")} – {format(addDays(weekStart, 6), "MMM d")}
+          </div>
+          <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, 7))}>
+            Next ›
+          </Button>
         </div>
       </CardHeader>
       <CardContent>
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => bulk(true)}>Mark all available</Button>
-          <Button size="sm" variant="ghost" onClick={() => bulk(false)}>Clear week</Button>
+          <Button size="sm" variant="outline" onClick={() => bulk(true)}>
+            Mark all available
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => bulk(false)}>
+            Clear week
+          </Button>
           <div className="ml-auto flex items-center gap-2">
             {confirmed ? (
-              <Badge variant="default" className="bg-[color:var(--gold)] text-[color:var(--accent-foreground)]">Week confirmed</Badge>
+              <Badge
+                variant="default"
+                className="bg-[color:var(--gold)] text-[color:var(--accent-foreground)]"
+              >
+                Week confirmed
+              </Badge>
             ) : (
               <Button
                 size="sm"
                 className="rounded-full bg-[color:var(--gold)] text-[color:var(--accent-foreground)] hover:opacity-90"
-                onClick={() => { store.confirmWeek(user.id, weekStartStr); toast.success("Availability confirmed for the week"); }}
+                onClick={() => {
+                  store.confirmWeek(user.id, weekStartStr);
+                  toast.success("Availability confirmed for the week");
+                }}
               >
                 Confirm availability for week
               </Button>
@@ -149,8 +208,13 @@ function AvailabilityGrid({ user }: { user: User }) {
           </div>
         </div>
         <div className="mb-4 rounded-md border border-[color:var(--gold)]/30 bg-[color:var(--gold)]/5 p-3 text-xs text-muted-foreground">
-          Please confirm your availability for next week (starting <span className="font-medium text-foreground">{nextWeekStart}</span>) by end of this week.
-          {anyLocked && <span className="ml-1 text-destructive">· Some days are locked by management and cannot be edited.</span>}
+          Please confirm your availability for next week (starting{" "}
+          <span className="font-medium text-foreground">{nextWeekStart}</span>) by end of this week.
+          {anyLocked && (
+            <span className="ml-1 text-destructive">
+              · Some days are locked by management and cannot be edited.
+            </span>
+          )}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-separate border-spacing-1">
@@ -158,10 +222,18 @@ function AvailabilityGrid({ user }: { user: User }) {
               <tr>
                 <th className="text-left text-xs font-medium text-muted-foreground"></th>
                 {days.map((d, i) => (
-                  <th key={d.toISOString()} className={cn("text-center text-xs font-medium", lockedDays[i] && "text-destructive")}>
+                  <th
+                    key={d.toISOString()}
+                    className={cn(
+                      "text-center text-xs font-medium",
+                      lockedDays[i] && "text-destructive",
+                    )}
+                  >
                     <div>{format(d, "EEE")}</div>
                     <div className="text-muted-foreground">{format(d, "MMM d")}</div>
-                    {lockedDays[i] && <div className="text-[9px] uppercase tracking-widest">Locked</div>}
+                    {lockedDays[i] && (
+                      <div className="text-[9px] uppercase tracking-widest">Locked</div>
+                    )}
                   </th>
                 ))}
               </tr>
@@ -180,15 +252,16 @@ function AvailabilityGrid({ user }: { user: User }) {
                           disabled={locked}
                           onClick={() => {
                             if (locked) return toast.error("This period is locked by management");
-                            store.toggleAvailability(user.id, ds, h);
+                            const res = store.toggleAvailability(user.id, ds, h);
+                            if (!res.ok) toast.error(res.reason);
                           }}
                           className={cn(
                             "h-10 w-full rounded-md border text-xs transition",
                             locked
                               ? "cursor-not-allowed border-dashed border-destructive/30 bg-muted/50 text-muted-foreground"
                               : on
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-border/60 bg-background hover:border-primary"
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border/60 bg-background hover:border-primary",
                           )}
                         >
                           {locked ? "🔒" : on ? "On" : ""}
@@ -210,24 +283,34 @@ function ScheduleView({ user }: { user: User }) {
   const state = useSpaStore((s) => s);
   const bookings = state.bookings
     .filter((b) => b.therapist_id === user.id && b.status !== "cancelled")
-    .sort((a, b) => (a.date + a.hour_slot).localeCompare(b.date + String(b.hour_slot)));
+    .sort((a, b) => bookingSortKey(a).localeCompare(bookingSortKey(b)));
   return (
     <Card className="border-border/60 shadow-none">
-      <CardHeader><CardTitle className="font-serif text-2xl">Upcoming bookings</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle className="font-serif text-2xl">Your bookings</CardTitle>
+      </CardHeader>
       <CardContent className="space-y-3">
-        {bookings.length === 0 && <p className="text-sm text-muted-foreground">No sessions scheduled.</p>}
+        {bookings.length === 0 && (
+          <p className="text-sm text-muted-foreground">No sessions scheduled.</p>
+        )}
         {bookings.map((b) => {
           const t = state.treatments.find((x) => x.id === b.treatment_id);
           const c = state.users.find((x) => x.id === b.customer_id);
           return (
-            <div key={b.id} className="flex items-center justify-between rounded-lg border border-border/60 p-4">
+            <div
+              key={b.id}
+              className="flex items-center justify-between rounded-lg border border-border/60 p-4"
+            >
               <div>
                 <div className="font-serif text-lg">{t?.title}</div>
                 <div className="text-xs text-muted-foreground">
-                  <CalendarDays className="mr-1 inline h-3 w-3" /> {b.date} · {formatHour(b.hour_slot)} · {c?.full_name}
+                  <CalendarDays className="mr-1 inline h-3 w-3" /> {b.date} ·{" "}
+                  {formatRange(b.hour_slot, bookingSlots(state, b))} · {c?.full_name}
                 </div>
               </div>
-              <Badge variant={b.status === "completed" ? "secondary" : "default"}>{b.status}</Badge>
+              <Badge variant={displayStatus(state, b) === "completed" ? "secondary" : "default"}>
+                {displayStatus(state, b)}
+              </Badge>
             </div>
           );
         })}
@@ -239,9 +322,9 @@ function ScheduleView({ user }: { user: User }) {
 function Earnings({ user }: { user: User }) {
   const state = useSpaStore((s) => s);
   const mine = state.bookings.filter((b) => b.therapist_id === user.id && b.status !== "cancelled");
-  const completed = mine.filter((b) => b.status === "completed");
-  const revenue = completed.reduce((sum, b) => sum + (state.treatments.find((t) => t.id === b.treatment_id)?.price ?? 0), 0);
-  const hours = mine.length;
+  const completed = mine.filter((b) => isBookingCompleted(state, b));
+  const revenue = completed.reduce((sum, b) => sum + priceOf(state, b), 0);
+  const hours = mine.reduce((sum, b) => sum + bookingSlots(state, b), 0);
   return (
     <div className="grid gap-4 md:grid-cols-3">
       <Stat title="Completed sessions" value={String(completed.length)} />
@@ -255,7 +338,10 @@ function Stat({ title, value, icon }: { title: string; value: string; icon?: Rea
   return (
     <Card className="border-border/60 shadow-none">
       <CardContent className="p-6">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">{icon}{title}</div>
+        <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">
+          {icon}
+          {title}
+        </div>
         <div className="mt-2 font-serif text-4xl text-[color:var(--gold)]">{value}</div>
       </CardContent>
     </Card>
@@ -264,25 +350,66 @@ function Stat({ title, value, icon }: { title: string; value: string; icon?: Rea
 
 function ProfileForm({ user }: { user: User }) {
   const [form, setForm] = useState({
-    full_name: user.full_name, email: user.email, phone: user.phone,
-    bio: user.bio ?? "", specialties: (user.specialties ?? []).join(", "),
+    full_name: user.full_name,
+    email: user.email,
+    phone: user.phone,
+    bio: user.bio ?? "",
+    specialties: (user.specialties ?? []).join(", "),
   });
   return (
     <Card className="max-w-xl border-border/60 shadow-none">
-      <CardHeader><CardTitle className="font-serif text-2xl">Therapist profile</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle className="font-serif text-2xl">Therapist profile</CardTitle>
+      </CardHeader>
       <CardContent className="space-y-3">
-        <div><Label>Full name</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
-        <div><Label>Email</Label><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-        <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
-        <div><Label>Bio</Label><Textarea rows={3} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></div>
-        <div><Label>Specialties (comma-separated)</Label><Input value={form.specialties} onChange={(e) => setForm({ ...form, specialties: e.target.value })} /></div>
-        <Button onClick={() => {
-          store.updateUser(user.id, {
-            full_name: form.full_name, email: form.email, phone: form.phone,
-            bio: form.bio, specialties: form.specialties.split(",").map((s) => s.trim()).filter(Boolean),
-          });
-          toast.success("Profile saved");
-        }}>Save profile</Button>
+        <div>
+          <Label>Full name</Label>
+          <Input
+            value={form.full_name}
+            onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+          />
+        </div>
+        <div>
+          <Label>Email</Label>
+          <Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        </div>
+        <div>
+          <Label>Phone</Label>
+          <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        </div>
+        <div>
+          <Label>Bio</Label>
+          <Textarea
+            rows={3}
+            value={form.bio}
+            onChange={(e) => setForm({ ...form, bio: e.target.value })}
+          />
+        </div>
+        <div>
+          <Label>Specialties (comma-separated)</Label>
+          <Input
+            value={form.specialties}
+            onChange={(e) => setForm({ ...form, specialties: e.target.value })}
+          />
+        </div>
+        <Button
+          onClick={() => {
+            const res = store.updateUser(user.id, {
+              full_name: form.full_name,
+              email: form.email,
+              phone: form.phone,
+              bio: form.bio,
+              specialties: form.specialties
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean),
+            });
+            if (!res.ok) return toast.error(res.reason);
+            toast.success("Profile saved");
+          }}
+        >
+          Save profile
+        </Button>
       </CardContent>
     </Card>
   );

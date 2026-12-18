@@ -36,27 +36,79 @@ export function ContactForm() {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
-        <Label htmlFor="cf-name" className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("form.name")}</Label>
-        <Input id="cf-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={100} className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0" />
+        <Label
+          htmlFor="cf-name"
+          className="text-xs uppercase tracking-[0.2em] text-muted-foreground"
+        >
+          {t("form.name")}
+        </Label>
+        <Input
+          id="cf-name"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          maxLength={100}
+          className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0"
+        />
       </div>
       <div>
-        <Label htmlFor="cf-email" className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("form.email")}</Label>
-        <Input id="cf-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} maxLength={255} className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0" />
+        <Label
+          htmlFor="cf-email"
+          className="text-xs uppercase tracking-[0.2em] text-muted-foreground"
+        >
+          {t("form.email")}
+        </Label>
+        <Input
+          id="cf-email"
+          type="email"
+          value={form.email}
+          onChange={(e) => setForm({ ...form, email: e.target.value })}
+          maxLength={255}
+          className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0"
+        />
       </div>
       <div className="sm:col-span-2">
-        <Label htmlFor="cf-phone" className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("form.phone")}</Label>
-        <Input id="cf-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={40} className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0" />
+        <Label
+          htmlFor="cf-phone"
+          className="text-xs uppercase tracking-[0.2em] text-muted-foreground"
+        >
+          {t("form.phone")}
+        </Label>
+        <Input
+          id="cf-phone"
+          value={form.phone}
+          onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          maxLength={40}
+          className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0"
+        />
       </div>
       <div className="sm:col-span-2">
-        <Label htmlFor="cf-msg" className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("form.message")}</Label>
-        <Textarea id="cf-msg" rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} maxLength={1000} className="mt-1 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0" />
+        <Label
+          htmlFor="cf-msg"
+          className="text-xs uppercase tracking-[0.2em] text-muted-foreground"
+        >
+          {t("form.message")}
+        </Label>
+        <Textarea
+          id="cf-msg"
+          rows={4}
+          value={form.message}
+          onChange={(e) => setForm({ ...form, message: e.target.value })}
+          maxLength={1000}
+          className="mt-1 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0"
+        />
       </div>
       <div className="sm:col-span-2">
-        <Button onClick={submit} disabled={submitting} size="lg" className="rounded-full px-8 tracking-[0.15em] uppercase text-xs">
+        <Button
+          onClick={submit}
+          disabled={submitting}
+          size="lg"
+          className="rounded-full px-8 tracking-[0.15em] uppercase text-xs"
+        >
           {t("form.send")}
         </Button>
         <p className="mt-3 text-xs text-muted-foreground">
-          Demo: messages here aren&apos;t sent anywhere. To talk about a site like this, visit elevex.digital.
+          Demo: messages here aren&apos;t sent anywhere. To talk about a site like this, visit
+          elevex.digital.
         </p>
       </div>
     </div>

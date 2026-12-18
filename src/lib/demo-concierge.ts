@@ -17,8 +17,10 @@ export function demoConciergeReply(message: string): string {
     return `${match.title}: ${match.description} It's ${match.duration_minutes} minutes and costs $${match.price}. You can book it in the Customer portal: pick a therapist and any free hour.`;
   }
   if (has("price", "cost", "how much", "menu", "treatment", "massage", "facial", "offer")) {
-    const list = active.map((t) => `${t.title} ($${t.price})`).join(", ");
-    return `Our treatments are all 60 minutes: ${list}. Which one would you like to know more about?`;
+    const list = active
+      .map((t) => `${t.title} (${t.duration_minutes} min, $${t.price})`)
+      .join(", ");
+    return `Our treatments: ${list}. Which one would you like to know more about?`;
   }
   if (
     has("book", "appointment", "reserve", "available", "availability", "slot", "today", "tomorrow")

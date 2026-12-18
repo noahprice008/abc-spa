@@ -11,7 +11,10 @@ export function AgentChat() {
   const [sending, setSending] = useState(false);
   const [offline, setOffline] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "agent", text: "Welcome to Abc Spa. Ask me about treatments, prices, opening hours or booking." },
+    {
+      role: "agent",
+      text: "Welcome to Abc Spa. Ask me about treatments, prices, opening hours or booking.",
+    },
   ]);
   const sessionId = useRef(Math.random().toString(36).slice(2));
   const endRef = useRef<HTMLDivElement>(null);
@@ -65,7 +68,6 @@ export function AgentChat() {
     }
   };
 
-
   return (
     <>
       {open && (
@@ -76,16 +78,24 @@ export function AgentChat() {
               <div className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--gold)]">
                 {offline ? "Offline" : "AI Assistant"}
               </div>
-
             </div>
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => setOpen(false)} aria-label="Close chat">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 rounded-full"
+              onClick={() => setOpen(false)}
+              aria-label="Close chat"
+            >
               <X className="h-4 w-4" />
             </Button>
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
             {messages.map((m, i) => (
-              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+              <div
+                key={i}
+                className={m.role === "user" ? "flex justify-end" : "flex justify-start"}
+              >
                 <div
                   className={
                     m.role === "user"
@@ -97,7 +107,9 @@ export function AgentChat() {
                 </div>
               </div>
             ))}
-            {sending && <div className="animate-pulse text-sm text-muted-foreground">Thinking…</div>}
+            {sending && (
+              <div className="animate-pulse text-sm text-muted-foreground">Thinking…</div>
+            )}
             <div ref={endRef} />
           </div>
 
@@ -115,7 +127,13 @@ export function AgentChat() {
               placeholder="Ask about treatments, bookings…"
               className="rounded-full"
             />
-            <Button type="submit" size="icon" className="h-9 w-9 shrink-0 rounded-full" disabled={sending || !input.trim()} aria-label="Send message">
+            <Button
+              type="submit"
+              size="icon"
+              className="h-9 w-9 shrink-0 rounded-full"
+              disabled={sending || !input.trim()}
+              aria-label="Send message"
+            >
               <Send className="h-4 w-4" />
             </Button>
           </form>

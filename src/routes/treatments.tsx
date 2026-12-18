@@ -9,9 +9,15 @@ export const Route = createFileRoute("/treatments")({
   head: () => ({
     meta: [
       { title: "Treatments · Abc Spa" },
-      { name: "description", content: "Explore Abc Spa's full menu of massage, facial and aromatherapy rituals." },
+      {
+        name: "description",
+        content: "Explore Abc Spa's full menu of massage, facial and aromatherapy rituals.",
+      },
       { property: "og:title", content: "Treatments · Abc Spa" },
-      { property: "og:description", content: "Massage, facials, hot stone, prenatal and aromatherapy." },
+      {
+        property: "og:description",
+        content: "Massage, facials, hot stone, prenatal and aromatherapy.",
+      },
     ],
   }),
   component: TreatmentsPage,
@@ -26,7 +32,8 @@ function TreatmentsPage() {
         <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">The Menu</div>
         <h1 className="mt-2 font-serif text-5xl">Treatments & Rituals</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">
-          Every session is one hour, held between 9am and 5pm daily. Choose the ritual that calls you today.
+          Every session is one hour, held between 9am and 5pm daily. Choose the ritual that calls
+          you today.
         </p>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -42,7 +49,9 @@ function TreatmentsPage() {
                   <span className="font-serif text-xl text-[color:var(--gold)]">${t.price}</span>
                 </div>
                 <Button asChild className="mt-4 rounded-full">
-                  <Link to="/customer" search={{ treatment: t.id } as never}>Book <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                  <Link to="/customer" search={{ treatment: t.id } as never}>
+                    Book <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
                 </Button>
               </CardContent>
             </Card>

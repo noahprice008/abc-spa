@@ -42,8 +42,7 @@ export const Route = createFileRoute("/api/agent-chat")({
 
         const text = await upstream.text();
         const contentType = upstream.headers.get("content-type") ?? "";
-        const looksLikeHtml =
-          contentType.includes("text/html") || text.trimStart().startsWith("<");
+        const looksLikeHtml = contentType.includes("text/html") || text.trimStart().startsWith("<");
 
         if (!upstream.ok || looksLikeHtml) {
           console.error(

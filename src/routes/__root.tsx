@@ -7,7 +7,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -38,7 +38,11 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () => void }) {
+  const error = useMemo(
+    () => (rawError instanceof Error ? rawError : new Error(String(rawError))),
+    [rawError],
+  );
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -82,14 +86,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Abc Spa — Luxury Wellness Sanctuary" },
-      { name: "description", content: "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge." },
+      {
+        name: "description",
+        content:
+          "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge.",
+      },
       { name: "author", content: "ELEVEX" },
       { property: "og:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
-      { property: "og:description", content: "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge." },
+      {
+        property: "og:description",
+        content:
+          "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Abc Spa — Luxury Wellness Sanctuary" },
-      { name: "twitter:description", content: "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge." },
+      {
+        name: "twitter:description",
+        content:
+          "A live demo by ELEVEX: a spa website with online booking, therapist and admin portals, five languages and an AI concierge.",
+      },
       { property: "og:image", content: "https://abcspa.elevex.digital/og-image.jpg" },
       { name: "twitter:image", content: "https://abcspa.elevex.digital/og-image.jpg" },
     ],
@@ -101,7 +117,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Noto+Sans+Hebrew:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Noto+Sans+Hebrew:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
