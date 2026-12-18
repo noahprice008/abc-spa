@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { SiteHeader } from "@/components/spa/SiteHeader";
+import { SubmissionBoard } from "@/components/spa/SubmissionBoard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -109,6 +110,7 @@ function AdminPortal() {
         <Tabs defaultValue="overview">
           <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="submissions">Submissions</TabsTrigger>
             <TabsTrigger value="calendar">Master calendar</TabsTrigger>
             <TabsTrigger value="book">New booking</TabsTrigger>
             <TabsTrigger value="therapists">Therapists</TabsTrigger>
@@ -117,6 +119,9 @@ function AdminPortal() {
           </TabsList>
           <TabsContent value="overview">
             <Overview />
+          </TabsContent>
+          <TabsContent value="submissions">
+            <SubmissionBoard />
           </TabsContent>
           <TabsContent value="calendar">
             <MasterCalendar />

@@ -3,6 +3,7 @@ import { appConfig } from "@/lib/config";
 import { createBrowserAdapter } from "@/lib/data-adapter";
 import {
   addDaysISO,
+  daysBetween,
   isSlotInPast,
   parseISODate,
   slotSortKey,
@@ -71,6 +72,31 @@ export interface AvailabilityLock {
   created_at: string;
 }
 
+export interface TimeOff {
+  id: string;
+  therapist_id: string;
+  start_date: string; // inclusive
+  end_date: string; // inclusive
+  reason?: string;
+}
+
+/** A therapist's usual week: weekday (0 = Monday .. 6 = Sunday) to the hours they normally work. */
+export interface WeeklyPattern {
+  therapist_id: string;
+  days: Record<number, number[]>;
+}
+
+export interface ReminderLog {
+  id: string;
+  therapist_id: string;
+  week_start: string;
+  /** Email is simulated in the demo; WhatsApp is a placeholder until a client connects it. */
+  channel: "email" | "whatsapp";
+  kind: "nudge" | "deadline";
+  status: "simulated" | "placeholder";
+  sent_at: string;
+}
+
 export interface State {
   session: { userId: string | null };
   users: User[];
@@ -79,6 +105,9 @@ export interface State {
   bookings: Booking[];
   confirmations: WeekConfirmation[];
   locks: AvailabilityLock[];
+  timeOff: TimeOff[];
+  patterns: WeeklyPattern[];
+  reminders: ReminderLog[];
 }
 
 /** Outcome of an action that can be refused. `reason` is safe to show to the user. */
@@ -338,6 +367,9 @@ function buildSeedBookings(availability: Availability[], now: Date): Booking[] {
     bookings: [],
     confirmations: [],
     locks: [],
+    timeOff: [],
+    patterns: [],
+    reminders: [],
   };
   const out: Booking[] = [];
   let seed = 7;
@@ -380,8 +412,24 @@ function buildSeedState(): State {
     treatments: seedTreatments,
     availability,
     bookings: buildSeedBookings(availability, new Date()),
-    confirmations: [],
+    // Two therapists have already sent next week's availability, so the manager board shows a mix.
+    confirmations: seedUsers
+      .filter((u) => u.role === "therapist" && u.approved)
+      .slice(0, 2)
+      .map((u, i) => {
+        const at = new Date();
+        at.setHours(at.getHours() - 20 - i * 9);
+        return {
+          id: `seed_conf_${i}`,
+          therapist_id: u.id,
+          week_start: addDaysISO(weekStartISO(todayISO()), 7),
+          confirmed_at: at.toISOString(),
+        };
+      }),
     locks: [],
+    timeOff: [],
+    patterns: [],
+    reminders: [],
   };
 }
 
@@ -623,6 +671,9 @@ function load(): State {
       bookings: saved.bookings ?? seed.bookings,
       confirmations: saved.confirmations ?? [],
       locks: saved.locks ?? [],
+      timeOff: saved.timeOff ?? [],
+      patterns: saved.patterns ?? [],
+      reminders: saved.reminders ?? [],
     };
   }
   return buildSeedState();
@@ -728,6 +779,8 @@ export const store = {
   },
   /** Open or close one hour. Refused when closing an hour that has a live booking. */
   toggleAvailability(therapist_id: string, date: string, hour_slot: number): Result {
+    if (isDateLocked(state, date)) return fail("This period is locked by management.");
+    if (isOnTimeOff(state, therapist_id, date)) return fail("You have time off on this day.");
     const existing = state.availability.find(
       (a) => a.therapist_id === therapist_id && a.date === date && a.hour_slot === hour_slot,
     );
@@ -754,6 +807,9 @@ export const store = {
     entries: Array<{ date: string; hour_slot: number }>,
     on: boolean,
   ): { skippedBooked: number } {
+    entries = entries.filter(
+      (e) => !isDateLocked(state, e.date) && !isOnTimeOff(state, therapist_id, e.date),
+    );
     const matches = (a: Availability) =>
       a.therapist_id === therapist_id &&
       entries.some((e) => e.date === a.date && e.hour_slot === a.hour_slot);
@@ -863,6 +919,126 @@ export const store = {
     state = { ...state, locks: state.locks.filter((l) => l.id !== id) };
     persist();
   },
+  /** Copy one week's open hours onto another, skipping locked days and time off. */
+  copyWeek(therapist_id: string, fromWeek: string, toWeek: string): Result<{ copied: number }> {
+    const hours = weekHours(state, therapist_id, fromWeek);
+    if (hours.length === 0) return fail("The week you are copying from has no open hours.");
+    const shift = (d: string) => addDaysISO(toWeek, daysBetween(fromWeek, d));
+    const entries = hours.map((h) => ({ date: shift(h.date), hour_slot: h.hour_slot }));
+    const target = Array.from({ length: 7 }, (_, i) => addDaysISO(toWeek, i));
+    const clear = target.flatMap((date) => HOUR_SLOTS.map((hour_slot) => ({ date, hour_slot })));
+    store.bulkSetAvailability(therapist_id, clear, false);
+    const usable = entries.filter(
+      (e) => !isDateLocked(state, e.date) && !isOnTimeOff(state, therapist_id, e.date),
+    );
+    store.bulkSetAvailability(therapist_id, usable, true);
+    return { ok: true, copied: usable.length };
+  },
+  /** Remember a week as the therapist's usual week. */
+  savePattern(therapist_id: string, fromWeek: string): Result<{ hours: number }> {
+    const hours = weekHours(state, therapist_id, fromWeek);
+    if (hours.length === 0) return fail("That week has no open hours to save.");
+    const days: Record<number, number[]> = {};
+    for (const h of hours) {
+      const idx = daysBetween(fromWeek, h.date);
+      (days[idx] ??= []).push(h.hour_slot);
+    }
+    state = {
+      ...state,
+      patterns: [
+        ...state.patterns.filter((p) => p.therapist_id !== therapist_id),
+        { therapist_id, days },
+      ],
+    };
+    persist();
+    return { ok: true, hours: hours.length };
+  },
+  /** Open the saved usual week on the given week. */
+  applyPattern(therapist_id: string, toWeek: string): Result<{ opened: number }> {
+    const pattern = state.patterns.find((p) => p.therapist_id === therapist_id);
+    if (!pattern) return fail("Save your usual week first.");
+    const entries = Object.entries(pattern.days).flatMap(([idx, hrs]) =>
+      hrs.map((hour_slot) => ({ date: addDaysISO(toWeek, Number(idx)), hour_slot })),
+    );
+    const usable = entries.filter(
+      (e) => !isDateLocked(state, e.date) && !isOnTimeOff(state, therapist_id, e.date),
+    );
+    store.bulkSetAvailability(therapist_id, usable, true);
+    return { ok: true, opened: usable.length };
+  },
+  /**
+   * Record time off. Free hours in the range are closed. Existing bookings are not touched; the
+   * count is returned so the manager can move them.
+   */
+  addTimeOff(
+    therapist_id: string,
+    start_date: string,
+    end_date: string,
+    reason?: string,
+  ): Result<{ bookingsInRange: number }> {
+    if (!start_date || !end_date || end_date < start_date)
+      return fail("Choose a valid date range.");
+    state = {
+      ...state,
+      timeOff: [...state.timeOff, { id: uid(), therapist_id, start_date, end_date, reason }],
+    };
+    const closing = state.availability.filter(
+      (a) =>
+        a.therapist_id === therapist_id &&
+        a.date >= start_date &&
+        a.date <= end_date &&
+        !slotIsBooked(state, therapist_id, a.date, a.hour_slot),
+    );
+    const gone = new Set(closing.map((a) => a.id));
+    state = { ...state, availability: state.availability.filter((a) => !gone.has(a.id)) };
+    const bookingsInRange = state.bookings.filter(
+      (b) =>
+        b.therapist_id === therapist_id &&
+        b.status === "confirmed" &&
+        b.date >= start_date &&
+        b.date <= end_date,
+    ).length;
+    persist();
+    return { ok: true, bookingsInRange };
+  },
+  removeTimeOff(id: string) {
+    state = { ...state, timeOff: state.timeOff.filter((t) => t.id !== id) };
+    persist();
+  },
+  /** Send reminders to therapists who have not confirmed the week. Email is simulated, WhatsApp is a placeholder. */
+  sendNudges(week_start: string, kind: "nudge" | "deadline" = "nudge", now: Date = new Date()) {
+    const pending = submissionBoard(state, week_start, now).filter(
+      (r) => r.status === "pending" || r.status === "overdue",
+    );
+    const sent_at = now.toISOString();
+    const logs: ReminderLog[] = pending.flatMap((r) => [
+      {
+        id: uid(),
+        therapist_id: r.therapist.id,
+        week_start,
+        channel: "email" as const,
+        kind,
+        status: "simulated" as const,
+        sent_at,
+      },
+      {
+        id: uid(),
+        therapist_id: r.therapist.id,
+        week_start,
+        channel: "whatsapp" as const,
+        kind,
+        status: "placeholder" as const,
+        sent_at,
+      },
+    ]);
+    state = { ...state, reminders: [...logs, ...state.reminders].slice(0, 200) };
+    persist();
+    return { therapists: pending.length };
+  },
+  /** Lock every day of a week so therapists can no longer change it. */
+  lockWeek(week_start: string, reason = "Week closed by management") {
+    store.addLock(week_start, addDaysISO(week_start, 6), reason);
+  },
 };
 
 export const currentUser = (s: State): User | null =>
@@ -878,4 +1054,74 @@ export function hasConfirmedWeek(s: State, therapist_id: string, week_start: str
   return s.confirmations.some(
     (c) => c.therapist_id === therapist_id && c.week_start === week_start,
   );
+}
+
+export function isOnTimeOff(s: State, therapist_id: string, date: string): boolean {
+  return s.timeOff.some(
+    (t) => t.therapist_id === therapist_id && date >= t.start_date && date <= t.end_date,
+  );
+}
+
+/** Open hours a therapist has in the 7 days from `weekStart`. */
+export function weekHours(s: State, therapist_id: string, weekStart: string) {
+  const end = addDaysISO(weekStart, 6);
+  return s.availability.filter(
+    (a) => a.therapist_id === therapist_id && a.date >= weekStart && a.date <= end,
+  );
+}
+
+/** Moment (local time) by which the week starting `weekStart` should be confirmed. */
+export function submissionDeadline(weekStart: string): Date {
+  const { weekday, hour } = appConfig.submissionDeadline;
+  // Latest such weekday before the week starts (Monday = 1 ... Sunday = 0).
+  const monday = parseISODate(weekStart);
+  const back = (monday.getDay() - weekday + 7) % 7 || 7;
+  const d = new Date(monday);
+  d.setDate(d.getDate() - back);
+  d.setHours(hour, 0, 0, 0);
+  return d;
+}
+
+export type SubmissionStatus = "submitted" | "pending" | "overdue" | "away";
+
+export interface SubmissionRow {
+  therapist: User;
+  status: SubmissionStatus;
+  hoursOpen: number;
+  confirmedAt: string | null;
+  lastReminder: string | null;
+}
+
+/** Who has told management their availability for a week, who has not, and who is overdue. */
+export function submissionBoard(
+  s: State,
+  weekStart: string,
+  now: Date = new Date(),
+): SubmissionRow[] {
+  const deadline = submissionDeadline(weekStart);
+  const days = Array.from({ length: 7 }, (_, i) => addDaysISO(weekStart, i));
+  return s.users
+    .filter((u) => u.role === "therapist" && u.approved)
+    .map((therapist) => {
+      const conf = s.confirmations.find(
+        (c) => c.therapist_id === therapist.id && c.week_start === weekStart,
+      );
+      const away = days.every((d) => isOnTimeOff(s, therapist.id, d));
+      const reminders = s.reminders
+        .filter((r) => r.therapist_id === therapist.id && r.week_start === weekStart)
+        .map((r) => r.sent_at)
+        .sort();
+      let status: SubmissionStatus;
+      if (away) status = "away";
+      else if (conf) status = "submitted";
+      else status = now.getTime() > deadline.getTime() ? "overdue" : "pending";
+      return {
+        therapist,
+        status,
+        hoursOpen: weekHours(s, therapist.id, weekStart).length,
+        confirmedAt: conf?.confirmed_at ?? null,
+        lastReminder: reminders.length ? reminders[reminders.length - 1] : null,
+      };
+    })
+    .sort((a, b) => a.therapist.full_name.localeCompare(b.therapist.full_name));
 }

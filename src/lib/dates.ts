@@ -50,3 +50,14 @@ export function isSlotInPast(date: string, hour: number, now: Date = new Date())
 export function slotSortKey(date: string, hour: number): string {
   return `${date}T${pad(hour)}`;
 }
+
+/** Whole days from `a` to `b` ("YYYY-MM-DD"), ignoring daylight-saving shifts. */
+export function daysBetween(a: string, b: string): number {
+  const da = parseISODate(a);
+  const db = parseISODate(b);
+  return Math.round(
+    (Date.UTC(db.getFullYear(), db.getMonth(), db.getDate()) -
+      Date.UTC(da.getFullYear(), da.getMonth(), da.getDate())) /
+      86400000,
+  );
+}

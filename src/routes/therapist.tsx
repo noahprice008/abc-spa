@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { addDays, format, startOfWeek } from "date-fns";
+import { addDaysISO, parseISODate, todayISO, weekStartISO } from "@/lib/dates";
 import { CalendarDays, DollarSign, Sparkles } from "lucide-react";
 import { SiteHeader } from "@/components/spa/SiteHeader";
+import { TimeOffCard } from "@/components/spa/TimeOffCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -23,6 +25,7 @@ import {
   hasConfirmedWeek,
   isBookingCompleted,
   isDateLocked,
+  isOnTimeOff,
   priceOf,
   store,
   useSpaStore,
@@ -79,6 +82,7 @@ function TherapistPortal() {
           </TabsList>
           <TabsContent value="availability">
             <AvailabilityGrid user={user} />
+            <TimeOffCard therapistId={user.id} />
           </TabsContent>
           <TabsContent value="schedule">
             <ScheduleView user={user} />
@@ -140,12 +144,12 @@ function AvailabilityGrid({ user }: { user: User }) {
     );
 
   const weekStartStr = format(weekStart, "yyyy-MM-dd");
-  const nextWeekStart = format(
-    addDays(new Date(), 7 - ((new Date().getDay() + 6) % 7)),
-    "yyyy-MM-dd",
-  );
+  const nextWeekStart = addDaysISO(weekStartISO(todayISO()), 7);
+  const hasPattern = state.patterns.some((p) => p.therapist_id === user.id);
+  const prevWeekStr = addDaysISO(weekStartISO(weekStartStr), -7);
   const confirmed = hasConfirmedWeek(state, user.id, weekStartStr);
-  const lockedDays = days.map((d) => isDateLocked(state, format(d, "yyyy-MM-dd")));
+  const offDays = days.map((d) => isOnTimeOff(state, user.id, format(d, "yyyy-MM-dd")));
+  const lockedDays = days.map((d, i) => isDateLocked(state, format(d, "yyyy-MM-dd")) || offDays[i]);
   const anyLocked = lockedDays.some(Boolean);
 
   const bulk = (on: boolean) => {
@@ -185,6 +189,40 @@ function AvailabilityGrid({ user }: { user: User }) {
           <Button size="sm" variant="ghost" onClick={() => bulk(false)}>
             Clear week
           </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              const res = store.copyWeek(user.id, prevWeekStr, weekStartStr);
+              if (res.ok) toast.success(`Copied ${res.copied} hours from the week before`);
+              else toast.error(res.reason);
+            }}
+          >
+            Copy previous week
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              const res = store.savePattern(user.id, weekStartStr);
+              if (res.ok) toast.success("Saved as your usual week");
+              else toast.error(res.reason);
+            }}
+          >
+            Save as my usual week
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!hasPattern}
+            onClick={() => {
+              const res = store.applyPattern(user.id, weekStartStr);
+              if (res.ok) toast.success(`Opened ${res.opened} hours from your usual week`);
+              else toast.error(res.reason);
+            }}
+          >
+            Use my usual week
+          </Button>
           <div className="ml-auto flex items-center gap-2">
             {confirmed ? (
               <Badge
@@ -209,7 +247,10 @@ function AvailabilityGrid({ user }: { user: User }) {
         </div>
         <div className="mb-4 rounded-md border border-[color:var(--gold)]/30 bg-[color:var(--gold)]/5 p-3 text-xs text-muted-foreground">
           Please confirm your availability for next week (starting{" "}
-          <span className="font-medium text-foreground">{nextWeekStart}</span>) by end of this week.
+          <span className="font-medium text-foreground">
+            {format(parseISODate(nextWeekStart), "EEE d MMM")}
+          </span>
+          ) by end of this week.
           {anyLocked && (
             <span className="ml-1 text-destructive">
               · Some days are locked by management and cannot be edited.
@@ -232,7 +273,9 @@ function AvailabilityGrid({ user }: { user: User }) {
                     <div>{format(d, "EEE")}</div>
                     <div className="text-muted-foreground">{format(d, "MMM d")}</div>
                     {lockedDays[i] && (
-                      <div className="text-[9px] uppercase tracking-widest">Locked</div>
+                      <div className="text-[9px] uppercase tracking-widest">
+                        {offDays[i] ? "Time off" : "Locked"}
+                      </div>
                     )}
                   </th>
                 ))}
