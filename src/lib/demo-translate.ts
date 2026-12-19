@@ -18,10 +18,33 @@ const EXACT: Record<DemoLocale, Record<string, string>> = {
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAYS_S = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
-const MONTHS_S = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_S = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 const monthLongRe = `(${MONTHS.join("|")})`;
 const monthShortRe = `(${MONTHS_S.join("|")})`;
 const dayRe = `(${DAYS.join("|")})`;
@@ -46,7 +69,11 @@ function dates(lc: DemoLocale, s: string): string {
   out = out.replace(
     new RegExp(`${monthLongRe} (\\d{1,2})(?:st|nd|rd|th)?(?:, (\\d{4}))?`, "g"),
     (_m, mo: string, d: string, y?: string) =>
-      fill(y ? r.dateWithYear : r.dateNoYear, { d, mo: r.monthsLong[MONTHS.indexOf(mo)], y: y ?? "" }),
+      fill(y ? r.dateWithYear : r.dateNoYear, {
+        d,
+        mo: r.monthsLong[MONTHS.indexOf(mo)],
+        y: y ?? "",
+      }),
   );
   out = out.replace(
     new RegExp(`${monthLongRe} (\\d{4})`, "g"),
@@ -62,8 +89,14 @@ function dates(lc: DemoLocale, s: string): string {
     (_m, mo: string, d: string) =>
       fill(r.shortDate, { d, mo: r.monthsShort[MONTHS_S.indexOf(mo)] }),
   );
-  out = out.replace(new RegExp(`\\b${dayRe}\\b`, "g"), (_m, d: string) => r.daysLong[DAYS.indexOf(d)]);
-  out = out.replace(new RegExp(`^${dayShortRe}$`), (_m, d: string) => r.daysShort[DAYS_S.indexOf(d)]);
+  out = out.replace(
+    new RegExp(`\\b${dayRe}\\b`, "g"),
+    (_m, d: string) => r.daysLong[DAYS.indexOf(d)],
+  );
+  out = out.replace(
+    new RegExp(`^${dayShortRe}$`),
+    (_m, d: string) => r.daysShort[DAYS_S.indexOf(d)],
+  );
   return times(out);
 }
 
