@@ -14,7 +14,10 @@ export const Route = createFileRoute("/api/intake")({
         const { website, ...intake } = parsed.data;
 
         // A filled-in hidden field means a bot. Say "ok" so it does not retry.
-        if (website) return Response.json({ ok: true });
+        if (website) {
+          console.warn("[hp] honeypot field was filled; message not sent on");
+          return Response.json({ ok: true });
+        }
 
         const url = process.env["INTAKE_WEBHOOK_URL"];
         if (!url) {

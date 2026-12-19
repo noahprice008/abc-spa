@@ -23,7 +23,10 @@ export const Route = createFileRoute("/api/contact")({
         const { website, ...message } = parsed.data;
 
         // A filled-in hidden field means a bot. Say "ok" so it does not retry, but send nothing on.
-        if (website) return Response.json({ ok: true });
+        if (website) {
+          console.warn("[hp] honeypot field was filled; message not sent on");
+          return Response.json({ ok: true });
+        }
 
         // In a client's own build, CONTACT_WEBHOOK_URL points at their n8n workflow (email, CRM, etc).
         // In the demo, only the home page form (topic "Home page") is sent on, to our own workflow.
