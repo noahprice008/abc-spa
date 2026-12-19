@@ -164,6 +164,21 @@
     font-weight: 600;
   }
 
+  /* Hebrew: Heebo for text, Frank Ruhl Libre for headings. */
+  :lang(he),
+  [dir="rtl"] {
+    font-family: "Heebo", "Inter", ui-sans-serif, system-ui, sans-serif;
+  }
+  :lang(he) .font-serif, :lang(he) h1, :lang(he) h2, :lang(he) h3,
+  [dir="rtl"] .font-serif, [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 {
+    font-family: "Frank Ruhl Libre", "Cormorant Garamond", ui-serif, Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  :lang(he) h1, :lang(he) h2, [dir="rtl"] h1, [dir="rtl"] h2 {
+    font-weight: 500;
+  }
+
   /* A visible keyboard focus ring everywhere. */
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -208,4 +223,16 @@
   @media (prefers-reduced-motion: reduce) {
     .tour-in-next, .tour-in-prev, .tour-ripple, .tour-label { animation: none; }
   }
+}
+
+/* Hebrew is never letter-spaced; wide tracking breaks the word shapes. Unlayered, so it beats
+   Tailwind's utility classes. */
+:lang(he) [class*="tracking-"],
+[dir="rtl"] [class*="tracking-"] {
+  letter-spacing: 0;
+}
+
+/* The small Hebrew tagline under the logo needs a little more size than the Latin one. */
+[dir="rtl"] header a .text-\[10px\] {
+  font-size: 12px;
 }
