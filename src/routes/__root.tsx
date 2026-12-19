@@ -92,7 +92,7 @@ const SITE_DESCRIPTION =
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: () => ({ siteMarket: getSiteMarket() }),
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
@@ -107,13 +107,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: SITE_TITLE },
       { property: "og:description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: `${SITE_URL}/og-image.jpg` },
+      {
+        property: "og:image",
+        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg`,
+      },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: SITE_TITLE },
       { name: "twitter:description", content: SITE_DESCRIPTION },
-      { name: "twitter:image", content: `${SITE_URL}/og-image.jpg` },
+      {
+        name: "twitter:image",
+        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg`,
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

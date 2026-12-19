@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { ExternalLink } from "@/components/spa/ExternalLink";
 import { ProductMark } from "@/components/spa/Logo";
-import { MAKER_URL, PRODUCT_NAME, SPA_NAME } from "@/lib/brand";
+import { MAKER_URL, SPA_NAME } from "@/lib/brand";
 import { useCopy, useHomePath } from "@/lib/funnel";
 import { track } from "@/lib/tracking";
 
@@ -22,7 +22,7 @@ export function SiteFooter() {
           <div className="flex items-center gap-2.5">
             <ProductMark className="h-9 w-9" />
             <span className="font-serif text-xl">
-              {PRODUCT_NAME} <span className="text-sm text-muted-foreground">{by}</span>
+              {copy.header.name} <span className="text-sm text-muted-foreground">{by}</span>
             </span>
           </div>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">{c.blurb}</p>
@@ -100,7 +100,7 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 text-xs text-muted-foreground sm:flex-row sm:justify-between">
           <span>
-            © {new Date().getFullYear()} <bdi>{PRODUCT_NAME}</bdi> <bdi>{by}</bdi> ·{" "}
+            © {new Date().getFullYear()} <bdi>{copy.header.name}</bdi> <bdi>{by}</bdi> ·{" "}
             <bdi>{SPA_NAME}</bdi>: {c.fictional}
           </span>
           <span>{c.priceNote}</span>

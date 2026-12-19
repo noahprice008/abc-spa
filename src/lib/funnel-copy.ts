@@ -11,6 +11,7 @@ export interface FunnelCopy {
   teaser: string;
   header: {
     tagline: string;
+    name: string;
     nav: { how: string; plans: string; faq: string };
     prices: string;
     demo: string;
@@ -130,6 +131,7 @@ const en: FunnelCopy = {
   teaser: "Plans from $99 a month",
   header: {
     tagline: "by ELEVEX",
+    name: "SpaFlow",
     nav: { how: "How it works", plans: "Plans", faq: "Questions" },
     prices: "Get my prices",
     demo: "Try the live demo",
@@ -366,13 +368,14 @@ const en: FunnelCopy = {
 const he: FunnelCopy = {
   dir: "rtl",
   meta: {
-    title: "SpaFlow מבית ELEVEX | מערכת שיבוצים והזמנות לספא. נסו את הדמו החי",
+    title: "ספאפלו מבית ELEVEX | מערכת שיבוצים והזמנות לספא. נסו את הדמו החי",
     description:
       "מפסיקים לרדוף אחרי המטפלות בשביל הזמינות שלהן. נסו דמו עובד של שיבוץ צוות והזמנות אונליין לספא, בנייד, בטאבלט ובמחשב, ואז הזמינו את שלכם.",
   },
-  teaser: "המחירים נשלחים אליכם במייל, בשקלים",
+  teaser: "מסלולים החל מ־₪349 לחודש",
   header: {
     tagline: "מבית ELEVEX",
+    name: "ספאפלו",
     nav: { how: "איך זה עובד", plans: "מסלולים", faq: "שאלות" },
     prices: "קבלו מחירים",
     demo: "נסו את הדמו החי",

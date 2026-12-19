@@ -20,7 +20,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { LogoMark, ProductMark } from "@/components/spa/Logo";
-import { PRODUCT_NAME, SPA_NAME } from "@/lib/brand";
+import { SPA_NAME } from "@/lib/brand";
 import { currentUser, store, useSpaStore } from "@/lib/spa-store";
 import { useCopy, useHomePath } from "@/lib/funnel";
 import { useI18n } from "@/lib/i18n";
@@ -58,7 +58,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
         <Link
           to={home}
           className="flex items-center gap-2.5"
-          aria-label={`${landing ? PRODUCT_NAME : SPA_NAME}, home`}
+          aria-label={`${landing ? c.header.name : SPA_NAME}, home`}
         >
           {landing ? (
             <ProductMark className="h-10 w-10 shrink-0" />
@@ -67,7 +67,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
           )}
           <div className="leading-tight">
             <div className="font-serif text-xl tracking-[0.03em]">
-              {landing ? PRODUCT_NAME : SPA_NAME}
+              {landing ? c.header.name : SPA_NAME}
             </div>
             <div className="text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--gold)]">
               {landing ? c.header.tagline : t("brand.tagline")}
@@ -254,7 +254,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
             <SheetContent side={c.dir === "rtl" ? "left" : "right"} className="w-[85vw] max-w-sm">
               <SheetHeader className="text-left">
                 <SheetTitle className="font-serif text-2xl">
-                  {landing ? PRODUCT_NAME : SPA_NAME}
+                  {landing ? c.header.name : SPA_NAME}
                 </SheetTitle>
                 <SheetDescription>{c.header.tagline}</SheetDescription>
               </SheetHeader>

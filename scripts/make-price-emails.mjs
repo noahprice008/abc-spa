@@ -34,7 +34,7 @@ const L = {
     dir: "rtl",
     align: "right",
     footer:
-      'ELEVEX &middot; Digital Solutions &amp; Systems Development<br><a href="https://elevex.digital" style="color:#7a879c;">elevex.digital</a> &middot; קיבלתם מייל זה כי ביקשתם מחירי SpaFlow באתר spa.il.elevex.digital.',
+      'ELEVEX &middot; Digital Solutions &amp; Systems Development<br><a href="https://elevex.digital" style="color:#7a879c;">elevex.digital</a> &middot; קיבלתם מייל זה כי ביקשתם מחירי ספאפלו באתר spa.il.elevex.digital.',
     month: " לחודש",
     build: (m) => `עלות בנייה חד־פעמית של ${m}, הכוללת את החודש הראשון.`,
     choose: (n) => `בחרו ${n}`,
