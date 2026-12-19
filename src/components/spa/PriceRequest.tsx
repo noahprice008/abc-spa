@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -38,6 +38,12 @@ export function PriceRequest() {
   const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<Status>("editing");
   const [error, setError] = useState("");
+  const doneRef = useRef<HTMLDivElement>(null);
+
+  // The form is taller than the thank-you card, so the page jumps down when it swaps.
+  useEffect(() => {
+    if (status === "sent") doneRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [status]);
 
   const toggle = (id: string) =>
     setWishes((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]));
@@ -81,7 +87,11 @@ export function PriceRequest() {
 
   if (status === "sent") {
     return (
-      <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-[var(--shadow-luxe)]">
+      <div
+        ref={doneRef}
+        role="status"
+        className="scroll-mt-24 rounded-2xl border border-border bg-card p-8 text-center shadow-[var(--shadow-luxe)]"
+      >
         <CheckCircle2 className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
         <h3 className="mt-4 text-3xl">{c.doneTitle}</h3>
         <p className="mx-auto mt-3 max-w-sm leading-relaxed text-muted-foreground">{c.doneBody}</p>

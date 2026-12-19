@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { ExternalLink } from "@/components/spa/ExternalLink";
 import { ProductMark } from "@/components/spa/Logo";
 import { MAKER_URL, SPA_NAME } from "@/lib/brand";
@@ -104,6 +104,15 @@ export function SiteFooter() {
             <bdi>{SPA_NAME}</bdi>: {c.fictional}
           </span>
           <span>{c.priceNote}</span>
+        </div>
+        <div className="mx-auto flex max-w-7xl justify-center px-6 pb-6">
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowUp className="h-4 w-4" aria-hidden="true" /> {c.backToTop}
+          </button>
         </div>
       </div>
     </footer>

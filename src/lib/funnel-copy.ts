@@ -95,6 +95,7 @@ export interface FunnelCopy {
     builtBody: string;
     visit: string;
     fictional: string;
+    backToTop: string;
     priceNote: string;
   };
   banner: {
@@ -338,6 +339,7 @@ const en: FunnelCopy = {
     builtBody: "ELEVEX designs and builds your own copy around your team, treatments and brand.",
     visit: "Visit ELEVEX",
     fictional: "a fictional spa used for demonstrations",
+    backToTop: "Back to top",
     priceNote: "Prices are sent by email for your country. No obligation.",
   },
   banner: {
@@ -587,6 +589,7 @@ const he: FunnelCopy = {
     builtBody: "ELEVEX מעצבת ובונה עותק משלכם, סביב הצוות, הטיפולים והמותג שלכם.",
     visit: "לאתר ELEVEX",
     fictional: "ספא בדיוני לצורכי הדגמה",
+    backToTop: "חזרה למעלה",
     priceNote: "המחירים נשלחים במייל, בשקלים. בלי התחייבות.",
   },
   banner: {
