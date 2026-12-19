@@ -3,7 +3,10 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SiteFooter } from "@/components/spa/SiteFooter";
 import { SiteHeader } from "@/components/spa/SiteHeader";
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { PACKAGES, type PackageId } from "@/lib/config";
+import { useFunnelLang } from "@/lib/funnel";
 import { track } from "@/lib/tracking";
 
 export const Route = createFileRoute("/choose")({
@@ -19,6 +22,9 @@ export const Route = createFileRoute("/choose")({
 
 function Choose() {
   const { r, p } = Route.useSearch();
+  const lang = useFunnelLang();
+  const he = lang === "he";
+  const planName = he ? { rise: "רוגע", climb: "זוהר", summit: "אושר" }[p] : PACKAGES[p].name;
   const [state, setState] = useState<"working" | "done" | "failed">("working");
 
   // One tap in the price email records the choice. Running it again is harmless.
@@ -47,7 +53,7 @@ function Choose() {
         {state === "working" && (
           <Loader2
             className="mx-auto h-10 w-10 animate-spin text-muted-foreground"
-            aria-label="Saving"
+            aria-label={he ? "שומר" : "Saving"}
           />
         )}
         {state === "done" && (
@@ -56,19 +62,33 @@ function Choose() {
               className="mx-auto h-12 w-12 text-[color:var(--gold)]"
               aria-hidden="true"
             />
-            <h1 className="mt-6 font-serif text-4xl">You chose {PACKAGES[p].name}.</h1>
+            <h1 className="mt-6 font-serif text-4xl">
+              {he ? `בחרתם ${planName}.` : `You chose ${planName}.`}
+            </h1>
             <p className="mt-4 leading-relaxed text-muted-foreground">
-              Thank you. We will email you the next steps shortly. You can change your mind by
-              replying to that email.
+              {he
+                ? "תודה. שלחנו לכם מייל אישור. השלב הבא הוא לספר לנו על הצוות, הטיפולים והשעות שלכם, כדי שנבנה סביבכם. זה לוקח כעשר דקות ואפשר לשמור ולחזור. הטופס באנגלית."
+                : "Thank you. We have emailed you a confirmation. The next step is to tell us about your team, treatments and hours so we can build around you. It takes about ten minutes and you can save and come back."}
+            </p>
+            <Button asChild size="lg" className="mt-8 h-12 rounded-full px-8">
+              <Link to="/start">{he ? "לפתיחת טופס ההגדרה" : "Open the set-up form"}</Link>
+            </Button>
+            <p className="mt-4 text-sm text-muted-foreground">
+              {he
+                ? "התחרטתם? השיבו למייל וספרו לנו. שום דבר לא סופי עד שתאשרו איתנו את הבנייה."
+                : "Changed your mind? Reply to that email. Nothing is final until you confirm the build with us."}
             </p>
           </>
         )}
         {state === "failed" && (
           <>
-            <h1 className="font-serif text-3xl">We could not save that.</h1>
+            <h1 className="font-serif text-3xl">
+              {he ? "לא הצלחנו לשמור את הבחירה." : "We could not save that."}
+            </h1>
             <p className="mt-4 text-muted-foreground">
-              Please reply to your price email and tell us which package you want. We will take it
-              from there.
+              {he
+                ? "השיבו למייל המחירים וספרו לנו איזה מסלול אתם רוצים, ואנחנו נמשיך משם."
+                : "Please reply to your price email and tell us which package you want. We will take it from there."}
             </p>
           </>
         )}
