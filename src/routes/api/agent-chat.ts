@@ -46,7 +46,14 @@ export const Route = createFileRoute("/api/agent-chat")({
         // The demo always uses the built-in concierge, which cannot fail or time out. A client build
         // can turn on a real AI agent (n8n) by setting AGENT_MODE=live and AGENT_WEBHOOK_URL.
         // Even then, if the agent fails the built-in concierge answers, so the chat always works.
-        const lang = body.lang === "he" ? "he" : "en";
+        const lang =
+          body.lang === "he" ||
+          body.lang === "ru" ||
+          body.lang === "ar" ||
+          body.lang === "fr" ||
+          body.lang === "es"
+            ? body.lang
+            : "en";
         const webhookUrl = process.env["AGENT_WEBHOOK_URL"];
         if (!webhookUrl || process.env["AGENT_MODE"] !== "live") {
           return Response.json({ reply: demoConciergeReply(message, context, lang) });

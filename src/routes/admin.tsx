@@ -119,12 +119,12 @@ function AdminPortal() {
   return (
     <div className="min-h-screen bg-secondary/30">
       <SiteHeader />
-      <section className="mx-auto max-w-7xl px-6 py-12">
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="mb-8">
           <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">
             Management
           </div>
-          <h1 className="mt-1 font-serif text-4xl">Operations dashboard</h1>
+          <h1 className="mt-1 font-serif text-3xl sm:text-4xl">Operations dashboard</h1>
         </div>
         <Tabs defaultValue={f.bookings ? "overview" : "submissions"}>
           <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
@@ -273,12 +273,12 @@ function Kpi({
 }) {
   return (
     <Card className="border-border/60 shadow-none">
-      <CardContent className="p-6">
+      <CardContent className="p-4 sm:p-6">
         <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">
           {icon}
           {title}
         </div>
-        <div className="mt-2 font-serif text-4xl text-[color:var(--gold)]">{value}</div>
+        <div className="mt-2 font-serif text-3xl text-[color:var(--gold)] sm:text-4xl">{value}</div>
         {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
       </CardContent>
     </Card>

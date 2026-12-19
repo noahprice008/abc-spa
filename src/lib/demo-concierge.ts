@@ -1,5 +1,6 @@
 import { seedTreatments, type LiveSummary } from "@/lib/spa-store";
 import { translateHe } from "@/lib/he-translate";
+import { demoConciergeReplyMulti, type ChatLang } from "@/lib/demo-concierge-multi";
 
 /**
  * Built-in concierge for the demo: answers common guest questions from the spa's own data,
@@ -8,8 +9,10 @@ import { translateHe } from "@/lib/he-translate";
 export function demoConciergeReply(
   message: string,
   live?: LiveSummary,
-  lang: "en" | "he" = "en",
+  lang: "en" | "he" | ChatLang = "en",
 ): string {
+  if (lang === "ru" || lang === "ar" || lang === "fr" || lang === "es")
+    return demoConciergeReplyMulti(message, live, lang);
   if (lang === "he") return demoConciergeReplyHe(message, live);
   const q = message.toLowerCase();
   const has = (...words: string[]) => words.some((w) => q.includes(w));

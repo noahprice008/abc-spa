@@ -107,6 +107,7 @@ export interface FunnelCopy {
     prices: string;
     reset: string;
     resetDone: string;
+    more: string;
   };
   tour: {
     aria: string;
@@ -349,6 +350,7 @@ const en: FunnelCopy = {
     prices: "Get my prices",
     reset: "Reset demo",
     resetDone: "Demo reset. Everything is back to the start.",
+    more: "Demo options",
   },
   tour: {
     aria: "A guided tour of the scheduling demo",
@@ -597,6 +599,7 @@ const he: FunnelCopy = {
     prices: "קבלו מחירים",
     reset: "איפוס הדמו",
     resetDone: "הדמו אופס. הכול חזר להתחלה.",
+    more: "אפשרויות הדמו",
   },
   tour: {
     aria: "סיור מודרך בדמו של מערכת השיבוצים",

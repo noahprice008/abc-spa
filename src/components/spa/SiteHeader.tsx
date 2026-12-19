@@ -57,19 +57,19 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           to={home}
-          className="flex items-center gap-2.5"
+          className="flex min-w-0 items-center gap-2"
           aria-label={`${landing ? c.header.name : SPA_NAME}, home`}
         >
           {landing ? (
             <ProductMark className="h-10 w-10 shrink-0" />
           ) : (
-            <LogoMark className="h-10 w-10 shrink-0" />
+            <LogoMark className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
           )}
           <div className="leading-tight">
-            <div className="font-serif text-xl tracking-[0.03em]">
+            <div className="whitespace-nowrap font-serif text-base tracking-[0.02em] min-[400px]:text-lg sm:text-xl">
               {landing ? c.header.name : SPA_NAME}
             </div>
-            <div className="text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--gold)]">
+            <div className="hidden text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--gold)] sm:block">
               {landing ? c.header.tagline : t("brand.tagline")}
             </div>
           </div>
@@ -103,7 +103,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                 ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {landing ? (
             <>
               <Button asChild variant="outline" className="hidden rounded-full lg:inline-flex">
@@ -126,10 +126,10 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="rounded-full text-xs uppercase tracking-[0.18em]"
+                      className="rounded-full px-2 text-xs uppercase tracking-[0.18em] sm:px-3"
                       aria-label={t("lang.label")}
                     >
-                      <Globe className="me-1.5 h-3.5 w-3.5" />
+                      <Globe className="me-1 h-3.5 w-3.5 max-[420px]:hidden" />
                       {locale.toUpperCase()}
                     </Button>
                   </DropdownMenuTrigger>

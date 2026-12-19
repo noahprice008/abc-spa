@@ -1,5 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { ArrowUpRight, ChevronDown, RotateCcw } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { ExternalLink } from "@/components/spa/ExternalLink";
 import { MAKER_URL } from "@/lib/brand";
@@ -22,6 +23,7 @@ export function DemoBanner() {
   const pkg = usePackage();
   const c = useCopy().banner;
   const home = useHomePath();
+  const [open, setOpen] = useState(false);
 
   const actAs = (role: (typeof ROLES)[number]) => {
     const user = store
@@ -35,11 +37,41 @@ export function DemoBanner() {
 
   return (
     <div className="bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-x-6 gap-y-2 px-4 py-2 text-center text-xs lg:flex-row lg:text-left">
-        <span>
-          <strong className="font-semibold">{c.live}</strong> {c.sample}
-        </span>
-        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-x-6 gap-y-2 px-4 py-1 text-center text-xs lg:flex-row lg:py-2 lg:text-left">
+        <div className="flex w-full items-center justify-between gap-2 lg:w-auto">
+          <span className="text-start">
+            <strong className="font-semibold">{c.live}</strong>{" "}
+            <span className="hidden sm:inline">{c.sample}</span>
+          </span>
+          <span className="flex items-center gap-1 lg:hidden">
+            <Link
+              to={home}
+              hash="prices"
+              onClick={() => track("intake_cta", { from: "banner" })}
+              className="rounded-full bg-white px-3 py-2.5 font-semibold text-primary hover:bg-white/90"
+            >
+              {c.prices}
+            </Link>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-label={c.more}
+              onClick={() => setOpen((o) => !o)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/15"
+            >
+              <ChevronDown
+                className={cn("h-4 w-4 transition-transform", open && "rotate-180")}
+                aria-hidden="true"
+              />
+            </button>
+          </span>
+        </div>
+        <div
+          className={cn(
+            "flex-wrap items-center justify-center gap-x-5 gap-y-1 pb-2 lg:flex lg:pb-0",
+            open ? "flex" : "hidden",
+          )}
+        >
           {pkg.switchable && (
             <span className="flex items-center gap-1.5">
               <span className="opacity-80">{c.preview}</span>
@@ -90,7 +122,7 @@ export function DemoBanner() {
             to={home}
             hash="prices"
             onClick={() => track("intake_cta", { from: "banner" })}
-            className="rounded-full bg-white px-3 py-3 font-semibold text-primary hover:bg-white/90 lg:py-1"
+            className="hidden rounded-full bg-white px-3 py-1 font-semibold text-primary hover:bg-white/90 lg:inline-flex"
           >
             {c.prices}
           </Link>

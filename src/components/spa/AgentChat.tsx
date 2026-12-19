@@ -46,7 +46,7 @@ export function AgentChat() {
           message: text,
           sessionId: sessionId.current,
           context: liveSummary(store.get()),
-          lang: il ? "he" : "en",
+          lang: market === "il" ? locale : "en",
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {

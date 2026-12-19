@@ -71,12 +71,14 @@ function CustomerPortal() {
   return (
     <div className="min-h-screen bg-secondary/30">
       <SiteHeader />
-      <section className="mx-auto max-w-6xl px-6 py-12">
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="mb-8">
           <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">
             Welcome back
           </div>
-          <h1 className="mt-1 font-serif text-4xl">Hello, {user.full_name.split(" ")[0]}</h1>
+          <h1 className="mt-1 font-serif text-3xl sm:text-4xl">
+            Hello, {user.full_name.split(" ")[0]}
+          </h1>
         </div>
         <Tabs defaultValue="book">
           <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
@@ -670,15 +672,15 @@ function BookingRow({
   const t = state.treatments.find((x) => x.id === b.treatment_id);
   const th = state.users.find((x) => x.id === b.therapist_id);
   return (
-    <div className="flex items-center justify-between rounded-lg border border-border/60 p-4">
-      <div>
+    <div className="flex flex-col gap-3 rounded-lg border border-border/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
         <div className="font-serif text-lg">{t?.title}</div>
         <div className="text-xs text-muted-foreground">
           <CalendarDays className="mr-1 inline h-3 w-3" />
           {b.date} · {formatRange(b.hour_slot, bookingSlots(state, b))} · with {th?.full_name}
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Badge
           variant={
             displayStatus(state, b) === "confirmed"
