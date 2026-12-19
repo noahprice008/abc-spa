@@ -10,6 +10,7 @@ import {
   type TourGroup,
 } from "@/lib/tour";
 import { PHONE_TAPS } from "@/lib/tour-phone";
+import { TABLET_TAPS } from "@/lib/tour-tablet";
 import { cn } from "@/lib/utils";
 
 /** How long each screen stays, and when the finger "taps" inside that time. */
@@ -25,22 +26,26 @@ const DEVICES: Array<{ id: TourDevice; Icon: typeof Monitor }> = [
   { id: "desktop", Icon: Monitor },
 ];
 
-/** How each device looks: its width on the page, its bezel and its screen corners. */
-const FRAME: Record<TourDevice, { width: string; bezel: string; screen: string }> = {
+/**
+ * How each device looks. All three are drawn to the same stage height (30rem), so they feel the
+ * same size side by side: a tall narrow phone, a portrait tablet and a wide computer screen.
+ * `rem` is the device's width at that height; it never grows beyond the space available.
+ */
+const FRAME: Record<TourDevice, { rem: number; bezel: string; screen: string }> = {
   phone: {
-    width: "max-w-[15.5rem]",
+    rem: 14.4,
     bezel:
       "rounded-[2.2rem] p-[3.4%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)]",
     screen: "rounded-[1.7rem]",
   },
   tablet: {
-    width: "max-w-[44rem]",
+    rem: 22.9,
     bezel:
-      "rounded-[1.6rem] p-[3.2%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)] sm:rounded-[2rem]",
-    screen: "rounded-[0.8rem] sm:rounded-[1rem]",
+      "rounded-[1.8rem] p-[3.2%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)]",
+    screen: "rounded-[1rem]",
   },
   desktop: {
-    width: "max-w-[44rem]",
+    rem: 43,
     bezel:
       "rounded-xl p-[1.2%] pb-[1.8%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)]",
     screen: "rounded-md",
@@ -79,9 +84,11 @@ export function TourShowcase() {
   const tap =
     device === "phone"
       ? (PHONE_TAPS[slide.id]?.[lang] ?? null)
-      : lang === "he"
-        ? (slide.tapHe ?? slide.tap)
-        : slide.tap;
+      : device === "tablet"
+        ? (TABLET_TAPS[slide.id]?.[lang] ?? null)
+        : lang === "he"
+          ? (slide.tapHe ?? slide.tap)
+          : slide.tap;
   const size = TOUR_DEVICE_SIZE[device];
 
   useEffect(() => {
@@ -209,100 +216,102 @@ export function TourShowcase() {
       </div>
 
       {/* Device frame: a phone, a tablet or a computer screen */}
-      <div className={cn("mx-auto w-full", FRAME[device].width)}>
-        <div className={cn("relative mx-auto bg-[#14181b]", FRAME[device].bezel)}>
-          {device === "phone" && (
-            <span className="absolute left-1/2 top-[1.6%] z-40 h-[1.3%] w-[24%] -translate-x-1/2 rounded-full bg-[#2b3236]" />
-          )}
-          {device === "tablet" && (
-            <span className="absolute left-1/2 top-[1.3%] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#2b3236] sm:block" />
-          )}
-          <div
-            className={cn(
-              "relative touch-pan-y select-none overflow-hidden bg-background",
-              FRAME[device].screen,
+      <div className="mx-auto flex min-h-[30rem] w-full flex-col items-center justify-start">
+        <div className="w-full" style={{ maxWidth: `${FRAME[device].rem}rem` }}>
+          <div className={cn("relative mx-auto bg-[#14181b]", FRAME[device].bezel)}>
+            {device === "phone" && (
+              <span className="absolute left-1/2 top-[1.6%] z-40 h-[1.3%] w-[24%] -translate-x-1/2 rounded-full bg-[#2b3236]" />
             )}
-            style={{ aspectRatio: `${size.width} / ${size.height}` }}
-            onTouchStart={(e) => (touchStart.current = e.touches[0].clientX)}
-            onTouchEnd={(e) => {
-              if (touchStart.current === null) return;
-              const dx = e.changedTouches[0].clientX - touchStart.current;
-              touchStart.current = null;
-              if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-            }}
-          >
-            {/* Every screen is stacked; only the current one is shown. They are fetched when near. */}
-            {TOUR_SLIDES.map((s, i) => {
-              const near = [0, 1, 2, total - 1].some((n) => (index + n) % total === i);
-              const current = i === index;
-              const t = L(s.id, s.title, s.caption);
-              return (
-                <img
-                  key={s.id}
-                  src={near || current ? tourImage(s.id, lang, device) : undefined}
-                  alt={current ? `${t.title}. ${t.caption}` : ""}
-                  aria-hidden={!current}
-                  width={size.width}
-                  height={size.height}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  decoding="async"
-                  draggable={false}
-                  className={cn(
-                    "absolute inset-0 h-full w-full object-cover object-top",
-                    current
-                      ? cn(
-                          "z-10 opacity-100",
-                          !calm && (dir === 1 ? "tour-in-next" : "tour-in-prev"),
-                        )
-                      : "z-0 opacity-0",
-                  )}
-                />
-              );
-            })}
+            {device === "tablet" && (
+              <span className="absolute left-1/2 top-[1%] h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#2b3236]" />
+            )}
+            <div
+              className={cn(
+                "relative touch-pan-y select-none overflow-hidden bg-background",
+                FRAME[device].screen,
+              )}
+              style={{ aspectRatio: `${size.width} / ${size.height}` }}
+              onTouchStart={(e) => (touchStart.current = e.touches[0].clientX)}
+              onTouchEnd={(e) => {
+                if (touchStart.current === null) return;
+                const dx = e.changedTouches[0].clientX - touchStart.current;
+                touchStart.current = null;
+                if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+              }}
+            >
+              {/* Every screen is stacked; only the current one is shown. They are fetched when near. */}
+              {TOUR_SLIDES.map((s, i) => {
+                const near = [0, 1, 2, total - 1].some((n) => (index + n) % total === i);
+                const current = i === index;
+                const t = L(s.id, s.title, s.caption);
+                return (
+                  <img
+                    key={s.id}
+                    src={near || current ? tourImage(s.id, lang, device) : undefined}
+                    alt={current ? `${t.title}. ${t.caption}` : ""}
+                    aria-hidden={!current}
+                    width={size.width}
+                    height={size.height}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    draggable={false}
+                    className={cn(
+                      "absolute inset-0 h-full w-full object-cover object-top",
+                      current
+                        ? cn(
+                            "z-10 opacity-100",
+                            !calm && (dir === 1 ? "tour-in-next" : "tour-in-prev"),
+                          )
+                        : "z-0 opacity-0",
+                    )}
+                  />
+                );
+              })}
 
-            {/* The finger */}
-            {tap && !calm && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute z-20"
-                style={{
-                  left: `${tap.x}%`,
-                  top: `${tap.y}%`,
-                  transform: phase === "show" ? "translate(9vw, 6vw)" : "translate(0, 0)",
-                  opacity: phase === "show" ? 0 : 1,
-                  transition:
-                    phase === "show"
-                      ? "none"
-                      : `transform ${MOVE_MS}ms cubic-bezier(0.22,0.8,0.3,1), opacity 300ms ease`,
-                }}
-              >
-                <span
-                  className={cn(
-                    "absolute -left-5 -top-5 block h-10 w-10 rounded-full bg-[color:var(--gold)]/35",
-                    phase === "press" && "tour-ripple",
-                  )}
-                  style={{ opacity: phase === "press" ? undefined : 0 }}
-                />
-                <span
-                  className="absolute -left-2.5 -top-2.5 block h-5 w-5 rounded-full border-2 border-white bg-[color:var(--gold)] shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
+              {/* The finger */}
+              {tap && !calm && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute z-20"
                   style={{
-                    transform: phase === "press" ? "scale(0.8)" : "scale(1)",
-                    transition: "transform 160ms ease",
+                    left: `${tap.x}%`,
+                    top: `${tap.y}%`,
+                    transform: phase === "show" ? "translate(9vw, 6vw)" : "translate(0, 0)",
+                    opacity: phase === "show" ? 0 : 1,
+                    transition:
+                      phase === "show"
+                        ? "none"
+                        : `transform ${MOVE_MS}ms cubic-bezier(0.22,0.8,0.3,1), opacity 300ms ease`,
                   }}
-                />
-              </div>
-            )}
+                >
+                  <span
+                    className={cn(
+                      "absolute -left-5 -top-5 block h-10 w-10 rounded-full bg-[color:var(--gold)]/35",
+                      phase === "press" && "tour-ripple",
+                    )}
+                    style={{ opacity: phase === "press" ? undefined : 0 }}
+                  />
+                  <span
+                    className="absolute -left-2.5 -top-2.5 block h-5 w-5 rounded-full border-2 border-white bg-[color:var(--gold)] shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
+                    style={{
+                      transform: phase === "press" ? "scale(0.8)" : "scale(1)",
+                      transition: "transform 160ms ease",
+                    }}
+                  />
+                </div>
+              )}
 
-            {/* Soft glass reflection */}
-            <div className="pointer-events-none absolute inset-0 z-30 bg-[linear-gradient(115deg,rgba(255,255,255,0.1)_0%,rgba(255,255,255,0)_32%)]" />
+              {/* Soft glass reflection */}
+              <div className="pointer-events-none absolute inset-0 z-30 bg-[linear-gradient(115deg,rgba(255,255,255,0.1)_0%,rgba(255,255,255,0)_32%)]" />
+            </div>
           </div>
+          {device === "desktop" && (
+            <div aria-hidden="true" className="mx-auto flex flex-col items-center">
+              <span className="h-4 w-[14%] bg-gradient-to-b from-[#2b3236] to-[#3a4247] sm:h-6" />
+              <span className="h-1.5 w-[30%] rounded-full bg-[#2b3236] shadow-[0_10px_20px_-8px_rgba(20,40,45,0.5)]" />
+            </div>
+          )}
         </div>
-        {device === "desktop" && (
-          <div aria-hidden="true" className="mx-auto flex flex-col items-center">
-            <span className="h-4 w-[14%] bg-gradient-to-b from-[#2b3236] to-[#3a4247] sm:h-6" />
-            <span className="h-1.5 w-[30%] rounded-full bg-[#2b3236] shadow-[0_10px_20px_-8px_rgba(20,40,45,0.5)]" />
-          </div>
-        )}
       </div>
 
       {/* Compact controls: previous, play or pause, a short label, next, and a thin progress bar */}

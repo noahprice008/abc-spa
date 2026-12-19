@@ -189,14 +189,14 @@ export const TOUR_SLIDES: TourSlide[] = [
 
 export type TourDevice = "phone" | "tablet" | "desktop";
 
-/** Phone screens are captured at phone size; tablet and computer share the wide screens. */
+/** Each device has screens captured at its own size: phone, portrait tablet, wide computer. */
 export const TOUR_DEVICE_SIZE: Record<TourDevice, { width: number; height: number }> = {
   phone: { width: 390, height: 844 },
-  tablet: TOUR_SIZE,
+  tablet: { width: 834, height: 1112 },
   desktop: TOUR_SIZE,
 };
 
 export const tourImage = (id: string, lang: "en" | "he" = "en", device: TourDevice = "tablet") => {
-  const base = device === "phone" ? "/tour/phone" : "/tour";
+  const base = device === "phone" ? "/tour/phone" : device === "tablet" ? "/tour/tablet" : "/tour";
   return lang === "he" ? `${base}/he/${id}.webp` : `${base}/${id}.webp`;
 };
