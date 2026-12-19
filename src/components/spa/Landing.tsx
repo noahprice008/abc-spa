@@ -32,6 +32,8 @@ import { setPreviewPackage } from "@/lib/package-preview";
 import { store } from "@/lib/spa-store";
 import { track } from "@/lib/tracking";
 
+const HE_PLAN_NAMES: Record<PackageId, string> = { rise: "רוגע", climb: "זוהר", summit: "אושר" };
+
 const STEPS = [
   { role: "therapist", to: "/therapist" as const, icon: UserRound },
   { role: "admin", to: "/admin" as const, icon: LayoutDashboard },
@@ -51,6 +53,7 @@ export function Landing({ lang }: { lang: FunnelLang }) {
 
 function LandingInner() {
   const c = useCopy();
+  const planName = (id: PackageId) => (c.dir === "rtl" ? HE_PLAN_NAMES[id] : PACKAGES[id].name);
   const router = useRouter();
   const heroRef = useRef<HTMLElement>(null);
   const [showBar, setShowBar] = useState(false);
@@ -224,7 +227,7 @@ function LandingInner() {
                     {plan.tag}
                   </div>
                   <h3 className="mt-2 text-4xl" dir="ltr" style={{ textAlign: "start" }}>
-                    {PACKAGES[id].name}
+                    {planName(id)}
                   </h3>
                   <p className="mt-3 leading-relaxed text-muted-foreground">{plan.line}</p>
                   <ul className="mt-5 flex-1 space-y-2.5">
@@ -240,7 +243,7 @@ function LandingInner() {
                     onClick={() => previewPlan(id)}
                     className="mt-6 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
                   >
-                    {c.plans.seeDemo.replace("{name}", PACKAGES[id].name)}{" "}
+                    {c.plans.seeDemo.replace("{name}", planName(id))}{" "}
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                   </button>
                 </article>
