@@ -4,17 +4,16 @@
  *
  * This is the ONLY place amounts live. They are baked into the price emails by
  * scripts/make-price-emails.mjs, and are never shown on the website or kept in n8n.
- * Each pair is [monthly plan, build fee]. The build fee is three times the monthly plan, rounded
- * up to end in 9, and it includes the first month. The ILS build fees are set by hand (999, 1499, 1999). The monthly plan starts from month two.
+ * Each pair is [monthly plan, build fee]. The build fee is set by hand ($299 / $399 / $499) and includes the first month. The other currencies are converted from USD and rounded to end in 9; ILS fees are set by hand (999, 1499, 1999). The monthly plan starts from month two.
  * Upgrade build fees are quoted per client, so they are not listed here.
  * USD is the master price list. The other currencies are rounded up from it.
  */
 export const CURRENCIES = {
-  USD: { symbol: "$", rise: [99, 299], climb: [199, 599], summit: [299, 899] },
-  GBP: { symbol: "£", rise: [79, 239], climb: [159, 479], summit: [239, 719] },
-  CAD: { symbol: "CA$", rise: [139, 419], climb: [279, 839], summit: [419, 1259] },
+  USD: { symbol: "$", rise: [99, 299], climb: [199, 399], summit: [299, 499] },
+  GBP: { symbol: "£", rise: [79, 239], climb: [159, 319], summit: [239, 399] },
+  CAD: { symbol: "CA$", rise: [139, 419], climb: [279, 559], summit: [419, 699] },
   ILS: { symbol: "₪", rise: [349, 999], climb: [699, 1499], summit: [999, 1999] },
-  EUR: { symbol: "€", rise: [89, 269], climb: [179, 539], summit: [269, 809] },
+  EUR: { symbol: "€", rise: [89, 269], climb: [179, 359], summit: [269, 449] },
 };
 
 /** Said on the site and in every price email, so nobody wonders what the monthly price covers. */
