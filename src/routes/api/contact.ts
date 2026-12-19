@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { appConfig } from "@/lib/config";
+
+/** The demo's own contact workflow. Only the home page form uses it; demo screens never email anyone. */
+const DEMO_CONTACT_WEBHOOK = "https://n8n.elevex.digital/webhook/spa-contact";
 
 const schema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -7,6 +11,7 @@ const schema = z.object({
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   message: z.string().trim().min(1).max(1000),
   website: z.string().max(200).optional(),
+  topic: z.string().trim().max(60).optional(),
 });
 
 export const Route = createFileRoute("/api/contact")({
@@ -21,8 +26,13 @@ export const Route = createFileRoute("/api/contact")({
         if (website) return Response.json({ ok: true });
 
         // In a client's own build, CONTACT_WEBHOOK_URL points at their n8n workflow (email, CRM, etc).
-        // In the demo it is not set and messages only appear in the demo's Inbox.
-        const webhookUrl = process.env["CONTACT_WEBHOOK_URL"];
+        // In the demo, only the home page form (topic "Home page") is sent on, to our own workflow.
+        // Messages typed into the demo's treatment page stay in the demo and email nobody.
+        const webhookUrl =
+          process.env["CONTACT_WEBHOOK_URL"] ??
+          (appConfig.mode === "demo" && message.topic === "Home page"
+            ? DEMO_CONTACT_WEBHOOK
+            : undefined);
         if (webhookUrl) {
           try {
             const upstream = await fetch(webhookUrl, {

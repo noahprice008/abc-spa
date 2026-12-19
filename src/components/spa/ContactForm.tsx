@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useT } from "@/lib/i18n";
 import { store } from "@/lib/spa-store";
 
-export function ContactForm() {
+export function ContactForm({ simple = false }: { simple?: boolean }) {
   const t = useT();
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [submitting, setSubmitting] = useState(false);
@@ -32,16 +32,17 @@ export function ContactForm() {
     fetch("/api/contact", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...result.data, website }),
+      body: JSON.stringify({ ...result.data, website, topic: simple ? "Home page" : undefined }),
     })
       .then((res) => {
         if (!res.ok) throw new Error(String(res.status));
-        store.addInboxMessage({
-          name: result.data.name,
-          email: result.data.email,
-          phone: result.data.phone || undefined,
-          message: result.data.message,
-        });
+        if (!simple)
+          store.addInboxMessage({
+            name: result.data.name,
+            email: result.data.email,
+            phone: result.data.phone || undefined,
+            message: result.data.message,
+          });
         toast.success(t("form.sent"));
         setForm({ name: "", email: "", phone: "", message: "" });
       })
@@ -92,7 +93,7 @@ export function ContactForm() {
           className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0"
         />
       </div>
-      <div className="sm:col-span-2">
+      <div className={simple ? "hidden" : "sm:col-span-2"}>
         <Label
           htmlFor="cf-phone"
           className="text-xs uppercase tracking-[0.2em] text-muted-foreground"
@@ -133,8 +134,9 @@ export function ContactForm() {
           {t("form.send")}
         </Button>
         <p className="mt-3 text-xs text-muted-foreground">
-          Demo: messages here aren&apos;t sent anywhere. To talk about a site like this, visit
-          elevex.digital.
+          {simple
+            ? "We reply by email, usually within one business day."
+            : "Demo: messages here aren't sent anywhere. To talk about a site like this, visit elevex.digital."}
         </p>
       </div>
     </div>

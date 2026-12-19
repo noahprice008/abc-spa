@@ -17,7 +17,9 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { ContactForm } from "@/components/spa/ContactForm";
 import { ExternalLink } from "@/components/spa/ExternalLink";
+import { PriceRequest } from "@/components/spa/PriceRequest";
 import { TourShowcase } from "@/components/spa/TourShowcase";
 import { PriceSticker } from "@/components/spa/PriceSticker";
 import { SiteFooter } from "@/components/spa/SiteFooter";
@@ -114,8 +116,8 @@ const plans: {
     line: "Everything in Calm, plus a website for your spa and online payments.",
     bullets: [
       "A website with your treatment menu",
-      "Online payments or deposits",
-      "One more language, and up to 15 therapists",
+      "Online payments by PayPal or card",
+      "One more language, and your own payment account",
     ],
     previewTo: "/customer",
   },
@@ -124,7 +126,7 @@ const plans: {
     tag: "The full platform",
     line: "Everything in Glow, plus extra tools for a busier spa.",
     bullets: [
-      "Rooms, waiting list, more than one location",
+      "Up to 3 locations, rooms and a waiting list",
       "All languages, including Hebrew and Arabic",
       "A chat assistant for guests, and priority support",
     ],
@@ -226,9 +228,9 @@ function Landing() {
                 variant="outline"
                 className="h-14 rounded-full bg-card px-8 text-base"
               >
-                <Link to="/start" onClick={() => track("intake_cta", { from: "hero" })}>
-                  Order your own
-                </Link>
+                <a href="#prices" onClick={() => track("intake_cta", { from: "hero" })}>
+                  Get my prices
+                </a>
               </Button>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
@@ -319,8 +321,9 @@ function Landing() {
               </div>
               <h2 className="mt-3 text-4xl sm:text-5xl">Pick the size that fits your spa.</h2>
               <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-                Every plan includes scheduling and booking, plus hosting, security updates,
-                maintenance, backups and email support. Start small and upgrade anytime, no fuss.
+                Every plan includes scheduling, booking and unlimited therapists, plus hosting,
+                security updates, maintenance, backups and email support. Start small and upgrade
+                anytime, no fuss.
               </p>
             </div>
             <PriceSticker className="self-start sm:self-auto" />
@@ -362,9 +365,9 @@ function Landing() {
               build fees are quoted before you decide.
             </p>
             <Button asChild size="lg" className="h-14 shrink-0 rounded-full px-8 text-base">
-              <Link to="/start" onClick={() => track("intake_cta", { from: "plans" })}>
+              <a href="#prices" onClick={() => track("intake_cta", { from: "plans" })}>
                 Get my prices <ArrowRight className="ml-2 h-5 w-5" aria-hidden="true" />
-              </Link>
+              </a>
             </Button>
           </div>
         </div>
@@ -394,6 +397,32 @@ function Landing() {
         </div>
       </section>
 
+      {/* Get prices */}
+      <section id="prices" className="scroll-mt-20 border-y border-border bg-secondary/50">
+        <div className="mx-auto grid max-w-6xl items-start gap-10 px-6 py-16 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+          <div>
+            <h2 className="text-balance text-4xl sm:text-5xl">Get your prices by email</h2>
+            <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
+              A few quick questions, then your prices arrive in your own currency within minutes.
+              You choose a plan with one tap. No obligation.
+            </p>
+            <ul className="mt-6 space-y-2.5 text-[0.95rem]">
+              {[
+                "Takes about a minute",
+                "Prices in your own currency",
+                "Hosting, security updates, maintenance and support included",
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-2.5">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <PriceRequest />
+        </div>
+      </section>
+
       {/* Last call */}
       <section className="bg-primary text-primary-foreground">
         <div className="mx-auto max-w-4xl px-6 py-16 text-center sm:py-20">
@@ -418,9 +447,9 @@ function Landing() {
               variant="outline"
               className="h-14 rounded-full border-white/50 bg-transparent px-8 text-base text-white hover:bg-white/10 hover:text-white"
             >
-              <Link to="/start" onClick={() => track("intake_cta", { from: "final" })}>
-                Order your own
-              </Link>
+              <a href="#prices" onClick={() => track("intake_cta", { from: "final" })}>
+                Get my prices
+              </a>
             </Button>
           </div>
           <div className="mt-6">
@@ -436,6 +465,19 @@ function Landing() {
             </ExternalLink>
             .
           </p>
+        </div>
+      </section>
+
+      {/* Contact */}
+      <section id="contact" className="scroll-mt-20">
+        <div className="mx-auto max-w-3xl px-6 py-16 sm:py-20">
+          <h2 className="text-balance text-4xl sm:text-5xl">Still have a question?</h2>
+          <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
+            Send us a message and we will reply by email.
+          </p>
+          <div className="mt-8">
+            <ContactForm simple />
+          </div>
         </div>
       </section>
 
@@ -460,9 +502,9 @@ function Landing() {
             className="h-12 flex-1 rounded-full bg-card"
             tabIndex={showBar ? 0 : -1}
           >
-            <Link to="/start" onClick={() => track("intake_cta", { from: "bar" })}>
-              Order yours
-            </Link>
+            <a href="#prices" onClick={() => track("intake_cta", { from: "bar" })}>
+              Get my prices
+            </a>
           </Button>
         </div>
       </div>

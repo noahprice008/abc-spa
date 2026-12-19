@@ -58,11 +58,12 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2.5">
             <li>
               <Link
-                to="/start"
+                to="/"
+                hash="prices"
                 onClick={() => track("intake_cta", { from: "footer" })}
                 className={linkClass}
               >
-                Order your own
+                Get my prices
               </Link>
             </li>
             <li>

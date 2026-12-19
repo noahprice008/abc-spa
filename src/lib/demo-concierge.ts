@@ -62,7 +62,7 @@ export function demoConciergeReply(message: string, live?: LiveSummary): string 
     return "To come with someone, book two appointments at the same time with two therapists. Walk-ins are welcome when a therapist is free, but booking guarantees your hour.";
   }
   if (has("pay", "card", "cash", "deposit")) {
-    return "You can pay at the spa after your treatment. Online payment can be switched on in your own build.";
+    return "You can pay at the spa after your treatment. In the Glow and Bliss plans guests can also pay online by card or PayPal, and the demo shows exactly how.";
   }
   if (has("where", "address", "locat", "park", "direction")) {
     return "Aurelle Spa is a fictional demo, so there is no street address. In your own build, your real address, map and parking details appear here.";
@@ -105,7 +105,7 @@ export function demoConciergeReply(message: string, live?: LiveSummary): string 
     return "The whole site is available in English, Hebrew, Arabic, Russian and French. Use the globe button at the top of the page to switch.";
   }
   if (has("demo", "elevex", "who built", "real", "website like this", "platform")) {
-    return "Aurelle Spa is a demo by ELEVEX. The booking system, therapist and manager portals and this assistant all come as one platform. Tap Order your own at the top to get one for your spa.";
+    return "Aurelle Spa is a demo by ELEVEX. The booking system, therapist and manager portals and this assistant all come as one platform. Tap Get my prices at the top to get one for your spa.";
   }
   if (/\b(hello|hi|hey|shalom)\b/.test(q) || has("good morning", "good evening")) {
     return "Hello and welcome! I can help with treatments and prices, opening hours, free times or changing a booking. What would you like to know?";

@@ -59,6 +59,19 @@ export interface Booking {
   room_id?: string;
   /** Where the booking came from. Older bookings omit it and count as online. */
   source?: "online" | "phone" | "manager";
+  /** Payment for this booking, when the spa takes payments. */
+  payment?: BookingPayment;
+}
+
+/** How a booking was paid. Only the demo checkout and clients with payments switched on set it. */
+export interface BookingPayment {
+  method: "card" | "paypal" | "spa";
+  status: "paid" | "unpaid";
+  amount: number;
+  /** Receipt reference. Demo references start with DEMO-. */
+  ref?: string;
+  /** Last four digits of a card payment. */
+  last4?: string;
 }
 
 export interface Room {
@@ -845,6 +858,7 @@ export interface NewBooking {
   date: string;
   hour_slot: number;
   source?: Booking["source"];
+  payment?: BookingPayment;
 }
 
 export const store = {

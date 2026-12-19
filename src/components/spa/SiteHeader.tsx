@@ -96,9 +96,9 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
           {landing ? (
             <>
               <Button asChild variant="outline" className="hidden rounded-full lg:inline-flex">
-                <Link to="/start" onClick={() => track("intake_cta", { from: "header" })}>
-                  Order your own
-                </Link>
+                <a href={anchor("prices")} onClick={() => track("intake_cta", { from: "header" })}>
+                  Get my prices
+                </a>
               </Button>
               <Button asChild className="hidden rounded-full sm:inline-flex">
                 <a href={anchor("try")} onClick={() => track("demo_cta", { from: "header" })}>
@@ -214,8 +214,12 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                 </DropdownMenu>
               )}
               <Button asChild size="sm" className="hidden rounded-full sm:inline-flex">
-                <Link to="/start" onClick={() => track("intake_cta", { from: "app_header" })}>
-                  Order your own
+                <Link
+                  to="/"
+                  hash="prices"
+                  onClick={() => track("intake_cta", { from: "app_header" })}
+                >
+                  Get my prices
                 </Link>
               </Button>
             </>
@@ -276,8 +280,12 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                 </SheetClose>
                 <SheetClose asChild>
                   <Button asChild size="lg" variant="outline" className="rounded-full">
-                    <Link to="/start" onClick={() => track("intake_cta", { from: "menu" })}>
-                      Order your own
+                    <Link
+                      to="/"
+                      hash="prices"
+                      onClick={() => track("intake_cta", { from: "menu" })}
+                    >
+                      Get my prices
                     </Link>
                   </Button>
                 </SheetClose>

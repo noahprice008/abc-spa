@@ -16,6 +16,7 @@ import {
 import { SiteHeader } from "@/components/spa/SiteHeader";
 import { InboxPanel, SettingsPanel, WaitlistCard } from "@/components/spa/AdminOps";
 import { BookingToolPanel } from "@/components/spa/BookingToolPanel";
+import { PayBadge } from "@/components/spa/PayBadge";
 import { usePackage } from "@/lib/package-preview";
 import { RescheduleDialog } from "@/components/spa/RescheduleDialog";
 import { SubmissionBoard } from "@/components/spa/SubmissionBoard";
@@ -240,6 +241,7 @@ function NextBookingRow({ b }: { b: Booking }) {
       </div>
       <div className="flex items-center gap-2">
         {b.source === "phone" && <Badge variant="outline">Phone</Badge>}
+        {b.payment && <PayBadge payment={b.payment} />}
         <Badge variant="secondary">{displayStatus(state, b)}</Badge>
         <Button size="sm" variant="ghost" onClick={() => setMoving(true)}>
           Move

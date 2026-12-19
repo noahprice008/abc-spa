@@ -28,10 +28,14 @@ import {
   store,
   useSpaStore,
   type Booking,
+  type BookingPayment,
   type User,
 } from "@/lib/spa-store";
 import { startOfToday } from "date-fns";
 import { RescheduleDialog } from "@/components/spa/RescheduleDialog";
+import { CheckoutDialog } from "@/components/spa/CheckoutDialog";
+import { PayBadge } from "@/components/spa/PayBadge";
+import { usePackage } from "@/lib/package-preview";
 
 export const Route = createFileRoute("/customer")({
   head: () => ({
@@ -183,6 +187,8 @@ function BookingWizard({ user }: { user: User }) {
   const [date, setDate] = useState<Date | undefined>();
   const [hour, setHour] = useState<number | null>(null);
   const [therapistId, setTherapistId] = useState<string | null>(null);
+  const [payOpen, setPayOpen] = useState(false);
+  const pkg = usePackage();
 
   const treatment = state.treatments.find((t) => t.id === treatmentId);
   const dateStr = date ? format(date, "yyyy-MM-dd") : null;
@@ -198,7 +204,7 @@ function BookingWizard({ user }: { user: User }) {
 
   const therapistsForHour = hour != null ? (availabilityBySlot[hour] ?? []) : [];
 
-  const confirm = () => {
+  const confirm = (payment?: BookingPayment) => {
     if (!treatment || !dateStr || hour == null) return;
     const chosen = therapistId ?? pickTherapist(state, dateStr, hour, treatment)?.id;
     if (!chosen)
@@ -209,9 +215,13 @@ function BookingWizard({ user }: { user: User }) {
       treatment_id: treatment.id,
       date: dateStr,
       hour_slot: hour,
+      payment,
     });
     if (!res.ok) return toast.error(res.reason);
-    toast.success("Booking confirmed");
+    setPayOpen(false);
+    toast.success(
+      payment?.status === "paid" ? "Paid and booked. See you soon." : "Booking confirmed",
+    );
     setStep(1);
     setTreatmentId(null);
     setDate(undefined);
@@ -419,14 +429,42 @@ function BookingWizard({ user }: { user: User }) {
                   />
                   <Row k="Total" v={`$${treatment?.price ?? 0}`} />
                 </dl>
-                <div className="mt-6 flex gap-2">
-                  <Button className="rounded-full" onClick={confirm}>
-                    Confirm booking
-                  </Button>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {pkg.features.payments ? (
+                    <>
+                      <Button className="rounded-full" onClick={() => setPayOpen(true)}>
+                        Pay now · ${treatment?.price ?? 0}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={() =>
+                          confirm({
+                            method: "spa",
+                            status: "unpaid",
+                            amount: treatment?.price ?? 0,
+                          })
+                        }
+                      >
+                        Pay at the spa
+                      </Button>
+                    </>
+                  ) : (
+                    <Button className="rounded-full" onClick={() => confirm()}>
+                      Confirm booking
+                    </Button>
+                  )}
                   <Button variant="ghost" onClick={() => setStep(1)}>
                     Start over
                   </Button>
                 </div>
+                <CheckoutDialog
+                  open={payOpen}
+                  onOpenChange={setPayOpen}
+                  amount={treatment?.price ?? 0}
+                  title={`${treatment?.title ?? ""}, ${date ? format(date, "MMM d") : ""}`}
+                  onPaid={(p) => confirm(p)}
+                />
               </div>
             )}
           </div>
@@ -624,6 +662,7 @@ function BookingRow({
         >
           {displayStatus(state, b)}
         </Badge>
+        {b.payment && <PayBadge payment={b.payment} />}
         {canMove && (
           <Button size="sm" variant="ghost" onClick={() => setMoving(true)}>
             Change time

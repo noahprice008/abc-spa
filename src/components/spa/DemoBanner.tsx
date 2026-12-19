@@ -81,11 +81,12 @@ export function DemoBanner() {
             By {MAKER_NAME} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </ExternalLink>
           <Link
-            to="/start"
+            to="/"
+            hash="prices"
             onClick={() => track("intake_cta", { from: "banner" })}
             className="rounded-full bg-white px-3 py-1 font-semibold text-primary hover:bg-white/90"
           >
-            Order your own
+            Get my prices
           </Link>
           <button
             type="button"

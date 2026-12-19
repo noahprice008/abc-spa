@@ -36,7 +36,7 @@ export const PACKAGE_COPY = {
       "A clear weekly schedule for the manager",
       "Online booking you can switch on or off, with email confirmations",
       "We will try to connect your own booking tool, at no extra cost",
-      "Up to 5 therapists, one location, in English",
+      "Unlimited therapists, one location, in English",
     ],
   },
   climb: {
@@ -46,9 +46,8 @@ export const PACKAGE_COPY = {
     bullets: [
       "Everything in Calm",
       "A website with your treatment menu, about page and contact form",
-      "Online payments or deposits, set up with your payment provider",
+      "Online payments by PayPal or card, set up with your own account",
       "English plus one more language, including right-to-left",
-      "Up to 15 therapists",
     ],
   },
   summit: {
@@ -59,9 +58,9 @@ export const PACKAGE_COPY = {
       "Everything in Glow",
       "A chat assistant that answers guests from live availability",
       "Rooms, a waiting list and easy rescheduling",
-      "More than one location, with reports",
+      "Up to 3 locations, with reports. More can be quoted",
       "All languages, including Hebrew and Arabic",
-      "No limit on therapists, and priority support",
+      "Priority support",
     ],
   },
 };
