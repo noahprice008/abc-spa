@@ -187,5 +187,16 @@ export const TOUR_SLIDES: TourSlide[] = [
   },
 ];
 
-export const tourImage = (id: string, lang: "en" | "he" = "en") =>
-  lang === "he" ? `/tour/he/${id}.webp` : `/tour/${id}.webp`;
+export type TourDevice = "phone" | "tablet" | "desktop";
+
+/** Phone screens are captured at phone size; tablet and computer share the wide screens. */
+export const TOUR_DEVICE_SIZE: Record<TourDevice, { width: number; height: number }> = {
+  phone: { width: 390, height: 844 },
+  tablet: TOUR_SIZE,
+  desktop: TOUR_SIZE,
+};
+
+export const tourImage = (id: string, lang: "en" | "he" = "en", device: TourDevice = "tablet") => {
+  const base = device === "phone" ? "/tour/phone" : "/tour";
+  return lang === "he" ? `${base}/he/${id}.webp` : `${base}/${id}.webp`;
+};

@@ -1,7 +1,15 @@
 import { useCopy, useFunnelLang } from "@/lib/funnel";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Monitor, Pause, Play, Smartphone, Tablet } from "lucide-react";
-import { TOUR_GROUPS, TOUR_SIZE, TOUR_SLIDES, tourImage, type TourGroup } from "@/lib/tour";
+import {
+  TOUR_DEVICE_SIZE,
+  TOUR_GROUPS,
+  TOUR_SLIDES,
+  tourImage,
+  type TourDevice,
+  type TourGroup,
+} from "@/lib/tour";
+import { PHONE_TAPS } from "@/lib/tour-phone";
 import { cn } from "@/lib/utils";
 
 /** How long each screen stays, and when the finger "taps" inside that time. */
@@ -10,6 +18,34 @@ const MOVE_MS = 900;
 const PRESS_MS = 500;
 
 type Phase = "show" | "move" | "press";
+
+const DEVICES: Array<{ id: TourDevice; Icon: typeof Monitor }> = [
+  { id: "phone", Icon: Smartphone },
+  { id: "tablet", Icon: Tablet },
+  { id: "desktop", Icon: Monitor },
+];
+
+/** How each device looks: its width on the page, its bezel and its screen corners. */
+const FRAME: Record<TourDevice, { width: string; bezel: string; screen: string }> = {
+  phone: {
+    width: "max-w-[15.5rem]",
+    bezel:
+      "rounded-[2.2rem] p-[3.4%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)]",
+    screen: "rounded-[1.7rem]",
+  },
+  tablet: {
+    width: "max-w-[44rem]",
+    bezel:
+      "rounded-[1.6rem] p-[3.2%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)] sm:rounded-[2rem]",
+    screen: "rounded-[0.8rem] sm:rounded-[1rem]",
+  },
+  desktop: {
+    width: "max-w-[44rem]",
+    bezel:
+      "rounded-xl p-[1.2%] pb-[1.8%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)]",
+    screen: "rounded-md",
+  },
+};
 
 /**
  * A framed, self-playing tour of the real screens: a tablet on phones and tablets, a monitor on
@@ -32,13 +68,21 @@ export function TourShowcase() {
   const [visible, setVisible] = useState(true);
   const [calm, setCalm] = useState(false);
   const [dir, setDir] = useState<1 | -1>(1);
+  const [device, setDevice] = useState<TourDevice>("tablet");
   const root = useRef<HTMLDivElement>(null);
   const touchStart = useRef<number | null>(null);
+  const chipRow = useRef<HTMLDivElement>(null);
 
   const slide = TOUR_SLIDES[index];
   // Only the controls pause the tour. Hovering, tapping or touching the screen never does.
   const running = playing && visible && !calm;
-  const tap = lang === "he" ? (slide.tapHe ?? slide.tap) : slide.tap;
+  const tap =
+    device === "phone"
+      ? (PHONE_TAPS[slide.id]?.[lang] ?? null)
+      : lang === "he"
+        ? (slide.tapHe ?? slide.tap)
+        : slide.tap;
+  const size = TOUR_DEVICE_SIZE[device];
 
   useEffect(() => {
     setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -59,9 +103,20 @@ export function TourShowcase() {
     for (const n of [1, 2]) {
       const s = TOUR_SLIDES[(index + n) % total];
       const img = new Image();
-      img.src = tourImage(s.id, lang);
+      img.src = tourImage(s.id, lang, device);
     }
-  }, [index, total, lang]);
+  }, [index, total, lang, device]);
+
+  // Keep the current screen's chip in view, without moving the page.
+  useEffect(() => {
+    const row = chipRow.current;
+    const chip = row?.querySelector<HTMLElement>("[aria-current=true]");
+    if (!row || !chip) return;
+    row.scrollTo({
+      left: chip.offsetLeft - (row.clientWidth - chip.clientWidth) / 2,
+      behavior: calm ? "auto" : "smooth",
+    });
+  }, [index, calm]);
 
   const go = useCallback(
     (to: number, d: 1 | -1 = 1) => {
@@ -108,7 +163,7 @@ export function TourShowcase() {
       onKeyDown={onKey}
       className="w-full rounded-2xl outline-offset-8"
     >
-      {/* Group switch and the device note, on one compact line */}
+      {/* Who it is for, and which device to look at */}
       <div className="mb-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
         <div className="inline-flex rounded-full border border-border bg-card p-0.5 shadow-sm">
           {TOUR_GROUPS.map((g) => (
@@ -128,25 +183,46 @@ export function TourShowcase() {
             </button>
           ))}
         </div>
-        <span
-          dir={dirOfText}
-          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"
+        <div
+          role="group"
+          aria-label={tc.works}
+          className="inline-flex rounded-full border border-border bg-card p-0.5 shadow-sm"
         >
-          <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
-          <Tablet className="h-3.5 w-3.5" aria-hidden="true" />
-          <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
-          {tc.works}
-        </span>
+          {DEVICES.map(({ id, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setDevice(id)}
+              aria-pressed={device === id}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition-colors sm:py-1",
+                device === id
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {tc.devices[id]}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Device: always a tablet */}
-      <div className="mx-auto w-full max-w-[44rem]">
-        <div className="relative mx-auto rounded-[1.6rem] bg-[#14181b] p-[3.2%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)] sm:rounded-[2rem]">
-          {/* camera */}
-          <span className="absolute left-1/2 top-[1.3%] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#2b3236] sm:block" />
+      {/* Device frame: a phone, a tablet or a computer screen */}
+      <div className={cn("mx-auto w-full", FRAME[device].width)}>
+        <div className={cn("relative mx-auto bg-[#14181b]", FRAME[device].bezel)}>
+          {device === "phone" && (
+            <span className="absolute left-1/2 top-[1.6%] z-40 h-[1.3%] w-[24%] -translate-x-1/2 rounded-full bg-[#2b3236]" />
+          )}
+          {device === "tablet" && (
+            <span className="absolute left-1/2 top-[1.3%] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#2b3236] sm:block" />
+          )}
           <div
-            className="relative touch-pan-y select-none overflow-hidden rounded-[0.8rem] bg-background sm:rounded-[1rem]"
-            style={{ aspectRatio: `${TOUR_SIZE.width} / ${TOUR_SIZE.height}` }}
+            className={cn(
+              "relative touch-pan-y select-none overflow-hidden bg-background",
+              FRAME[device].screen,
+            )}
+            style={{ aspectRatio: `${size.width} / ${size.height}` }}
             onTouchStart={(e) => (touchStart.current = e.touches[0].clientX)}
             onTouchEnd={(e) => {
               if (touchStart.current === null) return;
@@ -163,11 +239,11 @@ export function TourShowcase() {
               return (
                 <img
                   key={s.id}
-                  src={near || current ? tourImage(s.id, lang) : undefined}
+                  src={near || current ? tourImage(s.id, lang, device) : undefined}
                   alt={current ? `${t.title}. ${t.caption}` : ""}
                   aria-hidden={!current}
-                  width={TOUR_SIZE.width}
-                  height={TOUR_SIZE.height}
+                  width={size.width}
+                  height={size.height}
                   loading={i === 0 ? "eager" : "lazy"}
                   decoding="async"
                   draggable={false}
@@ -221,6 +297,12 @@ export function TourShowcase() {
             <div className="pointer-events-none absolute inset-0 z-30 bg-[linear-gradient(115deg,rgba(255,255,255,0.1)_0%,rgba(255,255,255,0)_32%)]" />
           </div>
         </div>
+        {device === "desktop" && (
+          <div aria-hidden="true" className="mx-auto flex flex-col items-center">
+            <span className="h-4 w-[14%] bg-gradient-to-b from-[#2b3236] to-[#3a4247] sm:h-6" />
+            <span className="h-1.5 w-[30%] rounded-full bg-[#2b3236] shadow-[0_10px_20px_-8px_rgba(20,40,45,0.5)]" />
+          </div>
+        )}
       </div>
 
       {/* Compact controls: previous, play or pause, a short label, next, and a thin progress bar */}
@@ -295,6 +377,31 @@ export function TourShowcase() {
                     : "bg-border group-hover:bg-muted-foreground/50",
               )}
             />
+          </button>
+        ))}
+      </div>
+      {/* Pick any screen in this group */}
+      <div
+        ref={chipRow}
+        role="group"
+        aria-label={tc.screens}
+        dir={dirOfText}
+        className="relative mx-auto mt-2 flex w-0 min-w-full max-w-[44rem] gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {inGroup.map(({ s, i }, n) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => go(i, i >= index ? 1 : -1)}
+            aria-current={i === index}
+            className={cn(
+              "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              i === index
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <span className="opacity-60">{n + 1}</span> {L(s.id, s.title, s.caption).title}
           </button>
         ))}
       </div>

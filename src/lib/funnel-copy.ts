@@ -115,6 +115,8 @@ export interface FunnelCopy {
     pause: string;
     play: string;
     works: string;
+    devices: Record<"phone" | "tablet" | "desktop", string>;
+    screens: string;
     of: string;
     groups: Record<"Guest" | "Therapist" | "Manager", { label: string; blurb: string }>;
     slides: Record<string, { title: string; caption: string }>;
@@ -353,6 +355,8 @@ const en: FunnelCopy = {
     prev: "Previous screen",
     next: "Next screen",
     works: "Works on mobile, PC and tablet",
+    devices: { phone: "Phone", tablet: "Tablet", desktop: "Computer" },
+    screens: "Pick a screen",
     pause: "Pause the tour",
     play: "Play the tour",
     of: "of",
@@ -599,6 +603,8 @@ const he: FunnelCopy = {
     prev: "המסך הקודם",
     next: "המסך הבא",
     works: "עובד בנייד, במחשב ובטאבלט",
+    devices: { phone: "טלפון", tablet: "טאבלט", desktop: "מחשב" },
+    screens: "בחרו מסך",
     pause: "עצירת הסיור",
     play: "הפעלת הסיור",
     of: "מתוך",
