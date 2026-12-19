@@ -66,12 +66,7 @@ export function DemoBanner() {
             </button>
           </span>
         </div>
-        <div
-          className={cn(
-            "flex-wrap items-center justify-center gap-x-5 gap-y-1 pb-2 lg:flex lg:pb-0",
-            open ? "flex" : "hidden",
-          )}
-        >
+        <div className="flex w-full flex-col items-center gap-1 lg:w-auto lg:flex-row lg:gap-5">
           {pkg.switchable && (
             <span className="flex items-center gap-1.5">
               <span className="opacity-80">{c.preview}</span>
@@ -99,43 +94,50 @@ export function DemoBanner() {
               </span>
             </span>
           )}
-          <span className="flex items-center gap-1.5">
-            <span className="opacity-80">{c.act}</span>
-            {ROLES.filter((r) => pkg.features[r.needs]).map((r) => (
-              <button
-                key={r.role}
-                type="button"
-                onClick={() => actAs(r)}
-                className="rounded-full border border-white/30 px-3 py-3 font-semibold hover:bg-white/15 lg:py-1"
-              >
-                {c.roles[r.label]}
-              </button>
-            ))}
-          </span>
-          <ExternalLink
-            href={MAKER_URL}
-            className="inline-flex items-center gap-0.5 font-semibold underline underline-offset-2"
+          <div
+            className={cn(
+              "flex-wrap items-center justify-center gap-x-5 gap-y-1 pb-2 lg:flex lg:pb-0",
+              open ? "flex" : "hidden",
+            )}
           >
-            {c.by} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </ExternalLink>
-          <Link
-            to={home}
-            hash="prices"
-            onClick={() => track("intake_cta", { from: "banner" })}
-            className="hidden rounded-full bg-white px-3 py-1 font-semibold text-primary hover:bg-white/90 lg:inline-flex"
-          >
-            {c.prices}
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              store.reset();
-              toast.success(c.resetDone);
-            }}
-            className="inline-flex items-center gap-1 py-3 underline-offset-2 opacity-90 hover:underline hover:opacity-100 lg:py-0"
-          >
-            <RotateCcw className="h-3 w-3" aria-hidden="true" /> {c.reset}
-          </button>
+            <span className="flex items-center gap-1.5">
+              <span className="opacity-80">{c.act}</span>
+              {ROLES.filter((r) => pkg.features[r.needs]).map((r) => (
+                <button
+                  key={r.role}
+                  type="button"
+                  onClick={() => actAs(r)}
+                  className="rounded-full border border-white/30 px-3 py-3 font-semibold hover:bg-white/15 lg:py-1"
+                >
+                  {c.roles[r.label]}
+                </button>
+              ))}
+            </span>
+            <ExternalLink
+              href={MAKER_URL}
+              className="inline-flex items-center gap-0.5 font-semibold underline underline-offset-2"
+            >
+              {c.by} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </ExternalLink>
+            <Link
+              to={home}
+              hash="prices"
+              onClick={() => track("intake_cta", { from: "banner" })}
+              className="hidden rounded-full bg-white px-3 py-1 font-semibold text-primary hover:bg-white/90 lg:inline-flex"
+            >
+              {c.prices}
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                store.reset();
+                toast.success(c.resetDone);
+              }}
+              className="inline-flex items-center gap-1 py-3 underline-offset-2 opacity-90 hover:underline hover:opacity-100 lg:py-0"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" /> {c.reset}
+            </button>
+          </div>
         </div>
       </div>
     </div>
