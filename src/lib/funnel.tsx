@@ -30,3 +30,12 @@ export function useHomePath(): "/" | "/he" {
   const { hostIsIL } = useI18n();
   return useFunnelLang() === "he" && !hostIsIL ? "/he" : "/";
 }
+
+/**
+ * For pages opened from an email link (/choose and /start): the language follows the site the
+ * link points to, never a market remembered in the visitor's browser or their location.
+ */
+export function HostLangProvider({ children }: { children: ReactNode }) {
+  const { hostIsIL } = useI18n();
+  return <FunnelLangProvider lang={hostIsIL ? "he" : "en"}>{children}</FunnelLangProvider>;
+}

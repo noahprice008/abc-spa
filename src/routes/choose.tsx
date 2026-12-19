@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/spa/SiteHeader";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { PACKAGES, type PackageId } from "@/lib/config";
-import { useFunnelLang } from "@/lib/funnel";
+import { HostLangProvider, useFunnelLang } from "@/lib/funnel";
 import { track } from "@/lib/tracking";
 
 export const Route = createFileRoute("/choose")({
@@ -17,7 +17,11 @@ export const Route = createFileRoute("/choose")({
   head: () => ({
     meta: [{ title: "Your choice — SpaFlow by ELEVEX" }, { name: "robots", content: "noindex" }],
   }),
-  component: Choose,
+  component: () => (
+    <HostLangProvider>
+      <Choose />
+    </HostLangProvider>
+  ),
 });
 
 function Choose() {

@@ -1,3 +1,4 @@
+import { HostLangProvider, useFunnelLang } from "@/lib/funnel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -38,7 +39,11 @@ export const Route = createFileRoute("/start")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: StartPage,
+  component: () => (
+    <HostLangProvider>
+      <StartPage />
+    </HostLangProvider>
+  ),
 });
 
 const DRAFT_KEY = "abcspa.intake.draft";
@@ -58,7 +63,8 @@ type Form = ReturnType<typeof emptyIntake>;
 type Status = "editing" | "sending" | "sent";
 
 function StartPage() {
-  const { locale, market } = useI18n();
+  const { market } = useI18n();
+  const funnelLang = useFunnelLang();
   const il = market === "il";
   const [form, setForm] = useState<Form>(emptyIntake);
   const [step, setStep] = useState(0);
@@ -75,11 +81,11 @@ function StartPage() {
         ? { ...emptyIntake(), ...(JSON.parse(saved) as Partial<Form>) }
         : emptyIntake();
       if (!base.timezone) base.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
-      setForm({ ...base, language: base.language === "en" ? (locale as Locale) : base.language });
+      setForm({ ...base, language: funnelLang });
     } catch {
       /* ignore */
     }
-  }, [locale]);
+  }, [funnelLang]);
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     if (!started.current) {
