@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "@/components/spa/ExternalLink";
-import { HeroStack } from "@/components/spa/HeroStack";
+import { TourShowcase } from "@/components/spa/TourShowcase";
 import { PriceSticker } from "@/components/spa/PriceSticker";
 import { SiteFooter } from "@/components/spa/SiteFooter";
 import { SiteHeader } from "@/components/spa/SiteHeader";
@@ -198,12 +198,12 @@ function Landing() {
         ref={heroRef}
         className="relative overflow-hidden bg-[radial-gradient(60rem_30rem_at_85%_-10%,var(--teal-soft),transparent)]"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-14 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10 lg:py-24">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/30 bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.18em] text-[color:var(--gold)]">
               Staff scheduling for spas
             </div>
-            <h1 className="mt-6 text-balance text-[2.6rem] leading-[1.06] sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="mt-6 text-balance text-[2.6rem] leading-[1.06] sm:text-6xl lg:text-[3.5rem] xl:text-[4rem]">
               Stop chasing your therapists for their availability.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
@@ -244,7 +244,7 @@ function Landing() {
               <PriceSticker />
             </div>
           </div>
-          <HeroStack />
+          <TourShowcase />
         </div>
       </section>
 
@@ -282,7 +282,7 @@ function Landing() {
             {steps.map((step, i) => (
               <li
                 key={step.title}
-                className="lift-3d flex flex-col rounded-2xl border border-border bg-card p-7"
+                className="flex flex-col rounded-2xl border border-border bg-card p-7 transition-shadow hover:shadow-[var(--shadow-luxe)]"
               >
                 <div className="flex items-center justify-between">
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-primary text-base font-semibold text-primary-foreground">
@@ -324,7 +324,7 @@ function Landing() {
             {plans.map((plan) => (
               <article
                 key={plan.id}
-                className="lift-3d flex flex-col rounded-2xl border border-border bg-card p-7"
+                className="flex flex-col rounded-2xl border border-border bg-card p-7 transition-shadow hover:shadow-[var(--shadow-luxe)]"
               >
                 <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--gold)]">
                   {plan.tag}

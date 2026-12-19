@@ -1,0 +1,164 @@
+/** The guided tour shown in the framed slideshow on the home page. Images live in public/tour. */
+export type TourGroup = "Guest" | "Therapist" | "Manager";
+
+export type TourSlide = {
+  id: string;
+  group: TourGroup;
+  title: string;
+  caption: string;
+  /** Where the "tap" lands on this screen to reach the next one, as a percentage of the screen. */
+  tap: { x: number; y: number } | null;
+};
+
+export const TOUR_SIZE = { width: 1280, height: 800 } as const;
+
+export const TOUR_GROUPS: Array<{ id: TourGroup; label: string; blurb: string }> = [
+  { id: "Guest", label: "Your guests", blurb: "Booking in under a minute" },
+  { id: "Therapist", label: "Your therapists", blurb: "Hours sent in seconds" },
+  { id: "Manager", label: "You", blurb: "The whole week at a glance" },
+];
+
+export const TOUR_SLIDES: TourSlide[] = [
+  {
+    id: "g1",
+    group: "Guest",
+    title: "Choose a treatment",
+    caption: "Your guest picks from your menu on any phone.",
+    tap: { x: 22.7, y: 55.4 },
+  },
+  {
+    id: "g2",
+    group: "Guest",
+    title: "Pick a day",
+    caption: "Only days you are open can be chosen.",
+    tap: { x: 14.2, y: 80.4 },
+  },
+  {
+    id: "g3",
+    group: "Guest",
+    title: "Pick a time",
+    caption: "Free hours only. Nobody gets double booked.",
+    tap: { x: 25.5, y: 59.1 },
+  },
+  {
+    id: "g4",
+    group: "Guest",
+    title: "Choose a therapist",
+    caption: "Guests choose who they see, or let you assign the best fit.",
+    tap: { x: 36.6, y: 75.0 },
+  },
+  {
+    id: "g5",
+    group: "Guest",
+    title: "Confirm in one tap",
+    caption: "A clear summary before they confirm.",
+    tap: { x: 17.0, y: 87.8 },
+  },
+  {
+    id: "g6",
+    group: "Guest",
+    title: "Booked, and easy to change",
+    caption: "Guests can move or cancel their own booking.",
+    tap: { x: 34.2, y: 51.9 },
+  },
+  {
+    id: "g7",
+    group: "Guest",
+    title: "Reschedule in seconds",
+    caption: "No phone calls, no messages back and forth.",
+    tap: null,
+  },
+  {
+    id: "t1",
+    group: "Therapist",
+    title: "Set your week",
+    caption: "Each therapist taps the hours she can work.",
+    tap: { x: 66.6, y: 66.2 },
+  },
+  {
+    id: "t2",
+    group: "Therapist",
+    title: "Change anything, instantly",
+    caption: "Tap an hour on or off. Repeat last week in one tap.",
+    tap: { x: 32.3, y: 47.0 },
+  },
+  {
+    id: "t3",
+    group: "Therapist",
+    title: "Confirm the week",
+    caption: "She confirms, and you see it straight away. No chasing.",
+    tap: { x: 83.8, y: 47.0 },
+  },
+  {
+    id: "t4",
+    group: "Therapist",
+    title: "Time off, handled",
+    caption: "Holidays and time off are requested in the same place.",
+    tap: { x: 18.1, y: -29.4 },
+  },
+  {
+    id: "t5",
+    group: "Therapist",
+    title: "Her schedule, always current",
+    caption: "Her bookings in one list, updated the moment a guest books.",
+    tap: { x: 24.7, y: 27.9 },
+  },
+  {
+    id: "t6",
+    group: "Therapist",
+    title: "Her earnings, clear and fair",
+    caption: "She sees what she has earned. You answer fewer questions.",
+    tap: null,
+  },
+  {
+    id: "m1",
+    group: "Manager",
+    title: "Your day at a glance",
+    caption: "Bookings, revenue and how full you are.",
+    tap: { x: 13.3, y: 27.9 },
+  },
+  {
+    id: "m2",
+    group: "Manager",
+    title: "Who has sent their hours",
+    caption: "See who is in, and nudge the rest with one button.",
+    tap: { x: 22.7, y: 27.9 },
+  },
+  {
+    id: "m3",
+    group: "Manager",
+    title: "One calendar for everyone",
+    caption: "Every therapist and room on one screen.",
+    tap: { x: 18.7, y: 16.2 },
+  },
+  {
+    id: "m4",
+    group: "Manager",
+    title: "Book for a walk-in or a call",
+    caption: "Add a booking for a customer in a few taps.",
+    tap: { x: 40.4, y: 27.9 },
+  },
+  {
+    id: "m5",
+    group: "Manager",
+    title: "Your team in one place",
+    caption: "Add therapists and set who does what.",
+    tap: { x: 58.6, y: 27.9 },
+  },
+  {
+    id: "m6",
+    group: "Manager",
+    title: "Your menu, your prices",
+    caption: "Switch treatments on or off whenever you like.",
+    tap: { x: 70.3, y: 27.9 },
+  },
+  {
+    id: "m7",
+    group: "Manager",
+    title: "Set it up your way",
+    caption: "Payouts, deadlines and rooms, all in your hands.",
+    tap: null,
+  },
+];
+
+export const tourImage = (id: string) => `/tour/${id}.webp`;

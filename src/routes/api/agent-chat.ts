@@ -42,10 +42,11 @@ export const Route = createFileRoute("/api/agent-chat")({
           return new Response("Message is required", { status: 400 });
         }
 
-        // A real AI agent (n8n) is used when AGENT_WEBHOOK_URL is set; otherwise, and whenever it
-        // fails, the built-in demo concierge answers so the chat always works.
+        // The demo always uses the built-in concierge, which cannot fail or time out. A client build
+        // can turn on a real AI agent (n8n) by setting AGENT_MODE=live and AGENT_WEBHOOK_URL.
+        // Even then, if the agent fails the built-in concierge answers, so the chat always works.
         const webhookUrl = process.env["AGENT_WEBHOOK_URL"];
-        if (!webhookUrl) {
+        if (!webhookUrl || process.env["AGENT_MODE"] !== "live") {
           return Response.json({ reply: demoConciergeReply(message, context) });
         }
 

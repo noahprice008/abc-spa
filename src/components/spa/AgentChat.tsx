@@ -29,8 +29,8 @@ export function AgentChat() {
     if (open) inputRef.current?.focus();
   }, [open, sending]);
 
-  const send = async () => {
-    const text = input.trim();
+  const send = async (override?: string) => {
+    const text = (override ?? input).trim();
     if (!text || sending) return;
     setMessages((m) => [...m, { role: "user", text }]);
     setInput("");
@@ -59,7 +59,7 @@ export function AgentChat() {
           text:
             data.reply ||
             data.error ||
-            "The concierge assistant is offline right now — please use the contact form below.",
+            "The assistant is not available right now. Please ask at reception.",
         },
       ]);
     } catch {
@@ -81,7 +81,7 @@ export function AgentChat() {
             <div>
               <div className="font-serif text-base leading-tight">Spa Concierge</div>
               <div className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--gold)]">
-                {offline ? "Offline" : "AI Assistant"}
+                {offline ? "Offline" : "Demo assistant"}
               </div>
             </div>
             <Button
@@ -118,6 +118,22 @@ export function AgentChat() {
             <div ref={endRef} />
           </div>
 
+          <div className="flex flex-wrap gap-1.5 border-t border-[color:var(--gold)]/20 px-3 pt-2.5">
+            {["Opening hours", "Treatments and prices", "Next free time", "Change or cancel"].map(
+              (chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  disabled={sending}
+                  onClick={() => void send(chip)}
+                  className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
+                >
+                  {chip}
+                </button>
+              ),
+            )}
+          </div>
+
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -148,7 +164,7 @@ export function AgentChat() {
       <Button
         onClick={() => setOpen((o) => !o)}
         className="fixed bottom-5 right-5 z-50 h-14 w-14 rounded-full shadow-[var(--shadow-luxe)]"
-        aria-label="Open AI concierge chat"
+        aria-label="Open the demo assistant"
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
       </Button>

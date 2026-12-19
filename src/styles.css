@@ -175,44 +175,37 @@
   }
 }
 
-/*
- * Light 3D for the landing page. Pure CSS transforms (no WebGL, no library) so the page stays
- * fast. The pointer tilt in HeroStack only sets two CSS variables; everything else is CSS.
- */
+/* The framed tour on the home page: a screen change feels like a real tap. */
 @layer components {
-  .stage-3d {
-    perspective: 1400px;
+  .tour-in-next {
+    animation: tour-in-next 0.45s cubic-bezier(0.22, 0.8, 0.3, 1) both;
   }
-  .stack-3d {
-    transform-style: preserve-3d;
-    transform: rotateX(var(--tilt-x, 6deg)) rotateY(var(--tilt-y, -14deg));
-    transition: transform 0.35s ease-out;
-    will-change: transform;
+  .tour-in-prev {
+    animation: tour-in-prev 0.45s cubic-bezier(0.22, 0.8, 0.3, 1) both;
   }
-  .stack-layer {
-    transform: translateZ(var(--z, 0px));
-    backface-visibility: hidden;
+  @keyframes tour-in-next {
+    from { opacity: 0; transform: translateY(10px) scale(1.012); }
+    to { opacity: 1; transform: none; }
   }
-  .float-slow {
-    animation: float-slow 7s ease-in-out infinite;
+  @keyframes tour-in-prev {
+    from { opacity: 0; transform: translateY(-10px) scale(1.012); }
+    to { opacity: 1; transform: none; }
   }
-  .float-slower {
-    animation: float-slow 9s ease-in-out -3s infinite;
+  .tour-ripple {
+    animation: tour-ripple 0.55s ease-out both;
   }
-  @keyframes float-slow {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -10px; }
+  @keyframes tour-ripple {
+    from { transform: scale(0.3); opacity: 0.9; }
+    to { transform: scale(1.9); opacity: 0; }
   }
-  .lift-3d {
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  .tour-label {
+    animation: tour-label 0.4s ease-out both;
   }
-  .lift-3d:hover {
-    transform: perspective(900px) rotateX(2.5deg) translateY(-6px);
-    box-shadow: var(--shadow-luxe);
+  @keyframes tour-label {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .float-slow, .float-slower { animation: none; }
-    .stack-3d, .lift-3d { transition: none; }
-    .lift-3d:hover { transform: none; }
+    .tour-in-next, .tour-in-prev, .tour-ripple, .tour-label { animation: none; }
   }
 }
