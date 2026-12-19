@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { demoCurrency } from "@/lib/money";
 import { format } from "date-fns";
 import { Mail, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -22,7 +23,7 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 export function SettingsPanel() {
   const settings = useSpaStore((s) => s.settings);
   const rooms = useSpaStore((s) => s.rooms);
-  const [payout, setPayout] = useState(String(settings.payoutPercent));
+  const [payout, setPayout] = useState(String(settings.payPerMinute));
   const [room, setRoom] = useState("");
 
   return (
@@ -33,19 +34,23 @@ export function SettingsPanel() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Therapist payout (% of each completed treatment)</Label>
+            <Label>
+              {demoCurrency() === "ILS"
+                ? "Therapist pay per minute (₪, for each completed treatment)"
+                : "Therapist pay per minute ($, for each completed treatment)"}
+            </Label>
             <div className="flex gap-2">
               <Input
                 type="number"
                 min={0}
-                max={100}
+                step={0.05}
                 value={payout}
                 onChange={(e) => setPayout(e.target.value)}
               />
               <Button
                 onClick={() => {
-                  const res = store.updateSettings({ payoutPercent: Number(payout) });
-                  if (res.ok) toast.success("Payout saved");
+                  const res = store.updateSettings({ payPerMinute: Number(payout) });
+                  if (res.ok) toast.success("Pay rate saved");
                   else toast.error(res.reason);
                 }}
               >

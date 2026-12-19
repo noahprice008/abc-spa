@@ -122,7 +122,9 @@ describe("booking rules", () => {
     const s = store.get();
     const t = treatmentById("t_deep");
     const user = s.users.find((u) => u.id === "u_t1")!;
-    const res = checkTherapistFor(s, user, today, 9, t, { now: new Date(2026, 11, 18, 13, 0) });
+    const res = checkTherapistFor(s, user, today, 9, t, {
+      now: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 13, 0),
+    });
     assert.equal(res.ok, false);
   });
 

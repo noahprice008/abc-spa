@@ -1,3 +1,4 @@
+import { MARKET_STORAGE_KEY } from "@/lib/market-host";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Locale = "en" | "he" | "ar" | "ru" | "fr" | "es";
@@ -256,17 +257,27 @@ interface Ctx {
   setLocale: (l: Locale) => void;
   t: (key: string) => string;
   market: Market;
+  /** True when the whole domain is the Israeli site (its home page is "/"). */
+  hostIsIL: boolean;
   setMarket: (m: Market) => void;
   /** Languages a guest can switch between. Empty on the international site. */
   guestLocales: typeof LOCALES;
 }
 
 const I18nContext = createContext<Ctx | null>(null);
-const MARKET_KEY = "abcspa.market";
+const MARKET_KEY = MARKET_STORAGE_KEY;
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
+export function LanguageProvider({
+  children,
+  hostMarket = "intl",
+}: {
+  children: ReactNode;
+  hostMarket?: Market;
+}) {
   const [saved, setSaved] = useState<Locale>("he");
-  const [market, setMarketState] = useState<Market>("intl");
+  const [stored, setMarketState] = useState<Market>("intl");
+  /** The Israeli domain is always Israeli. Elsewhere the market is only Israeli after visiting /he. */
+  const market: Market = hostMarket === "il" ? "il" : stored;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -322,10 +333,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       setLocale,
       t: (key: string) => dictionaries[locale][key] ?? dictionaries.en[key] ?? key,
       market,
+      hostIsIL: hostMarket === "il",
       setMarket,
       guestLocales,
     }),
-    [locale, dir, market, guestLocales],
+    [locale, dir, market, guestLocales, hostMarket],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

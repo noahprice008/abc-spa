@@ -1,4 +1,5 @@
 import { FeatureGate } from "@/components/spa/FeatureGate";
+import { demoCurrency, money } from "@/lib/money";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { addDays, format, startOfWeek } from "date-fns";
@@ -41,12 +42,14 @@ import { toast } from "sonner";
 import { todayISO } from "@/lib/dates";
 import {
   availableTherapistsAt,
+  bookingMinutes,
   bookingSlots,
   bookingSortKey,
   currentUser,
   displayStatus,
   formatHour,
   formatRange,
+  payoutOf,
   HOUR_SLOTS,
   isBookingCompleted,
   priceOf,
@@ -196,7 +199,7 @@ function Overview() {
       />
       <Kpi
         title="Revenue · completed"
-        value={`$${stats.completedRevenue.toLocaleString()}`}
+        value={money(stats.completedRevenue.toLocaleString())}
         icon={<DollarSign className="h-4 w-4" />}
       />
       <Kpi
@@ -242,7 +245,7 @@ function NextBookingRow({ b }: { b: Booking }) {
         {room ? ` · ${room.name}` : ""}
       </div>
       <div className="text-muted-foreground">
-        {b.date} · {formatRange(b.hour_slot, bookingSlots(state, b))}
+        {b.date} · {formatRange(b.hour_slot, bookingSlots(state, b), bookingMinutes(state, b))}
       </div>
       <div className="flex items-center gap-2">
         {b.source === "phone" && <Badge variant="outline">Phone</Badge>}
@@ -374,7 +377,12 @@ function MasterCalendar() {
                             <div key={b.id} className="mb-1 rounded bg-primary/10 p-1">
                               <div className="truncate font-medium">{c?.full_name}</div>
                               <div className="truncate text-[10px] text-muted-foreground">
-                                {t?.title} · {formatRange(b.hour_slot, bookingSlots(state, b))}
+                                {t?.title} ·{" "}
+                                {formatRange(
+                                  b.hour_slot,
+                                  bookingSlots(state, b),
+                                  bookingMinutes(state, b),
+                                )}
                                 {state.rooms.find((r) => r.id === b.room_id)
                                   ? ` · ${state.rooms.find((r) => r.id === b.room_id)?.name}`
                                   : ""}
@@ -453,10 +461,7 @@ function TherapistManagement() {
             const completed = state.bookings.filter(
               (b) => b.therapist_id === t.id && isBookingCompleted(state, b),
             );
-            const payout = completed.reduce(
-              (sum, b) => sum + priceOf(state, b) * (state.settings.payoutPercent / 100),
-              0,
-            );
+            const payout = completed.reduce((sum, b) => sum + payoutOf(state, b), 0);
             return (
               <div
                 key={t.id}
@@ -469,7 +474,7 @@ function TherapistManagement() {
                   </div>
                   <div className="mt-1 text-xs text-muted-foreground">
                     Availability slots submitted: {submitted} · Completed: {completed.length} · Est.
-                    payout: ${payout.toFixed(0)}
+                    payout: {money(payout.toFixed(0))}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -763,7 +768,7 @@ function TreatmentManagement() {
   const [form, setForm] = useState({
     title: "",
     description: "",
-    duration_minutes: 60,
+    duration_minutes: 50,
     price: 100,
   });
   return (
@@ -831,7 +836,7 @@ function TreatmentManagement() {
               />
             </div>
             <div>
-              <Label>Price ($)</Label>
+              <Label>{demoCurrency() === "ILS" ? "Price (₪)" : "Price ($)"}</Label>
               <Input
                 type="number"
                 value={form.price}
@@ -844,7 +849,7 @@ function TreatmentManagement() {
             onClick={() => {
               if (!form.title) return toast.error("Title required");
               store.addTreatment({ ...form, active: true });
-              setForm({ title: "", description: "", duration_minutes: 60, price: 100 });
+              setForm({ title: "", description: "", duration_minutes: 50, price: 100 });
               toast.success("Treatment added");
             }}
           >

@@ -35,6 +35,7 @@ export const Route = createFileRoute("/api/agent-chat")({
           message?: unknown;
           sessionId?: unknown;
           context?: unknown;
+          lang?: unknown;
         };
         const context = parseContext(body.context);
         const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -45,9 +46,10 @@ export const Route = createFileRoute("/api/agent-chat")({
         // The demo always uses the built-in concierge, which cannot fail or time out. A client build
         // can turn on a real AI agent (n8n) by setting AGENT_MODE=live and AGENT_WEBHOOK_URL.
         // Even then, if the agent fails the built-in concierge answers, so the chat always works.
+        const lang = body.lang === "he" ? "he" : "en";
         const webhookUrl = process.env["AGENT_WEBHOOK_URL"];
         if (!webhookUrl || process.env["AGENT_MODE"] !== "live") {
-          return Response.json({ reply: demoConciergeReply(message, context) });
+          return Response.json({ reply: demoConciergeReply(message, context, lang) });
         }
 
         let upstream: Response;
@@ -68,7 +70,7 @@ export const Route = createFileRoute("/api/agent-chat")({
           });
         } catch (err) {
           console.error("[agent-chat] network failure", err);
-          return Response.json({ reply: demoConciergeReply(message, context) });
+          return Response.json({ reply: demoConciergeReply(message, context, lang) });
         }
 
         const text = await upstream.text();
@@ -80,7 +82,7 @@ export const Route = createFileRoute("/api/agent-chat")({
             `[agent-chat] upstream ${upstream.status} from ${webhookUrl}:`,
             text.slice(0, 300),
           );
-          return Response.json({ reply: demoConciergeReply(message, context) });
+          return Response.json({ reply: demoConciergeReply(message, context, lang) });
         }
 
         let reply = text;

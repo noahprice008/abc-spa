@@ -1,4 +1,5 @@
 import { liveSummary, store } from "@/lib/spa-store";
+import { useI18n } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,8 @@ import { Input } from "@/components/ui/input";
 type Msg = { role: "user" | "agent"; text: string };
 
 export function AgentChat() {
+  const { market, locale } = useI18n();
+  const il = market === "il" && locale === "he";
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -43,6 +46,7 @@ export function AgentChat() {
           message: text,
           sessionId: sessionId.current,
           context: liveSummary(store.get()),
+          lang: il ? "he" : "en",
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -119,19 +123,20 @@ export function AgentChat() {
           </div>
 
           <div className="flex flex-wrap gap-1.5 border-t border-[color:var(--gold)]/20 px-3 pt-2.5">
-            {["Opening hours", "Treatments and prices", "Next free time", "Change or cancel"].map(
-              (chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  disabled={sending}
-                  onClick={() => void send(chip)}
-                  className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
-                >
-                  {chip}
-                </button>
-              ),
-            )}
+            {(il
+              ? ["שעות פתיחה", "טיפולים ומחירים", "הזמן הפנוי הקרוב", "שינוי או ביטול"]
+              : ["Opening hours", "Treatments and prices", "Next free time", "Change or cancel"]
+            ).map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                disabled={sending}
+                onClick={() => void send(chip)}
+                className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
+              >
+                {chip}
+              </button>
+            ))}
           </div>
 
           <form

@@ -107,17 +107,6 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                   <ArrowRight className="ms-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </a>
               </Button>
-              <Button asChild variant="ghost" size="sm" className="min-h-11 rounded-full">
-                <Link
-                  to={c.header.other.href}
-                  aria-label={c.header.other.label}
-                  lang={c.header.other.href === "/he" ? "he" : "en"}
-                  dir="ltr"
-                >
-                  <Globe className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                  {c.header.other.label}
-                </Link>
-              </Button>
             </>
           ) : (
             <>

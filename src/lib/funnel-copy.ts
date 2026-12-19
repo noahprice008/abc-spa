@@ -15,7 +15,6 @@ export interface FunnelCopy {
     prices: string;
     demo: string;
     menu: string;
-    other: { label: string; short: string; href: "/" | "/he" };
   };
   hero: {
     eyebrow: string;
@@ -114,6 +113,7 @@ export interface FunnelCopy {
     next: string;
     pause: string;
     play: string;
+    works: string;
     of: string;
     groups: Record<"Guest" | "Therapist" | "Manager", { label: string; blurb: string }>;
     slides: Record<string, { title: string; caption: string }>;
@@ -134,7 +134,6 @@ const en: FunnelCopy = {
     prices: "Get my prices",
     demo: "Try the live demo",
     menu: "Open menu",
-    other: { label: "עברית", short: "עב", href: "/he" },
   },
   hero: {
     eyebrow: "Scheduling and booking for spas",
@@ -142,7 +141,13 @@ const en: FunnelCopy = {
     body: "Therapists send their hours online. You see the whole week in one place. Guests can only book times that are really free. Try the working demo yourself in three minutes.",
     demo: "Try the live demo",
     prices: "Get my prices",
-    ticks: ["Free to try", "No sign-up", "No password", "Works on phone, tablet and computer"],
+    ticks: [
+      "Free to try",
+      "No sign-up",
+      "No password",
+      "Works on phone, tablet and computer",
+      "Guests and staff can download the app",
+    ],
   },
   problems: {
     title: "Sound familiar?",
@@ -187,7 +192,7 @@ const en: FunnelCopy = {
     eyebrow: "Plans",
     title: "Pick the size that fits your spa.",
     intro:
-      "Every plan includes scheduling, booking and unlimited therapists, plus hosting, security updates, maintenance, backups and email support. Start small and upgrade anytime, no fuss.",
+      "Every plan includes scheduling, booking and unlimited therapists, plus hosting, security updates, maintenance, backups and email support. Your guests and staff can download the app to their phones, and the manager can open it on any device. Start small and upgrade anytime, no fuss.",
     seeDemo: "See {name} in the demo",
     items: [
       {
@@ -227,6 +232,10 @@ const en: FunnelCopy = {
     eyebrow: "Questions",
     title: "Good to know.",
     items: [
+      {
+        q: "Can my guests and staff download the app?",
+        a: "Yes. Guests and therapists can add the app to their phone in a few taps and open it like any other app. The manager can use it on any device: phone, tablet or computer.",
+      },
       {
         q: "Do I need to be good with computers?",
         a: "No. Therapists tick boxes on their phone and you look at a calendar. We build and set up everything for you.",
@@ -341,6 +350,7 @@ const en: FunnelCopy = {
     aria: "A guided tour of the scheduling demo",
     prev: "Previous screen",
     next: "Next screen",
+    works: "Works on mobile, PC and tablet",
     pause: "Pause the tour",
     play: "Play the tour",
     of: "of",
@@ -367,7 +377,6 @@ const he: FunnelCopy = {
     prices: "קבלו מחירים",
     demo: "נסו את הדמו החי",
     menu: "פתיחת תפריט",
-    other: { label: "English", short: "EN", href: "/" },
   },
   hero: {
     eyebrow: "שיבוץ והזמנות לספא",
@@ -375,7 +384,13 @@ const he: FunnelCopy = {
     body: "המטפלות שולחות את השעות שלהן אונליין. אתם רואים את כל השבוע במקום אחד. לקוחות יכולים להזמין רק שעות שבאמת פנויות. נסו את הדמו העובד בעצמכם, בשלוש דקות.",
     demo: "נסו את הדמו החי",
     prices: "קבלו מחירים",
-    ticks: ["ניסיון בחינם", "בלי הרשמה", "בלי סיסמה", "עובד בנייד, בטאבלט ובמחשב"],
+    ticks: [
+      "ניסיון בחינם",
+      "בלי הרשמה",
+      "בלי סיסמה",
+      "עובד בנייד, בטאבלט ובמחשב",
+      "הלקוחות והצוות מורידים את האפליקציה",
+    ],
   },
   problems: {
     title: "מוכר לכם?",
@@ -420,7 +435,7 @@ const he: FunnelCopy = {
     eyebrow: "מסלולים",
     title: "בחרו את הגודל שמתאים לספא שלכם.",
     intro:
-      "כל מסלול כולל שיבוץ, הזמנות ומטפלות ללא הגבלה, וגם אחסון, עדכוני אבטחה, תחזוקה, גיבויים ותמיכה במייל. מתחילים בקטן ומשדרגים בכל עת, בלי כאב ראש.",
+      "כל מסלול כולל שיבוץ, הזמנות ומטפלות ללא הגבלה, וגם אחסון, עדכוני אבטחה, תחזוקה, גיבויים ותמיכה במייל. הלקוחות והצוות יכולים להוריד את האפליקציה לטלפון, והמנהלת יכולה לפתוח אותה בכל מכשיר. מתחילים בקטן ומשדרגים בכל עת, בלי כאב ראש.",
     seeDemo: "ראו את {name} בדמו",
     items: [
       {
@@ -435,7 +450,7 @@ const he: FunnelCopy = {
       },
       {
         tag: "אתר ותשלומים",
-        line: "כל מה שיש ב-Calm, ועוד אתר לספא שלכם ותשלומים אונליין.",
+        line: "כל מה שיש ברוגע, ועוד אתר לספא שלכם ותשלומים אונליין.",
         bullets: [
           "אתר עם תפריט הטיפולים שלכם",
           "תשלום בכרטיס, PayPal, Apple Pay או Google Pay",
@@ -445,7 +460,7 @@ const he: FunnelCopy = {
       },
       {
         tag: "הפלטפורמה המלאה",
-        line: "כל מה שיש ב-Glow, ועוד כלים לספא עמוס יותר.",
+        line: "כל מה שיש בזוהר, ועוד כלים לספא עמוס יותר.",
         bullets: [
           "עד 3 סניפים, חדרים ורשימת המתנה",
           "עוזר צ'אט ללקוחות",
@@ -464,6 +479,10 @@ const he: FunnelCopy = {
     title: "טוב לדעת.",
     items: [
       {
+        q: "הלקוחות והצוות יכולים להוריד את האפליקציה?",
+        a: "כן. לקוחות ומטפלות מוסיפים את האפליקציה לטלפון בכמה נגיעות ופותחים אותה כמו כל אפליקציה. המנהלת יכולה להשתמש בה בכל מכשיר: טלפון, טאבלט או מחשב.",
+      },
+      {
         q: "צריך להבין במחשבים?",
         a: "לא. המטפלות מסמנות תיבות בנייד ואתם מסתכלים ביומן. אנחנו בונים ומקימים הכול בשבילכם.",
       },
@@ -473,7 +492,7 @@ const he: FunnelCopy = {
       },
       {
         q: "אפשר להתחיל בקטן ולשדרג אחר כך?",
-        a: "כן, בכל עת, בלי כאב ראש. אפשר לעבור מ-Calm ל-Glow או ל-Bliss כשתהיו מוכנים. עלות הבנייה של השדרוג תימסר לכם לפני שתחליטו.",
+        a: "כן, בכל עת, בלי כאב ראש. אפשר לעבור מרוגע לזוהר או לאושר כשתהיו מוכנים. עלות הבנייה של השדרוג תימסר לכם לפני שתחליטו.",
       },
       {
         q: "כבר יש לי כלי הזמנות. אפשר להמשיך איתו?",
@@ -481,7 +500,7 @@ const he: FunnelCopy = {
       },
       {
         q: "אילו שפות יש?",
-        a: "ממשק הלקוחות והצוות עובד בעברית ובאנגלית בכל מסלול. במסלולי Glow ו-Bliss מתווספות ערבית, רוסית, צרפתית וספרדית, כדי שגם הלקוחות והצוות שלכם ירגישו בבית.",
+        a: "ממשק הלקוחות והצוות עובד בעברית ובאנגלית בכל מסלול. במסלולי זוהר ואושר מתווספות ערבית, רוסית, צרפתית וספרדית, כדי שגם הלקוחות והצוות שלכם ירגישו בבית.",
       },
       {
         q: "מה קורה אחרי שסיפרתי לכם על הספא?",
@@ -553,7 +572,7 @@ const he: FunnelCopy = {
     menu: "תפריט הטיפולים בדמו",
     ownTitle: "קבלו משלכם",
     prices: "קבלו מחירים",
-    plans: "המסלולים Calm, Glow ו-Bliss",
+    plans: "המסלולים רוגע, זוהר ואושר",
     faq: "שאלות נפוצות",
     builtTitle: "נבנה על ידי",
     builtBody: "ELEVEX מעצבת ובונה עותק משלכם, סביב הצוות, הטיפולים והמותג שלכם.",
@@ -576,6 +595,7 @@ const he: FunnelCopy = {
     aria: "סיור מודרך בדמו של מערכת השיבוצים",
     prev: "המסך הקודם",
     next: "המסך הבא",
+    works: "עובד בנייד, במחשב ובטאבלט",
     pause: "עצירת הסיור",
     play: "הפעלת הסיור",
     of: "מתוך",

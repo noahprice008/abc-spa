@@ -1,4 +1,5 @@
 import { MapPin, Plus } from "lucide-react";
+import { money } from "@/lib/money";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -53,7 +54,7 @@ export function LocationsPanel() {
                   <dt className="text-xs text-muted-foreground">Bookings</dt>
                 </div>
                 <div>
-                  <dd className="font-serif text-2xl">${r.revenue}</dd>
+                  <dd className="font-serif text-2xl">{money(r.revenue)}</dd>
                   <dt className="text-xs text-muted-foreground">Revenue</dt>
                 </div>
               </dl>

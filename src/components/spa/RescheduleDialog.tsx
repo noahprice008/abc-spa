@@ -47,7 +47,8 @@ export function RescheduleDialog({
         <DialogHeader>
           <DialogTitle className="font-serif text-2xl">Change time</DialogTitle>
           <DialogDescription>
-            {treatment?.title}. Currently {booking.date}, {formatRange(booking.hour_slot, slots)}.
+            {treatment?.title}. Currently {booking.date},{" "}
+            {formatRange(booking.hour_slot, slots, treatment?.duration_minutes)}.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -80,7 +81,7 @@ export function RescheduleDialog({
                       onOpenChange(false);
                     }}
                   >
-                    {formatRange(h, slots)}
+                    {formatRange(h, slots, treatment?.duration_minutes)}
                   </Button>
                 ))}
               </div>

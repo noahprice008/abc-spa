@@ -6,11 +6,11 @@ const ForcedLang = createContext<FunnelLang | null>(null);
 
 /** Pins the language of everything inside, and records which site the visitor is on. */
 export function FunnelLangProvider({ lang, children }: { lang: FunnelLang; children: ReactNode }) {
-  const { setMarket } = useI18n();
+  const { setMarket, hostIsIL } = useI18n();
   useEffect(() => {
-    setMarket(lang === "he" ? "il" : "intl");
+    if (!hostIsIL) setMarket(lang === "he" ? "il" : "intl");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
+  }, [lang, hostIsIL]);
   return <ForcedLang.Provider value={lang}>{children}</ForcedLang.Provider>;
 }
 
@@ -27,5 +27,6 @@ export function useCopy(): FunnelCopy {
 
 /** Where "home" is for this visitor: the Hebrew home page for the Israeli site. */
 export function useHomePath(): "/" | "/he" {
-  return useFunnelLang() === "he" ? "/he" : "/";
+  const { hostIsIL } = useI18n();
+  return useFunnelLang() === "he" && !hostIsIL ? "/he" : "/";
 }

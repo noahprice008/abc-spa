@@ -1,6 +1,6 @@
-import { useCopy } from "@/lib/funnel";
+import { useCopy, useFunnelLang } from "@/lib/funnel";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Monitor, Pause, Play, Smartphone, Tablet } from "lucide-react";
 import { TOUR_GROUPS, TOUR_SIZE, TOUR_SLIDES, tourImage, type TourGroup } from "@/lib/tour";
 import { cn } from "@/lib/utils";
 
@@ -14,11 +14,12 @@ type Phase = "show" | "move" | "press";
 /**
  * A framed, self-playing tour of the real screens: a tablet on phones and tablets, a monitor on
  * large screens. Every screen "taps" its way to the next one. Guests can also press the arrows,
- * swipe, use the left and right keys, or jump to a group. It pauses when hovered, off-screen or
- * when the visitor prefers reduced motion.
+ * swipe, use the left and right keys, or jump to a group. It plays by itself and only the controls
+ * pause it. It also rests while off-screen, or when the visitor prefers reduced motion.
  */
 export function TourShowcase() {
   const tc = useCopy().tour;
+  const lang = useFunnelLang();
   const dirOfText = useCopy().dir;
   const L = (id: string, title: string, caption: string) => ({
     title: tc.slides[id]?.title ?? title,
@@ -28,7 +29,6 @@ export function TourShowcase() {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [phase, setPhase] = useState<Phase>("show");
-  const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(true);
   const [calm, setCalm] = useState(false);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -36,7 +36,9 @@ export function TourShowcase() {
   const touchStart = useRef<number | null>(null);
 
   const slide = TOUR_SLIDES[index];
-  const running = playing && !hovered && visible && !calm;
+  // Only the controls pause the tour. Hovering, tapping or touching the screen never does.
+  const running = playing && visible && !calm;
+  const tap = lang === "he" ? (slide.tapHe ?? slide.tap) : slide.tap;
 
   useEffect(() => {
     setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -57,9 +59,9 @@ export function TourShowcase() {
     for (const n of [1, 2]) {
       const s = TOUR_SLIDES[(index + n) % total];
       const img = new Image();
-      img.src = tourImage(s.id);
+      img.src = tourImage(s.id, lang);
     }
-  }, [index, total]);
+  }, [index, total, lang]);
 
   const go = useCallback(
     (to: number, d: 1 | -1 = 1) => {
@@ -75,12 +77,12 @@ export function TourShowcase() {
     if (!running) return;
     const t =
       phase === "show"
-        ? setTimeout(() => setPhase(slide.tap ? "move" : "press"), SHOW_MS)
+        ? setTimeout(() => setPhase(tap ? "move" : "press"), SHOW_MS)
         : phase === "move"
           ? setTimeout(() => setPhase("press"), MOVE_MS)
-          : setTimeout(() => go(index + 1, 1), slide.tap ? PRESS_MS : 600);
+          : setTimeout(() => go(index + 1, 1), tap ? PRESS_MS : 600);
     return () => clearTimeout(t);
-  }, [running, phase, index, slide.tap, go]);
+  }, [running, phase, index, tap, go]);
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") go(index + 1, 1);
@@ -93,6 +95,8 @@ export function TourShowcase() {
   const inGroup = TOUR_SLIDES.map((s, i) => ({ s, i })).filter((x) => x.s.group === slide.group);
   const posInGroup = inGroup.findIndex((x) => x.i === index) + 1;
 
+  const slideText = L(slide.id, slide.title, slide.caption);
+
   return (
     <div
       ref={root}
@@ -104,9 +108,9 @@ export function TourShowcase() {
       onKeyDown={onKey}
       className="w-full rounded-2xl outline-offset-8"
     >
-      {/* Group switch */}
-      <div className="mb-5 flex justify-center">
-        <div className="inline-flex rounded-full border border-border bg-card p-1 shadow-sm">
+      {/* Group switch and the device note, on one compact line */}
+      <div className="mb-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <div className="inline-flex rounded-full border border-border bg-card p-0.5 shadow-sm">
           {TOUR_GROUPS.map((g) => (
             <button
               key={g.id}
@@ -114,7 +118,7 @@ export function TourShowcase() {
               onClick={() => go(groupStart(g.id), 1)}
               aria-pressed={slide.group === g.id}
               className={cn(
-                "rounded-full px-3.5 py-2.5 text-xs font-medium transition-colors sm:px-4 sm:py-1.5 sm:text-sm",
+                "rounded-full px-3 py-2 text-xs font-medium transition-colors sm:py-1",
                 slide.group === g.id
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -124,26 +128,24 @@ export function TourShowcase() {
             </button>
           ))}
         </div>
+        <span
+          dir={dirOfText}
+          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"
+        >
+          <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+          <Tablet className="h-3.5 w-3.5" aria-hidden="true" />
+          <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+          {tc.works}
+        </span>
       </div>
 
-      {/* Device */}
-      <div
-        className="mx-auto w-full max-w-[44rem] lg:max-w-none"
-        onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-      >
-        <div
-          className={cn(
-            "relative mx-auto bg-[#14181b] shadow-[0_40px_80px_-30px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)]",
-            // Tablet frame: thick, very round bezel. Monitor frame on large screens: slim and square.
-            "rounded-[1.6rem] p-[3.2%] sm:rounded-[2rem]",
-            "lg:rounded-[0.9rem] lg:p-[1.1%] lg:pb-[1.6%]",
-          )}
-        >
+      {/* Device: always a tablet */}
+      <div className="mx-auto w-full max-w-[44rem]">
+        <div className="relative mx-auto rounded-[1.6rem] bg-[#14181b] p-[3.2%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)] sm:rounded-[2rem]">
           {/* camera */}
-          <span className="absolute left-1/2 top-[1.3%] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#2b3236] sm:block lg:top-[0.45%] lg:h-1 lg:w-1" />
+          <span className="absolute left-1/2 top-[1.3%] hidden h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#2b3236] sm:block" />
           <div
-            className="relative touch-pan-y select-none overflow-hidden rounded-[0.8rem] bg-background sm:rounded-[1rem] lg:rounded-[0.3rem]"
+            className="relative touch-pan-y select-none overflow-hidden rounded-[0.8rem] bg-background sm:rounded-[1rem]"
             style={{ aspectRatio: `${TOUR_SIZE.width} / ${TOUR_SIZE.height}` }}
             onTouchStart={(e) => (touchStart.current = e.touches[0].clientX)}
             onTouchEnd={(e) => {
@@ -157,15 +159,12 @@ export function TourShowcase() {
             {TOUR_SLIDES.map((s, i) => {
               const near = [0, 1, 2, total - 1].some((n) => (index + n) % total === i);
               const current = i === index;
+              const t = L(s.id, s.title, s.caption);
               return (
                 <img
                   key={s.id}
-                  src={near || current ? tourImage(s.id) : undefined}
-                  alt={
-                    current
-                      ? `${L(s.id, s.title, s.caption).title}. ${L(s.id, s.title, s.caption).caption}`
-                      : ""
-                  }
+                  src={near || current ? tourImage(s.id, lang) : undefined}
+                  alt={current ? `${t.title}. ${t.caption}` : ""}
                   aria-hidden={!current}
                   width={TOUR_SIZE.width}
                   height={TOUR_SIZE.height}
@@ -186,13 +185,13 @@ export function TourShowcase() {
             })}
 
             {/* The finger */}
-            {slide.tap && !calm && (
+            {tap && !calm && (
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute z-20"
                 style={{
-                  left: `${slide.tap.x}%`,
-                  top: `${slide.tap.y}%`,
+                  left: `${tap.x}%`,
+                  top: `${tap.y}%`,
                   transform: phase === "show" ? "translate(9vw, 6vw)" : "translate(0, 0)",
                   opacity: phase === "show" ? 0 : 1,
                   transition:
@@ -222,56 +221,24 @@ export function TourShowcase() {
             <div className="pointer-events-none absolute inset-0 z-30 bg-[linear-gradient(115deg,rgba(255,255,255,0.1)_0%,rgba(255,255,255,0)_32%)]" />
           </div>
         </div>
-        {/* Monitor stand, large screens only */}
-        <div className="mx-auto hidden h-8 w-[11%] bg-gradient-to-b from-[#2b3236] to-[#14181b] lg:block" />
-        <div className="mx-auto hidden h-2 w-[26%] rounded-full bg-gradient-to-b from-[#2b3236] to-[#14181b] shadow-[0_10px_20px_-6px_rgba(20,40,45,0.5)] lg:block" />
       </div>
 
-      {/* Label and controls */}
-      <div className="mx-auto mt-6 flex max-w-xl items-center gap-3">
+      {/* Compact controls: previous, play or pause, a short label, next, and a thin progress bar */}
+      <div className="mx-auto mt-3 flex max-w-[44rem] items-center gap-2">
         <button
           type="button"
           onClick={() => go(index - 1, -1)}
           aria-label={tc.prev}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary"
         >
-          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
-        <div
-          dir={dirOfText}
-          className="min-w-0 flex-1 text-center"
-          aria-live={running ? "off" : "polite"}
-        >
-          <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-[color:var(--gold)]">
-            {tc.groups[slide.group].label} · {posInGroup} {tc.of} {inGroup.length}
-          </div>
-          <div
-            key={slide.id}
-            className="tour-label mt-1 font-serif text-xl leading-tight sm:text-2xl"
-          >
-            {L(slide.id, slide.title, slide.caption).title}
-          </div>
-          <p key={`${slide.id}-c`} className="tour-label mt-1 text-sm text-muted-foreground">
-            {L(slide.id, slide.title, slide.caption).caption}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => go(index + 1, 1)}
-          aria-label={tc.next}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary"
-        >
-          <ChevronRight className="h-5 w-5" aria-hidden="true" />
-        </button>
-      </div>
-
-      {/* Progress */}
-      <div className="mt-5 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? tc.pause : tc.play}
-          className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+          aria-pressed={!playing}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary"
         >
           {playing ? (
             <Pause className="h-4 w-4" aria-hidden="true" />
@@ -279,29 +246,57 @@ export function TourShowcase() {
             <Play className="h-4 w-4" aria-hidden="true" />
           )}
         </button>
-        <div className="flex items-center gap-1.5">
-          {TOUR_SLIDES.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => go(i, i >= index ? 1 : -1)}
-              aria-label={`${i + 1} ${tc.of} ${total}: ${L(s.id, s.title, s.caption).title}`}
-              aria-current={i === index}
-              className="group grid h-6 place-items-center px-[1px]"
-            >
-              <span
-                className={cn(
-                  "block h-1.5 rounded-full transition-all duration-300",
-                  i === index
-                    ? "w-6 bg-primary"
-                    : s.group === slide.group
-                      ? "w-1.5 bg-primary/40 group-hover:bg-primary/70"
-                      : "w-1.5 bg-border group-hover:bg-muted-foreground/50",
-                )}
-              />
-            </button>
-          ))}
+        <div
+          dir={dirOfText}
+          className="min-w-0 flex-1 text-center"
+          aria-live={running ? "off" : "polite"}
+        >
+          <div
+            key={slide.id}
+            className="tour-label truncate font-serif text-base leading-tight sm:text-lg"
+          >
+            {slideText.title}
+          </div>
+          <p
+            key={`${slide.id}-c`}
+            className="tour-label line-clamp-2 text-xs leading-snug text-muted-foreground"
+          >
+            {slideText.caption}
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={() => go(index + 1, 1)}
+          aria-label={tc.next}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary"
+        >
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Progress: one thin segment per screen. Tap a segment to jump there. */}
+      <div className="mx-auto mt-2 flex max-w-[44rem] items-center justify-center gap-[3px]">
+        {TOUR_SLIDES.map((s, i) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => go(i, i >= index ? 1 : -1)}
+            aria-label={`${i + 1} ${tc.of} ${total}: ${L(s.id, s.title, s.caption).title}`}
+            aria-current={i === index}
+            className="group grid h-4 flex-1 place-items-center"
+          >
+            <span
+              className={cn(
+                "block h-[3px] w-full rounded-full transition-colors",
+                i === index
+                  ? "bg-primary"
+                  : s.group === slide.group
+                    ? "bg-primary/35 group-hover:bg-primary/60"
+                    : "bg-border group-hover:bg-muted-foreground/50",
+              )}
+            />
+          </button>
+        ))}
       </div>
     </div>
   );

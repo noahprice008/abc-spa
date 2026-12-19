@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { money } from "@/lib/money";
 import { CreditCard, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -117,7 +118,7 @@ export function CheckoutDialog({
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
       <DialogContent className="max-w-md gap-0 overflow-hidden p-0">
         <DialogHeader className="border-b border-border bg-secondary/40 p-6 text-left">
-          <DialogTitle className="font-serif text-2xl">Pay ${amount}</DialogTitle>
+          <DialogTitle className="font-serif text-2xl">Pay {money(amount)}</DialogTitle>
           <DialogDescription>{title}</DialogDescription>
         </DialogHeader>
         <div className="space-y-5 p-6">
@@ -163,7 +164,7 @@ export function CheckoutDialog({
                 ) : (
                   <GooglePayMark className="text-xl" />
                 )}
-                <span className="text-sm font-semibold">${amount}.00</span>
+                <span className="text-sm font-semibold">{money(`${amount}.00`)}</span>
               </div>
               <div className="rounded-lg bg-muted px-3 py-2.5 text-sm">
                 <div className="text-muted-foreground">Pay with</div>
@@ -296,7 +297,7 @@ export function CheckoutDialog({
                       </>
                     ) : (
                       <>
-                        <Lock className="mr-2 h-4 w-4" aria-hidden="true" /> Pay ${amount}
+                        <Lock className="mr-2 h-4 w-4" aria-hidden="true" /> Pay {money(amount)}
                       </>
                     )}
                   </Button>
@@ -327,7 +328,7 @@ export function CheckoutDialog({
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span>Aurelle Spa</span>
-                    <span className="font-semibold">${amount}.00</span>
+                    <span className="font-semibold">{money(`${amount}.00`)}</span>
                   </div>
                   <button
                     type="button"

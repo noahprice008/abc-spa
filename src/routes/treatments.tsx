@@ -1,4 +1,5 @@
 import { FeatureGate } from "@/components/spa/FeatureGate";
+import { money } from "@/lib/money";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Clock } from "lucide-react";
 import { SiteFooter } from "@/components/spa/SiteFooter";
@@ -38,8 +39,8 @@ function TreatmentsPage() {
         <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">The Menu</div>
         <h1 className="mt-2 font-serif text-5xl">Treatments & Rituals</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">
-          Every session is one hour, held between 9am and 5pm daily. Choose the ritual that calls
-          you today.
+          Treatments start on the hour, most last 50 minutes, and a 10-minute break follows each
+          one. Open 9am to 5pm daily. Choose the ritual that calls you today.
         </p>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -52,7 +53,9 @@ function TreatmentsPage() {
                   <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
                     <Clock className="h-3.5 w-3.5" /> {t.duration_minutes} min
                   </span>
-                  <span className="font-serif text-xl text-[color:var(--gold)]">${t.price}</span>
+                  <span className="font-serif text-xl text-[color:var(--gold)]">
+                    {money(t.price)}
+                  </span>
                 </div>
                 <Button asChild className="mt-4 rounded-full">
                   <Link to="/customer" search={{ treatment: t.id } as never}>

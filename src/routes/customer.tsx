@@ -1,8 +1,17 @@
 import { FeatureGate } from "@/components/spa/FeatureGate";
+import { money } from "@/lib/money";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
-import { CalendarDays, CheckCircle2, Clock, Sparkles, User as UserIcon, X } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+  User as UserIcon,
+  X,
+} from "lucide-react";
 import { SiteHeader } from "@/components/spa/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -235,6 +244,18 @@ function BookingWizard({ user }: { user: User }) {
         <CardContent className="p-5 sm:p-8">
           <Stepper current={step} />
           <div className="mt-8">
+            {step > 1 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="-ms-2 mb-4 min-h-11 gap-1.5 px-3 text-muted-foreground"
+                onClick={() => setStep(step - 1)}
+              >
+                <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                Back
+              </Button>
+            )}
             {step === 1 && (
               <div className="grid gap-4 sm:grid-cols-2">
                 {state.treatments
@@ -260,7 +281,9 @@ function BookingWizard({ user }: { user: User }) {
                           <Clock className="mr-1 inline h-3.5 w-3.5" />
                           {t.duration_minutes} min
                         </span>
-                        <span className="font-serif text-[color:var(--gold)]">${t.price}</span>
+                        <span className="font-serif text-[color:var(--gold)]">
+                          {money(t.price)}
+                        </span>
                       </div>
                     </button>
                   ))}
@@ -273,10 +296,12 @@ function BookingWizard({ user }: { user: User }) {
                   mode="single"
                   selected={date}
                   onSelect={(d) => {
+                    // Tapping the chosen day again deselects it. Keep it and move on.
+                    if (!d) return date ? setStep(3) : undefined;
                     setDate(d);
                     setHour(null);
                     setTherapistId(null);
-                    if (d) setStep(3);
+                    setStep(3);
                   }}
                   disabled={{ before: startOfToday() }}
                   className={cn("mt-4 rounded-lg border pointer-events-auto")}
@@ -289,11 +314,8 @@ function BookingWizard({ user }: { user: User }) {
                   Select time · {format(date, "EEEE, MMMM d")}
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Only times with an available therapist are enabled
-                  {treatment && slotsForTreatment(treatment) > 1
-                    ? `, and each is held for the full ${treatment.duration_minutes} minutes`
-                    : ""}
-                  .
+                  Only times with an available therapist are enabled. Treatments start on the hour,
+                  with a 10-minute break before the next guest.
                 </p>
                 {HOUR_SLOTS.every((h) => (availabilityBySlot[h] ?? []).length === 0) && (
                   <p className="mt-4 rounded-md border border-border/60 bg-secondary/40 p-3 text-sm">
@@ -415,7 +437,11 @@ function BookingWizard({ user }: { user: User }) {
                     k="Time"
                     v={
                       hour != null && treatment
-                        ? formatRange(hour, slotsForTreatment(treatment))
+                        ? formatRange(
+                            hour,
+                            slotsForTreatment(treatment),
+                            treatment.duration_minutes,
+                          )
                         : ""
                     }
                   />
@@ -427,13 +453,13 @@ function BookingWizard({ user }: { user: User }) {
                         : "Auto-assign"
                     }
                   />
-                  <Row k="Total" v={`$${treatment?.price ?? 0}`} />
+                  <Row k="Total" v={money(treatment?.price ?? 0)} />
                 </dl>
                 <div className="mt-6 flex flex-wrap gap-2">
                   {pkg.features.payments ? (
                     <>
                       <Button className="rounded-full" onClick={() => setPayOpen(true)}>
-                        Pay now · ${treatment?.price ?? 0}
+                        Pay now · {money(treatment?.price ?? 0)}
                       </Button>
                       <Button
                         variant="outline"
@@ -481,7 +507,9 @@ function BookingWizard({ user }: { user: User }) {
           <Summary
             label="Time"
             value={
-              hour != null && treatment ? formatRange(hour, slotsForTreatment(treatment)) : "—"
+              hour != null && treatment
+                ? formatRange(hour, slotsForTreatment(treatment), treatment.duration_minutes)
+                : "—"
             }
           />
           <Summary
@@ -495,7 +523,7 @@ function BookingWizard({ user }: { user: User }) {
             }
           />
           <div className="mt-4 border-t border-border/60 pt-4 font-serif text-2xl text-[color:var(--gold)]">
-            {treatment ? `$${treatment.price}` : "—"}
+            {treatment ? money(treatment.price) : "—"}
           </div>
         </CardContent>
       </Card>

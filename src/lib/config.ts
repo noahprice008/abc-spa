@@ -90,8 +90,8 @@ export const appConfig = {
   lastStartHour: 17,
   /** One schedule slot is this long. A longer treatment blocks several consecutive slots. */
   slotMinutes: 60,
-  /** Share of each completed treatment's price paid to the freelance therapist. */
-  payoutPercent: 60,
+  /** Pay for the freelance therapist, per minute of completed treatment. */
+  payPerMinute: 1.2,
   /** Therapists must confirm next week by this day and hour (local time). 5 = Friday. */
   submissionDeadline: { weekday: 5, hour: 18 },
   dataStore: "browser" as DataStore,

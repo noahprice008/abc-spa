@@ -93,7 +93,7 @@ function LandingInner() {
         ref={heroRef}
         className="relative overflow-hidden bg-[radial-gradient(60rem_30rem_at_85%_-10%,var(--teal-soft),transparent)]"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-14 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10 lg:py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-6 py-12 sm:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-10 lg:py-14">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/30 bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.18em] text-[color:var(--gold)] rtl:tracking-normal">
               {c.hero.eyebrow}

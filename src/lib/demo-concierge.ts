@@ -1,10 +1,16 @@
 import { seedTreatments, type LiveSummary } from "@/lib/spa-store";
+import { translateHe } from "@/lib/he-translate";
 
 /**
  * Built-in concierge for the demo: answers common guest questions from the spa's own data,
  * so the chat always works even when no AI agent webhook is configured.
  */
-export function demoConciergeReply(message: string, live?: LiveSummary): string {
+export function demoConciergeReply(
+  message: string,
+  live?: LiveSummary,
+  lang: "en" | "he" = "en",
+): string {
+  if (lang === "he") return demoConciergeReplyHe(message, live);
   const q = message.toLowerCase();
   const has = (...words: string[]) => words.some((w) => q.includes(w));
   // Use the visitor's live data when the page sent it, otherwise the built-in menu.
@@ -96,7 +102,7 @@ export function demoConciergeReply(message: string, live?: LiveSummary): string 
     return "Our therapists each have their own specialities, from deep tissue and sports massage to facials and prenatal care. When you book, you can choose who you'd like to see.";
   }
   if (has("pregnan", "prenatal")) {
-    return "Yes, we offer a Prenatal Massage: gentle, safe bodywork for expectant mothers, 60 minutes for $140.";
+    return "Yes, we offer a Prenatal Massage: gentle, safe bodywork for expectant mothers, 50 minutes for $140.";
   }
   if (has("gift", "voucher")) {
     return "Gift vouchers are a lovely idea. Ask at reception and the team will arrange one for you.";
@@ -112,4 +118,99 @@ export function demoConciergeReply(message: string, live?: LiveSummary): string 
     return "You're very welcome. Enjoy your visit!";
   }
   return "I can help with treatments and prices, opening hours, free times, or changing a booking. Tap one of the buttons below, or ask in your own words.";
+}
+
+/** The same concierge in Hebrew, for the Israeli site. Guests write in Hebrew and get Hebrew back. */
+function demoConciergeReplyHe(message: string, live?: LiveSummary): string {
+  const q = message.toLowerCase();
+  const has = (...words: string[]) => words.some((w) => q.includes(w));
+  const he = (t: string) => translateHe(t);
+  const price = (n: number) => `${n}\u00a0₪`;
+  const active = (live?.treatments ?? seedTreatments.filter((t) => t.active)).map((t) => ({
+    ...t,
+    title: he(t.title),
+    description: he(t.description),
+    nextTimes: (t as { nextTimes?: string[] }).nextTimes?.map(he),
+  }));
+
+  if (has("ביטול", "לבטל", "לשנות", "שינוי", "להזיז", "להעביר", "החזר")) {
+    return "אין בעיה. היכנסו לאזור הלקוחות ואפשר להעביר כל הזמנה עתידית לשעה אחרת או לבטל אותה בכמה נגיעות.";
+  }
+  const generic = new Set(["עיסוי", "טיפול", "טקס"]);
+  const match = active.find((t) => {
+    if (q.includes(t.title.toLowerCase())) return true;
+    return t.title.split(" ").some((w) => w.length > 3 && !generic.has(w) && q.includes(w));
+  });
+  const asksTimes = has(
+    "פנוי",
+    "פנויה",
+    "זמין",
+    "מתי",
+    "הקרוב",
+    "תור",
+    "להזמין",
+    "הזמנה",
+    "היום",
+    "מחר",
+    "השבוע",
+    "לקבוע",
+  );
+
+  if (match && asksTimes && live) {
+    return match.nextTimes?.length
+      ? `השעות הפנויות הקרובות ל${match.title} (${match.duration_minutes} דקות, ${price(match.price)}): ${match.nextTimes.join("; ")}. אפשר להזמין באזור הלקוחות.`
+      : `אין כרגע שעות פנויות ל${match.title} בשבועיים הקרובים. אפשר להצטרף לרשימת ההמתנה באזור הלקוחות ונראה לכם כשתתפנה שעה.`;
+  }
+  if (match) {
+    return `${match.title}: ${match.description} הטיפול נמשך ${match.duration_minutes} דקות ועולה ${price(match.price)}. אפשר להזמין באזור הלקוחות: בוחרים מטפלת וכל שעה פנויה.`;
+  }
+  if (has("זוג", "זוגות", "שניים", "חברה", "קבוצה", "בלי תור")) {
+    return "לבוא עם מישהו? אפשר להזמין חוויית זוגות של 70 דקות, או שני תורים באותה שעה עם שתי מטפלות. הגעה ללא תור אפשרית כשיש מטפלת פנויה, אבל הזמנה מבטיחה את השעה שלכם.";
+  }
+  if (has("תשלום", "לשלם", "כרטיס", "מזומן", "מקדמה", "ביט", "פיי")) {
+    return "אפשר לשלם בספא אחרי הטיפול. במסלולי זוהר ואושר אפשר לשלם גם אונליין בכרטיס, PayPal, Apple Pay או Google Pay, והדמו מראה בדיוק איך.";
+  }
+  if (has("איפה", "כתובת", "חניה", "להגיע", "מיקום")) {
+    return "Aurelle Spa הוא ספא דמיוני לדמו, ולכן אין לו כתובת. בגרסה שלכם יופיעו כאן הכתובת האמיתית, המפה ופרטי החניה.";
+  }
+  if (has("מחיר", "עולה", "תפריט", "טיפולים", "טיפול", "עיסוי", "פנים", "מציעים", "שירות")) {
+    const list = active
+      .map((t) => `${t.title} (${t.duration_minutes} דקות, ${price(t.price)})`)
+      .join(", ");
+    return `הטיפולים שלנו: ${list}. על איזה מהם תרצו לשמוע עוד?`;
+  }
+  if (asksTimes && live) {
+    const soonest = live.treatments
+      .filter((t) => t.nextTimes.length > 0)
+      .map((t) => ({ title: he(t.title), at: he(t.nextTimes[0]) }))
+      .slice(0, 3);
+    if (soonest.length > 0) {
+      return `השעות הפנויות הקרובות ביותר כרגע: ${soonest.map((x) => `${x.title}, ${x.at}`).join("; ")}. כתבו לי איזה טיפול מעניין אתכם ואבדוק את השעות הקרובות שלו.`;
+    }
+    return "אין שעות פנויות בשבועיים הקרובים. אפשר להצטרף לרשימת ההמתנה באזור הלקוחות.";
+  }
+  if (asksTimes) {
+    return "אפשר להזמין אונליין בדקה: נכנסים לאזור הלקוחות, בוחרים טיפול, ואז מטפלת ושעה פנויה. ההזמנה מופיעה מיד ואפשר לבטל אותה מאותו מקום.";
+  }
+  if (has("שעות", "פתיחה", "פתוח", "פתוחים", "סוגרים", "נפתח", "סגור")) {
+    return "אנחנו פתוחים בכל יום מ-9:00 עד 18:00. הטיפולים מתחילים בשעה עגולה, ואחרי כל טיפול יש הפסקה של 10 דקות.";
+  }
+  if (has("מטפל", "צוות", "מי ")) {
+    return "לכל אחת מהמטפלות שלנו יש התמחויות משלה, מעיסוי רקמות עמוק ועיסוי ספורט ועד טיפולי פנים ועיסוי הריון. בהזמנה אפשר לבחור אצל מי תרצו להיות.";
+  }
+  if (has("הריון", "בהריון")) {
+    const pren = active.find((t) => t.title.includes("הריון"));
+    return `כן, יש לנו עיסוי הריון: עיסוי עדין ובטוח לנשים בהריון, 50 דקות${pren ? `, ${price(pren.price)}` : ""}.`;
+  }
+  if (has("שובר", "מתנה", "גיפט")) {
+    return "שובר מתנה הוא רעיון מקסים. פנו לקבלה והצוות יסדר לכם אחד.";
+  }
+  if (has("דמו", "elevex", "אלבקס", "מי בנה", "אמיתי", "אתר כזה", "מערכת")) {
+    return "Aurelle Spa הוא דמו של ELEVEX. מערכת ההזמנות, אזורי המטפלות והמנהלת והעוזר הזה מגיעים כמערכת אחת. לחצו על ״קבלו מחירים״ למעלה כדי לקבל אחת לספא שלכם.";
+  }
+  if (/(^|\s)(שלום|היי|הי|הלו)(\s|$)/.test(q) || has("בוקר טוב", "ערב טוב", "צהריים טובים")) {
+    return "שלום וברוכים הבאים! אני יכולה לעזור עם טיפולים ומחירים, שעות פתיחה, שעות פנויות או שינוי הזמנה. מה תרצו לדעת?";
+  }
+  if (has("תודה")) return "בשמחה. ביקור נעים!";
+  return "אני יכולה לעזור עם טיפולים ומחירים, שעות פתיחה, שעות פנויות או שינוי הזמנה. לחצו על אחד הכפתורים למטה, או שאלו במילים שלכם.";
 }

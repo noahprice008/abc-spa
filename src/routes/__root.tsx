@@ -14,6 +14,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { LanguageProvider } from "@/lib/i18n";
+import { HebrewLayer } from "@/components/spa/HebrewLayer";
+import { getSiteMarket } from "@/lib/site-market";
 import { AgentChat } from "@/components/spa/AgentChat";
 import { DemoBanner } from "@/components/spa/DemoBanner";
 import { usePackage } from "@/lib/package-preview";
@@ -89,6 +91,7 @@ const SITE_DESCRIPTION =
   "A live demo by ELEVEX: staff scheduling and online booking for spas, with therapist and manager portals. Works on phone, tablet and computer. Try it in three minutes, then order your own.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: () => ({ siteMarket: getSiteMarket() }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -163,12 +166,13 @@ function BannerOutsideFunnel() {
 
 function RootComponent() {
   useEffect(() => captureAttribution(), []);
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, siteMarket } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
+      <LanguageProvider hostMarket={siteMarket}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <HebrewLayer />
         <BannerOutsideFunnel />
         <Outlet />
         <ConciergeIfIncluded />

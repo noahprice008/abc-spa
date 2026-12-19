@@ -198,10 +198,10 @@ describe("walk-in customers", () => {
 
 describe("settings and inbox", () => {
   it("accepts a valid payout and rejects an impossible one", () => {
-    assert.ok(store.updateSettings({ payoutPercent: 55 }).ok);
-    assert.equal(store.get().settings.payoutPercent, 55);
-    assert.equal(store.updateSettings({ payoutPercent: 140 }).ok, false);
-    assert.equal(store.get().settings.payoutPercent, 55);
+    assert.ok(store.updateSettings({ payPerMinute: 1.5 }).ok);
+    assert.equal(store.get().settings.payPerMinute, 1.5);
+    assert.equal(store.updateSettings({ payPerMinute: 140 }).ok, false);
+    assert.equal(store.get().settings.payPerMinute, 1.5);
   });
 
   it("stores contact messages, newest first, and marks them read", () => {

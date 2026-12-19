@@ -288,8 +288,9 @@ function StartPage() {
                 />
                 <Chips
                   label="How are therapists paid?"
-                  options={["commission", "fixed", "employed", "other"] as const}
+                  options={["perMinute", "commission", "fixed", "employed", "other"] as const}
                   labels={{
+                    perMinute: "Per minute of treatment",
                     commission: "Share of each treatment",
                     fixed: "Fixed rate",
                     employed: "Salary",

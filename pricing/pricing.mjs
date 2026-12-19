@@ -5,7 +5,7 @@
  * This is the ONLY place amounts live. They are baked into the price emails by
  * scripts/make-price-emails.mjs, and are never shown on the website or kept in n8n.
  * Each pair is [monthly plan, build fee]. The build fee is three times the monthly plan, rounded
- * up to end in 9, and it includes the first month. The monthly plan starts from month two.
+ * up to end in 9, and it includes the first month. The ILS build fees are set by hand (999, 1499, 1999). The monthly plan starts from month two.
  * Upgrade build fees are quoted per client, so they are not listed here.
  * USD is the master price list. The other currencies are rounded up from it.
  */
@@ -13,13 +13,13 @@ export const CURRENCIES = {
   USD: { symbol: "$", rise: [99, 299], climb: [199, 599], summit: [299, 899] },
   GBP: { symbol: "£", rise: [79, 239], climb: [159, 479], summit: [239, 719] },
   CAD: { symbol: "CA$", rise: [139, 419], climb: [279, 839], summit: [419, 1259] },
-  ILS: { symbol: "₪", rise: [329, 989], climb: [659, 1979], summit: [989, 2969] },
+  ILS: { symbol: "₪", rise: [349, 999], climb: [699, 1499], summit: [999, 1999] },
   EUR: { symbol: "€", rise: [89, 269], climb: [179, 539], summit: [269, 809] },
 };
 
 /** Said on the site and in every price email, so nobody wonders what the monthly price covers. */
 export const INCLUDED =
-  "Every plan includes hosting, security updates, maintenance, backups and email support.";
+  "Every plan includes hosting, security updates, maintenance, backups and email support. Your guests and staff can download the app, and the manager can open it on any device.";
 
 /** Said wherever a spa asks about the booking tool it already has. */
 export const OWN_TOOL =
@@ -64,13 +64,14 @@ export const PACKAGE_COPY = {
 };
 
 /** Hebrew copy for the Israeli site and its price emails. Hebrew and English come with every plan. */
-export const INCLUDED_HE = "כל מסלול כולל אחסון, עדכוני אבטחה, תחזוקה, גיבויים ותמיכה במייל.";
+export const INCLUDED_HE =
+  "כל מסלול כולל אחסון, עדכוני אבטחה, תחזוקה, גיבויים ותמיכה במייל. הלקוחות והצוות יכולים להוריד את האפליקציה, והמנהלת יכולה לפתוח אותה בכל מכשיר.";
 export const OWN_TOOL_HE =
   "כבר יש לכם כלי הזמנות? אפשר להשתמש בשלנו או להשאיר את שלכם. ננסה לחבר את הכלי שלכם בלי עלות נוספת, כשהכלי מאפשר זאת.";
 
 export const PACKAGE_COPY_HE = {
   rise: {
-    name: "Calm",
+    name: "רוגע",
     tag: "שיבוץ והזמנות",
     line: "המטפלות שולחות את השבוע שלהן אונליין והלקוחות מזמינים את השעות הפנויות באמת. אפשר להשתמש בהזמנות או רק בשיבוץ. זו בחירה שלכם.",
     bullets: [
@@ -83,22 +84,22 @@ export const PACKAGE_COPY_HE = {
     ],
   },
   climb: {
-    name: "Glow",
+    name: "זוהר",
     tag: "אתר ותשלומים",
-    line: "כל מה שיש ב-Calm, ועוד אתר לספא שלכם ותשלומים אונליין.",
+    line: "כל מה שיש ברוגע, ועוד אתר לספא שלכם ותשלומים אונליין.",
     bullets: [
-      "כל מה שיש ב-Calm",
+      "כל מה שיש ברוגע",
       "אתר עם תפריט הטיפולים, עמוד אודות וטופס יצירת קשר",
       "תשלום בכרטיס, PayPal, Apple Pay או Google Pay, מחובר לחשבון שלכם",
       "ערבית, רוסית, צרפתית וספרדית ללקוחות ולצוות, בנוסף לעברית ולאנגלית",
     ],
   },
   summit: {
-    name: "Bliss",
+    name: "אושר",
     tag: "הפלטפורמה המלאה",
-    line: "כל מה שיש ב-Glow, ועוד כלים לספא עמוס יותר.",
+    line: "כל מה שיש בזוהר, ועוד כלים לספא עמוס יותר.",
     bullets: [
-      "כל מה שיש ב-Glow",
+      "כל מה שיש בזוהר",
       "עוזר צ'אט שעונה ללקוחות לפי הזמינות החיה",
       "חדרים, רשימת המתנה ושינוי מועד בקלות",
       "עד 3 סניפים, עם דוחות. אפשר להוסיף בהצעת מחיר",

@@ -1,4 +1,5 @@
 import { FeatureGate } from "@/components/spa/FeatureGate";
+import { money } from "@/lib/money";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { addDays, format, startOfWeek } from "date-fns";
@@ -16,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
+  bookingMinutes,
   bookingSlots,
   bookingSortKey,
   currentUser,
@@ -27,7 +29,7 @@ import {
   isBookingCompleted,
   isDateLocked,
   isOnTimeOff,
-  priceOf,
+  payoutOf,
   store,
   useSpaStore,
   type User,
@@ -353,7 +355,8 @@ function ScheduleView({ user }: { user: User }) {
                 <div className="font-serif text-lg">{t?.title}</div>
                 <div className="text-xs text-muted-foreground">
                   <CalendarDays className="mr-1 inline h-3 w-3" /> {b.date} ·{" "}
-                  {formatRange(b.hour_slot, bookingSlots(state, b))} · {c?.full_name}
+                  {formatRange(b.hour_slot, bookingSlots(state, b), bookingMinutes(state, b))} ·{" "}
+                  {c?.full_name}
                 </div>
               </div>
               <Badge variant={displayStatus(state, b) === "completed" ? "secondary" : "default"}>
@@ -371,13 +374,17 @@ function Earnings({ user }: { user: User }) {
   const state = useSpaStore((s) => s);
   const mine = state.bookings.filter((b) => b.therapist_id === user.id && b.status !== "cancelled");
   const completed = mine.filter((b) => isBookingCompleted(state, b));
-  const revenue = completed.reduce((sum, b) => sum + priceOf(state, b), 0);
-  const hours = mine.reduce((sum, b) => sum + bookingSlots(state, b), 0);
+  const minutes = completed.reduce((sum, b) => sum + bookingMinutes(state, b), 0);
+  const pay = completed.reduce((sum, b) => sum + payoutOf(state, b), 0);
   return (
     <div className="grid gap-4 md:grid-cols-3">
       <Stat title="Completed sessions" value={String(completed.length)} />
-      <Stat title="Total hours booked" value={String(hours)} />
-      <Stat title="Gross revenue" value={`$${revenue}`} icon={<DollarSign className="h-4 w-4" />} />
+      <Stat title="Minutes worked" value={String(minutes)} />
+      <Stat
+        title={`Pay earned · ${money(state.settings.payPerMinute.toFixed(2))} a minute`}
+        value={money(pay.toFixed(0))}
+        icon={<DollarSign className="h-4 w-4" />}
+      />
     </div>
   );
 }

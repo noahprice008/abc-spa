@@ -1,3 +1,5 @@
+import { isIsraeliVisitor } from "@/lib/market-host";
+import { setDemoCurrency } from "@/lib/money";
 import { useSyncExternalStoreWithSelector } from "use-sync-external-store/shim/with-selector";
 import { appConfig } from "@/lib/config";
 import { createBrowserAdapter } from "@/lib/data-adapter";
@@ -80,8 +82,8 @@ export interface Room {
 }
 
 export interface Settings {
-  /** Share of each completed treatment paid to the therapist. */
-  payoutPercent: number;
+  /** What a therapist is paid for each minute of a completed treatment. */
+  payPerMinute: number;
   /** Day (0 = Sunday .. 6 = Saturday) and hour by which therapists must confirm next week. */
   deadlineWeekday: number;
   deadlineHour: number;
@@ -177,7 +179,7 @@ export const defaultRooms = (): Room[] => [
 ];
 
 export const defaultSettings = (): Settings => ({
-  payoutPercent: appConfig.payoutPercent,
+  payPerMinute: isIsraeliVisitor() ? 4 : appConfig.payPerMinute,
   deadlineWeekday: appConfig.submissionDeadline.weekday,
   deadlineHour: appConfig.submissionDeadline.hour,
 });
@@ -200,8 +202,27 @@ export const formatHour = (h: number) => {
 };
 
 /** "10:00 AM – 12:00 PM" for a booking that starts at `hour` and blocks `slots` slots. */
-export const formatRange = (hour: number, slots: number) =>
-  `${formatHour(hour)} – ${formatHour(hour + slots)}`;
+export const formatRange = (hour: number, slots: number, minutes?: number) => {
+  if (minutes == null) return `${formatHour(hour)} – ${formatHour(hour + slots)}`;
+  const end = hour * 60 + minutes;
+  const h = Math.floor(end / 60);
+  const mm = String(end % 60).padStart(2, "0");
+  const suffix = h >= 12 && h < 24 ? "PM" : "AM";
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return `${formatHour(hour)} – ${hh}:${mm} ${suffix}`;
+};
+
+/** What the therapist earns for a booking: minutes of treatment times the pay per minute. */
+export function payoutOf(s: State, b: Booking): number {
+  return bookingMinutes(s, b) * s.settings.payPerMinute;
+}
+
+/** The booking's real length in minutes: 50-minute treatments start on the hour and leave a 10-minute break. */
+export function bookingMinutes(s: State, b: Booking): number {
+  return (
+    s.treatments.find((t) => t.id === b.treatment_id)?.duration_minutes ?? appConfig.slotMinutes
+  );
+}
 
 /** Number of consecutive schedule slots a treatment blocks. */
 export function slotsForTreatment(t?: Treatment | null): number {
@@ -327,7 +348,7 @@ export const seedTreatments: Treatment[] = [
     id: "t_deep",
     title: "Deep Tissue Massage",
     description: "Targeted pressure to release chronic muscle tension.",
-    duration_minutes: 60,
+    duration_minutes: 50,
     price: 145,
     active: true,
   },
@@ -335,7 +356,7 @@ export const seedTreatments: Treatment[] = [
     id: "t_swed",
     title: "Swedish Massage",
     description: "Long, flowing strokes to soothe and relax the body.",
-    duration_minutes: 60,
+    duration_minutes: 50,
     price: 125,
     active: true,
   },
@@ -343,7 +364,7 @@ export const seedTreatments: Treatment[] = [
     id: "t_facial",
     title: "Signature Facial",
     description: "Custom-blended botanicals for a luminous glow.",
-    duration_minutes: 60,
+    duration_minutes: 50,
     price: 165,
     active: true,
   },
@@ -351,7 +372,7 @@ export const seedTreatments: Treatment[] = [
     id: "t_aroma",
     title: "Aromatherapy Ritual",
     description: "Warm essential oil blends chosen for your mood.",
-    duration_minutes: 60,
+    duration_minutes: 50,
     price: 135,
     active: true,
   },
@@ -359,7 +380,7 @@ export const seedTreatments: Treatment[] = [
     id: "t_stone",
     title: "Hot Stone Therapy",
     description: "Basalt stones melt tension and calm the mind.",
-    duration_minutes: 60,
+    duration_minutes: 50,
     price: 155,
     active: true,
   },
@@ -367,15 +388,16 @@ export const seedTreatments: Treatment[] = [
     id: "t_pren",
     title: "Prenatal Massage",
     description: "Gentle, safe bodywork for expectant mothers.",
-    duration_minutes: 60,
+    duration_minutes: 50,
     price: 140,
     active: true,
   },
   {
     id: "t_sports",
     title: "Sports Massage",
-    description: "Deep, focused work for athletes and active bodies. A longer 90-minute session.",
-    duration_minutes: 90,
+    description:
+      "Deep, focused work for athletes and active bodies. A longer double session of 110 minutes.",
+    duration_minutes: 110,
     price: 185,
     active: true,
   },
@@ -383,19 +405,57 @@ export const seedTreatments: Treatment[] = [
     id: "t_shiatsu",
     title: "Shiatsu",
     description: "Finger-pressure bodywork that restores balance and energy flow.",
-    duration_minutes: 60,
+    duration_minutes: 50,
     price: 130,
     active: true,
   },
   {
     id: "t_reflex",
     title: "Reflexology",
-    description: "A focused 45-minute foot and hand treatment for deep relaxation.",
-    duration_minutes: 45,
+    description: "A focused foot and hand treatment for deep relaxation.",
+    duration_minutes: 50,
     price: 95,
     active: true,
   },
+  {
+    id: "t_foot",
+    title: "Foot Massage",
+    description: "A quick 20-minute massage that lifts tired feet and legs.",
+    duration_minutes: 20,
+    price: 55,
+    active: true,
+  },
+  {
+    id: "t_couples",
+    title: "Couples Experience",
+    description: "A shared 70-minute massage ritual for two, side by side.",
+    duration_minutes: 70,
+    price: 275,
+    active: true,
+  },
 ];
+
+/** Prices on the Israeli site, in shekels. */
+const ILS_PRICES: Record<string, number> = {
+  t_deep: 450,
+  t_swed: 400,
+  t_facial: 480,
+  t_aroma: 420,
+  t_stone: 480,
+  t_pren: 430,
+  t_sports: 560,
+  t_shiatsu: 400,
+  t_reflex: 320,
+  t_foot: 180,
+  t_couples: 850,
+};
+
+/** The treatment menu for the visitor's site: shekel prices for Israel, dollars elsewhere. */
+export function seedMenu(): Treatment[] {
+  return isIsraeliVisitor()
+    ? seedTreatments.map((t) => ({ ...t, price: ILS_PRICES[t.id] ?? t.price }))
+    : seedTreatments;
+}
 
 const SEED_THERAPIST_IDS = ["u_t1", "u_t2", "u_t3", "u_t4", "u_t5"];
 
@@ -428,7 +488,7 @@ function buildSeedBookings(availability: Availability[], now: Date): Booking[] {
   const base: State = {
     session: { userId: null },
     users: seedUsers,
-    treatments: seedTreatments,
+    treatments: seedMenu(),
     availability,
     bookings: [],
     confirmations: [],
@@ -481,7 +541,7 @@ function buildSeedState(): State {
   return {
     session: { userId: null },
     users: seedUsers,
-    treatments: seedTreatments,
+    treatments: seedMenu(),
     availability,
     bookings: buildSeedBookings(availability, new Date()),
     // Two therapists have already sent next week's availability, so the manager board shows a mix.
@@ -772,7 +832,8 @@ export function validateUserFields(
 // ---------------------------------------------------------------------------
 
 // v6: rooms, settings, waitlist, inbox and a fuller set of sample bookings.
-const STORAGE_KEY = "abcspa.state.v6";
+const STORAGE_KEY = isIsraeliVisitor() ? "abcspa.state.v7.il" : "abcspa.state.v7";
+setDemoCurrency(isIsraeliVisitor() ? "ILS" : "USD");
 const adapter = createBrowserAdapter<State>(STORAGE_KEY);
 
 function load(): State {
@@ -1155,8 +1216,8 @@ export const store = {
   },
   updateSettings(patch: Partial<Settings>): Result {
     const next = { ...state.settings, ...patch };
-    if (!(next.payoutPercent >= 0 && next.payoutPercent <= 100)) {
-      return fail("Payout must be between 0 and 100 percent.");
+    if (!(next.payPerMinute >= 0 && next.payPerMinute <= 100)) {
+      return fail("Pay per minute must be between 0 and 100.");
     }
     if (!(next.deadlineHour >= 0 && next.deadlineHour <= 23))
       return fail("Choose an hour from 0 to 23.");
@@ -1452,7 +1513,7 @@ export function liveSummary(s: State, now: Date = new Date(), perTreatment = 3):
           for (const h of HOUR_SLOTS) {
             if (nextTimes.length >= perTreatment) break;
             if (availableTherapistsAt(s, date, h, t, undefined, now).length > 0) {
-              nextTimes.push(`${date} ${formatRange(h, slotsForTreatment(t))}`);
+              nextTimes.push(`${date} ${formatRange(h, slotsForTreatment(t), t.duration_minutes)}`);
             }
           }
         }
