@@ -236,3 +236,39 @@
 [dir="rtl"] header a .text-\[10px\] {
   font-size: 12px;
 }
+
+/* Scroll progress line under the sticky header (same effect as the ELEVEX and ELEVEX Apps sites). */
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, oklch(0.38 0.045 205), oklch(0.52 0.08 70), oklch(0.93 0.03 85));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+[dir="rtl"] .scroll-progress {
+  transform-origin: 100% 50%;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress {
+    animation: none !important;
+    transform: scaleX(0);
+  }
+}

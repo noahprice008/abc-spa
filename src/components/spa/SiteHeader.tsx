@@ -319,6 +319,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
           </Sheet>
         </div>
       </div>
+      <div className="scroll-progress" aria-hidden="true" />
     </header>
   );
 }
