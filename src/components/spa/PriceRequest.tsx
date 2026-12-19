@@ -35,7 +35,7 @@ export function PriceRequest() {
   });
   const [wishes, setWishes] = useState<string[]>([]);
   const [consent, setConsent] = useState(false);
-  const [website, setWebsite] = useState("");
+  const [trap, setTrap] = useState(false);
   const [status, setStatus] = useState<Status>("editing");
   const [error, setError] = useState("");
   const doneRef = useRef<HTMLDivElement>(null);
@@ -73,7 +73,7 @@ export function PriceRequest() {
           consent: true,
           language: lang,
           utm: attribution(),
-          website,
+          website: trap ? "1" : "",
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
@@ -107,13 +107,13 @@ export function PriceRequest() {
       className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-luxe)] sm:p-8"
     >
       <input
-        type="text"
+        type="checkbox"
         name="hp_extra_note"
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
-        value={website}
-        onChange={(e) => setWebsite(e.target.value)}
+        checked={trap}
+        onChange={(e) => setTrap(e.target.checked)}
         className="absolute -left-[9999px] h-0 w-0 opacity-0"
       />
       <div className="grid gap-4 sm:grid-cols-2">

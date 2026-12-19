@@ -111,8 +111,9 @@ function StartPage() {
     if (!form.consent) return setError("Please tick the box so we may contact you.");
     setError("");
     setStatus("sending");
-    const website =
-      (document.getElementById("intake-website") as HTMLInputElement | null)?.value ?? "";
+    const website = (document.getElementById("intake-website") as HTMLInputElement | null)?.checked
+      ? "1"
+      : "";
     try {
       const res = await fetch("/api/intake", {
         method: "POST",
@@ -611,7 +612,7 @@ function StartPage() {
                 </label>
                 {/* Honeypot: people never see this field. */}
                 <div aria-hidden="true" className="absolute -left-[9999px]">
-                  <input id="intake-website" tabIndex={-1} autoComplete="off" />
+                  <input id="intake-website" type="checkbox" tabIndex={-1} autoComplete="off" />
                 </div>
               </>
             )}

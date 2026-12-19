@@ -32,7 +32,7 @@ export const Route = createFileRoute("/api/contact")({
         // In the demo, only the home page form (topic "Home page") is sent on, to our own workflow.
         // Messages typed into the demo's treatment page stay in the demo and email nobody.
         const webhookUrl =
-          process.env["CONTACT_WEBHOOK_URL"] ??
+          process.env["CONTACT_WEBHOOK_URL"] ||
           (appConfig.mode === "demo" && message.topic === "Home page"
             ? DEMO_CONTACT_WEBHOOK
             : undefined);

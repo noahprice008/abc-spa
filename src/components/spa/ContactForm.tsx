@@ -31,7 +31,7 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [submitting, setSubmitting] = useState(false);
   // Hidden field: real visitors never fill it in, bots usually do.
-  const [website, setWebsite] = useState("");
+  const [trap, setTrap] = useState(false);
 
   const schema = z.object({
     name: z.string().trim().min(1, t("form.errName")).max(100),
@@ -50,7 +50,11 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
     fetch("/api/contact", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...result.data, website, topic: simple ? "Home page" : undefined }),
+      body: JSON.stringify({
+        ...result.data,
+        website: trap ? "1" : "",
+        topic: simple ? "Home page" : undefined,
+      }),
     })
       .then((res) => {
         if (!res.ok) throw new Error(String(res.status));
@@ -71,13 +75,13 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <input
-        type="text"
+        type="checkbox"
         name="hp_extra_note"
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
-        value={website}
-        onChange={(e) => setWebsite(e.target.value)}
+        checked={trap}
+        onChange={(e) => setTrap(e.target.checked)}
         className="absolute -left-[9999px] h-0 w-0 opacity-0"
       />
       <div>
