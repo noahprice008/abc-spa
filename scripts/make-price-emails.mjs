@@ -12,7 +12,7 @@ import {
   OWN_TOOL_HE,
 } from "../pricing/pricing.mjs";
 
-const HOST = "https://abcspa.elevex.digital";
+const HOSTS = { en: "https://spa.elevex.digital", he: "https://spa.il.elevex.digital" };
 const F = "Manrope,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const out = new URL("../public/email/t/", import.meta.url);
 mkdirSync(out, { recursive: true });
@@ -25,7 +25,7 @@ const L = {
     dir: "ltr",
     align: "left",
     footer:
-      'ELEVEX &middot; Digital Solutions &amp; Systems Development<br><a href="https://elevex.digital" style="color:#7a879c;">elevex.digital</a> &middot; You are receiving this because you asked for prices at abcspa.elevex.digital.',
+      'ELEVEX &middot; Digital Solutions &amp; Systems Development<br><a href="https://elevex.digital" style="color:#7a879c;">elevex.digital</a> &middot; You are receiving this because you asked for SpaFlow prices at spa.elevex.digital.',
     month: " a month",
     build: (m) => `One-off build fee of ${m}, which includes your first month.`,
     choose: (n) => `Choose ${n}`,
@@ -34,7 +34,7 @@ const L = {
     dir: "rtl",
     align: "right",
     footer:
-      'ELEVEX &middot; Digital Solutions &amp; Systems Development<br><a href="https://elevex.digital" style="color:#7a879c;">elevex.digital</a> &middot; קיבלתם מייל זה כי ביקשתם מחירים באתר abcspa.elevex.digital.',
+      'ELEVEX &middot; Digital Solutions &amp; Systems Development<br><a href="https://elevex.digital" style="color:#7a879c;">elevex.digital</a> &middot; קיבלתם מייל זה כי ביקשתם מחירי SpaFlow באתר spa.il.elevex.digital.',
     month: " לחודש",
     build: (m) => `עלות בנייה חד־פעמית של ${m}, הכוללת את החודש הראשון.`,
     choose: (n) => `בחרו ${n}`,
@@ -80,7 +80,7 @@ function card(lang, sym, id, [monthly, build], recommended) {
 <p style="margin:2px 0 0 0;font-size:14px;color:#52607a;font-family:${F};">${L[lang].build(money(sym, build))}</p>
 <p style="margin:12px 0;font-size:15px;line-height:1.5;color:#0f1b2d;font-family:${F};">${c.line}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 16px 0;">${rows}</table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${btnBg}" style="background:${btnBg};border:2px solid #2563eb;border-radius:10px;"><a href="${HOST}/choose?r=ZZIDZZ&amp;p=${id}" target="_blank" style="display:block;padding:14px 18px;font-family:${F};font-size:16px;font-weight:800;color:${btnFg};text-decoration:none;">${L[lang].choose(c.name)}</a></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${btnBg}" style="background:${btnBg};border:2px solid #2563eb;border-radius:10px;"><a href="${HOSTS[lang]}/choose?r=ZZIDZZ&amp;p=${id}" target="_blank" style="display:block;padding:14px 18px;font-family:${F};font-size:16px;font-weight:800;color:${btnFg};text-decoration:none;">${L[lang].choose(c.name)}</a></td></tr></table>
 </td></tr></table>`;
 }
 
@@ -161,7 +161,7 @@ const brief = (lang) => {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff;border:1px solid #dbe4f0;border-radius:14px;margin:0 0 14px 0;"><tr><td style="padding:22px;text-align:${L[lang].align};">
 <p style="margin:0;font-size:20px;line-height:1.3;font-weight:800;color:#0f1b2d;font-family:${F};">${t.briefTitle}</p>
 <p style="margin:8px 0 16px 0;font-size:15px;line-height:1.5;color:#52607a;font-family:${F};">${t.briefBody}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#2563eb" style="background:#2563eb;border-radius:10px;"><a href="${HOST}/start" target="_blank" style="display:block;padding:14px 18px;font-family:${F};font-size:16px;font-weight:800;color:#ffffff;text-decoration:none;">${t.briefButton}</a></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#2563eb" style="background:#2563eb;border-radius:10px;"><a href="${HOSTS[lang]}/start" target="_blank" style="display:block;padding:14px 18px;font-family:${F};font-size:16px;font-weight:800;color:#ffffff;text-decoration:none;">${t.briefButton}</a></td></tr></table>
 </td></tr></table>`;
 };
 

@@ -19,8 +19,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { LogoMark } from "@/components/spa/Logo";
-import { SPA_NAME } from "@/lib/brand";
+import { LogoMark, ProductMark } from "@/components/spa/Logo";
+import { PRODUCT_NAME, SPA_NAME } from "@/lib/brand";
 import { currentUser, store, useSpaStore } from "@/lib/spa-store";
 import { useCopy, useHomePath } from "@/lib/funnel";
 import { useI18n } from "@/lib/i18n";
@@ -55,10 +55,20 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
   return (
     <header className="sticky top-0 z-40 border-b border-[color:var(--gold)]/20 bg-background/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link to={home} className="flex items-center gap-2.5" aria-label={`${SPA_NAME}, home`}>
-          <LogoMark className="h-10 w-10 shrink-0" />
+        <Link
+          to={home}
+          className="flex items-center gap-2.5"
+          aria-label={`${landing ? PRODUCT_NAME : SPA_NAME}, home`}
+        >
+          {landing ? (
+            <ProductMark className="h-10 w-10 shrink-0" />
+          ) : (
+            <LogoMark className="h-10 w-10 shrink-0" />
+          )}
           <div className="leading-tight">
-            <div className="font-serif text-xl tracking-[0.03em]">{SPA_NAME}</div>
+            <div className="font-serif text-xl tracking-[0.03em]">
+              {landing ? PRODUCT_NAME : SPA_NAME}
+            </div>
             <div className="text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--gold)]">
               {landing ? c.header.tagline : t("brand.tagline")}
             </div>
@@ -243,7 +253,9 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
             </SheetTrigger>
             <SheetContent side={c.dir === "rtl" ? "left" : "right"} className="w-[85vw] max-w-sm">
               <SheetHeader className="text-left">
-                <SheetTitle className="font-serif text-2xl">{SPA_NAME}</SheetTitle>
+                <SheetTitle className="font-serif text-2xl">
+                  {landing ? PRODUCT_NAME : SPA_NAME}
+                </SheetTitle>
                 <SheetDescription>{c.header.tagline}</SheetDescription>
               </SheetHeader>
               <div className="mt-6 flex flex-col gap-1">

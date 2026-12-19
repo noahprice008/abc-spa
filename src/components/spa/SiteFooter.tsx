@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { ExternalLink } from "@/components/spa/ExternalLink";
-import { LogoMark } from "@/components/spa/Logo";
-import { MAKER_URL, SPA_NAME } from "@/lib/brand";
+import { ProductMark } from "@/components/spa/Logo";
+import { MAKER_URL, PRODUCT_NAME, SPA_NAME } from "@/lib/brand";
 import { useCopy, useHomePath } from "@/lib/funnel";
 import { track } from "@/lib/tracking";
 
@@ -11,15 +11,19 @@ const linkClass =
 
 /** Footer for the landing page and the pages around the intake. */
 export function SiteFooter() {
-  const c = useCopy().footer;
+  const copy = useCopy();
+  const c = copy.footer;
+  const by = copy.header.tagline;
   const home = useHomePath();
   return (
     <footer className="border-t border-border bg-secondary/50">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2 lg:col-span-1">
           <div className="flex items-center gap-2.5">
-            <LogoMark className="h-9 w-9" />
-            <span className="font-serif text-xl">{SPA_NAME}</span>
+            <ProductMark className="h-9 w-9" />
+            <span className="font-serif text-xl">
+              {PRODUCT_NAME} <span className="text-sm text-muted-foreground">{by}</span>
+            </span>
           </div>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">{c.blurb}</p>
         </div>
@@ -96,7 +100,8 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 text-xs text-muted-foreground sm:flex-row sm:justify-between">
           <span>
-            © {new Date().getFullYear()} {SPA_NAME} · {c.fictional}
+            © {new Date().getFullYear()} <bdi>{PRODUCT_NAME}</bdi> <bdi>{by}</bdi> ·{" "}
+            <bdi>{SPA_NAME}</bdi>: {c.fictional}
           </span>
           <span>{c.priceNote}</span>
         </div>

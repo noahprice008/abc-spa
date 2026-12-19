@@ -123,13 +123,13 @@ export interface FunnelCopy {
 const en: FunnelCopy = {
   dir: "ltr",
   meta: {
-    title: "Aurelle Spa: scheduling and booking for spas. Try the live demo",
+    title: "SpaFlow by ELEVEX | Spa Scheduling & Booking Software. Try the live demo",
     description:
       "Stop chasing your therapists for their availability. Try a working demo of staff scheduling and online booking for spas, on phone, tablet or computer, then order your own.",
   },
   teaser: "Plans from $99 a month",
   header: {
-    tagline: "Scheduling demo",
+    tagline: "by ELEVEX",
     nav: { how: "How it works", plans: "Plans", faq: "Questions" },
     prices: "Get my prices",
     demo: "Try the live demo",
@@ -332,7 +332,7 @@ const en: FunnelCopy = {
     builtTitle: "Built by",
     builtBody: "ELEVEX designs and builds your own copy around your team, treatments and brand.",
     visit: "Visit ELEVEX",
-    fictional: "A fictional spa used for demonstrations",
+    fictional: "a fictional spa used for demonstrations",
     priceNote: "Prices are sent by email for your country. No obligation.",
   },
   banner: {
@@ -366,13 +366,13 @@ const en: FunnelCopy = {
 const he: FunnelCopy = {
   dir: "rtl",
   meta: {
-    title: "Aurelle Spa: מערכת שיבוצים והזמנות לספא. נסו את הדמו החי",
+    title: "SpaFlow מבית ELEVEX | מערכת שיבוצים והזמנות לספא. נסו את הדמו החי",
     description:
       "מפסיקים לרדוף אחרי המטפלות בשביל הזמינות שלהן. נסו דמו עובד של שיבוץ צוות והזמנות אונליין לספא, בנייד, בטאבלט ובמחשב, ואז הזמינו את שלכם.",
   },
   teaser: "המחירים נשלחים אליכם במייל, בשקלים",
   header: {
-    tagline: "דמו של מערכת שיבוצים",
+    tagline: "מבית ELEVEX",
     nav: { how: "איך זה עובד", plans: "מסלולים", faq: "שאלות" },
     prices: "קבלו מחירים",
     demo: "נסו את הדמו החי",

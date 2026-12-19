@@ -28,8 +28,8 @@ export const HE_EXACT: Record<string, string> = {
     "העמוד שחיפשתם לא קיים או שהועבר.",
   "Go home": "חזרה לדף הבית",
   "Aurelle Spa: staff scheduling demo for spas": "Aurelle Spa: דמו של שיבוץ צוות לספא",
-  "Your choice — Aurelle Spa demo by ELEVEX": "הבחירה שלכם — דמו Aurelle Spa מבית ELEVEX",
-  "Order your own — Aurelle Spa demo by ELEVEX": "מזמינים משלכם — דמו Aurelle Spa מבית ELEVEX",
+  "Your choice — SpaFlow by ELEVEX": "הבחירה שלכם — SpaFlow מבית ELEVEX",
+  "Order your own — SpaFlow by ELEVEX": "מזמינים משלכם — SpaFlow מבית ELEVEX",
   "We could not save that.": "לא הצלחנו לשמור את זה.",
   "Please reply to your price email and tell us which package you want. We will take it from there.":
     "אנא השיבו למייל המחירים וכתבו לנו איזה מסלול אתם רוצים. אנחנו נמשיך משם.",

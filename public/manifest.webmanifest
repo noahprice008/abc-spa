@@ -1,6 +1,6 @@
 {
-  "name": "Aurelle Spa: staff scheduling demo",
-  "short_name": "Aurelle Spa",
+  "name": "SpaFlow by ELEVEX: spa scheduling and booking",
+  "short_name": "SpaFlow",
   "description": "A live demo of staff scheduling and online booking for spas.",
   "start_url": "/",
   "scope": "/",

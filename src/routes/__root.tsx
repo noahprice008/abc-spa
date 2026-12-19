@@ -20,7 +20,7 @@ import { AgentChat } from "@/components/spa/AgentChat";
 import { DemoBanner } from "@/components/spa/DemoBanner";
 import { usePackage } from "@/lib/package-preview";
 import { captureAttribution } from "@/lib/tracking";
-import { SITE_URL, SPA_NAME } from "@/lib/brand";
+import { PRODUCT_NAME, SITE_URL } from "@/lib/brand";
 
 function NotFoundComponent() {
   return (
@@ -86,9 +86,9 @@ function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () 
   );
 }
 
-const SITE_TITLE = `${SPA_NAME}: staff scheduling demo for spas`;
+const SITE_TITLE = `${PRODUCT_NAME} by ELEVEX | Spa Scheduling & Booking Software`;
 const SITE_DESCRIPTION =
-  "A live demo by ELEVEX: staff scheduling and online booking for spas, with therapist and manager portals. Works on phone, tablet and computer. Try it in three minutes, then order your own.";
+  "SpaFlow by ELEVEX: staff scheduling and online booking for spas, with therapist and manager portals. Works on mobile, PC and tablet. Try the live demo in three minutes, then order your own.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: () => ({ siteMarket: getSiteMarket() }),
@@ -99,11 +99,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: SITE_TITLE },
       { name: "description", content: SITE_DESCRIPTION },
       { name: "author", content: "ELEVEX" },
-      { name: "application-name", content: SPA_NAME },
-      { name: "apple-mobile-web-app-title", content: SPA_NAME },
+      { name: "application-name", content: PRODUCT_NAME },
+      { name: "apple-mobile-web-app-title", content: PRODUCT_NAME },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "theme-color", content: "#22494E" },
-      { property: "og:site_name", content: SPA_NAME },
+      { property: "og:site_name", content: PRODUCT_NAME },
       { property: "og:title", content: SITE_TITLE },
       { property: "og:description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },

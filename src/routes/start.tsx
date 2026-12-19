@@ -29,7 +29,7 @@ import { attribution, track } from "@/lib/tracking";
 export const Route = createFileRoute("/start")({
   head: () => ({
     meta: [
-      { title: "Order your own — Aurelle Spa demo by ELEVEX" },
+      { title: "Order your own — SpaFlow by ELEVEX" },
       {
         name: "description",
         content:

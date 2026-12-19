@@ -12,10 +12,7 @@ export const Route = createFileRoute("/choose")({
     p: s.p === "rise" || s.p === "climb" || s.p === "summit" ? (s.p as PackageId) : "climb",
   }),
   head: () => ({
-    meta: [
-      { title: "Your choice — Aurelle Spa demo by ELEVEX" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Your choice — SpaFlow by ELEVEX" }, { name: "robots", content: "noindex" }],
   }),
   component: Choose,
 });
