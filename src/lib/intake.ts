@@ -52,6 +52,7 @@ export const LANGUAGES = [
   { code: "ar", name: "Arabic" },
   { code: "ru", name: "Russian" },
   { code: "fr", name: "French" },
+  { code: "es", name: "Spanish" },
 ] as const;
 
 export const SPECIALITIES = [
@@ -116,7 +117,7 @@ export const WANTS = [
   {
     id: "extraLanguages",
     label: "More than one language",
-    desc: "Hebrew, Arabic, Russian, French, right-to-left included",
+    desc: "Hebrew, Arabic, Russian, English, French and Spanish for your guests and staff",
   },
   { id: "payments", label: "Online payments", desc: "One payment method of your choice" },
 ] as const;
@@ -190,7 +191,7 @@ export const intakeSchema = z.object({
   notes: str(1500),
   consent: z.literal(true),
   // meta
-  language: z.enum(["en", "he", "ar", "ru", "fr"]),
+  language: z.enum(["en", "he", "ar", "ru", "fr", "es"]),
   utm: z.record(z.string(), z.string().max(100)).optional(),
   website: z.string().max(200).optional(),
 });

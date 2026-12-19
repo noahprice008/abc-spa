@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react";
-import { PRICE_TEASER } from "@/lib/brand";
+import { useCopy } from "@/lib/funnel";
 import { cn } from "@/lib/utils";
 
 /** A small, quiet teaser. The real prices arrive by email after the intake. */
@@ -10,6 +10,7 @@ export function PriceSticker({
   className?: string;
   tone?: "light" | "dark";
 }) {
+  const c = useCopy();
   return (
     <span
       className={cn(
@@ -27,7 +28,7 @@ export function PriceSticker({
         )}
         aria-hidden="true"
       />
-      {PRICE_TEASER}
+      {c.teaser}
     </span>
   );
 }

@@ -16,6 +16,7 @@ import {
 import { SiteHeader } from "@/components/spa/SiteHeader";
 import { InboxPanel, SettingsPanel, WaitlistCard } from "@/components/spa/AdminOps";
 import { BookingToolPanel } from "@/components/spa/BookingToolPanel";
+import { LocationsPanel } from "@/components/spa/LocationsPanel";
 import { PayBadge } from "@/components/spa/PayBadge";
 import { usePackage } from "@/lib/package-preview";
 import { RescheduleDialog } from "@/components/spa/RescheduleDialog";
@@ -129,6 +130,7 @@ function AdminPortal() {
             {f.bookings && <TabsTrigger value="calendar">Master calendar</TabsTrigger>}
             {f.bookings && <TabsTrigger value="book">New booking</TabsTrigger>}
             {f.bookingToolConnection && <TabsTrigger value="connect">Booking tool</TabsTrigger>}
+            {f.advancedOperations && <TabsTrigger value="locations">Locations</TabsTrigger>}
             <TabsTrigger value="therapists">Therapists</TabsTrigger>
             <TabsTrigger value="locks">Availability locks</TabsTrigger>
             <TabsTrigger value="treatments">Treatments</TabsTrigger>
@@ -151,6 +153,9 @@ function AdminPortal() {
           </TabsContent>
           <TabsContent value="book">
             <NewBooking />
+          </TabsContent>
+          <TabsContent value="locations">
+            <LocationsPanel />
           </TabsContent>
           <TabsContent value="therapists">
             <TherapistManagement />

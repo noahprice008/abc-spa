@@ -65,7 +65,7 @@ export interface Booking {
 
 /** How a booking was paid. Only the demo checkout and clients with payments switched on set it. */
 export interface BookingPayment {
-  method: "card" | "paypal" | "spa";
+  method: "card" | "paypal" | "applepay" | "googlepay" | "spa";
   status: "paid" | "unpaid";
   amount: number;
   /** Receipt reference. Demo references start with DEMO-. */

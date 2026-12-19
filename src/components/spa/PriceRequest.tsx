@@ -6,16 +6,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { COUNTRIES, currencyForCountry, emptyIntake } from "@/lib/intake";
 import { attribution, track } from "@/lib/tracking";
+import { useCopy, useFunnelLang } from "@/lib/funnel";
 import { cn } from "@/lib/utils";
 
-/** What matters most to the spa. Each choice is a feature wish, which sets the suggested plan. */
-const WISHES = [
-  { id: "bookings", label: "Online booking" },
-  { id: "publicSite", label: "A website for my spa" },
-  { id: "payments", label: "Online payments" },
-  { id: "bookingToolConnection", label: "I already use a booking tool" },
-  { id: "concierge", label: "A chat assistant" },
-  { id: "advancedOperations", label: "More than one location" },
+const WISH_IDS = [
+  "bookings",
+  "publicSite",
+  "payments",
+  "bookingToolConnection",
+  "concierge",
+  "advancedOperations",
 ] as const;
 
 type Status = "editing" | "sending" | "sent";
@@ -25,7 +25,14 @@ type Status = "editing" | "sending" | "sent";
  * a plan is chosen. This sends the same intake to the same workflow, with the rest left blank.
  */
 export function PriceRequest() {
-  const [form, setForm] = useState({ spa: "", name: "", email: "", country: "" });
+  const c = useCopy().form;
+  const lang = useFunnelLang();
+  const [form, setForm] = useState({
+    spa: "",
+    name: "",
+    email: "",
+    country: lang === "he" ? "IL" : "",
+  });
   const [wishes, setWishes] = useState<string[]>([]);
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
@@ -37,11 +44,10 @@ export function PriceRequest() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim()) return setError("Please tell us your name.");
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim()))
-      return setError("Please check your email address.");
-    if (!form.country) return setError("Please choose your country, so we show your own currency.");
-    if (!consent) return setError("Please tick the box so we may email your prices.");
+    if (!form.name.trim()) return setError(c.errName);
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError(c.errEmail);
+    if (!form.country) return setError(c.errCountry);
+    if (!consent) return setError(c.errConsent);
     setError("");
     setStatus("sending");
     try {
@@ -59,7 +65,7 @@ export function PriceRequest() {
           locations: wishes.includes("advancedOperations") ? "2" : "1",
           notes: "Quick price request from the home page.",
           consent: true,
-          language: "en",
+          language: lang,
           utm: attribution(),
           website,
         }),
@@ -69,7 +75,7 @@ export function PriceRequest() {
       setStatus("sent");
     } catch {
       setStatus("editing");
-      setError("We could not send that. Please try again in a moment.");
+      setError(c.errSend);
     }
   };
 
@@ -77,11 +83,8 @@ export function PriceRequest() {
     return (
       <div className="rounded-2xl border border-border bg-card p-8 text-center shadow-[var(--shadow-luxe)]">
         <CheckCircle2 className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
-        <h3 className="mt-4 text-3xl">Check your email</h3>
-        <p className="mx-auto mt-3 max-w-sm leading-relaxed text-muted-foreground">
-          Your prices are on their way, in your own currency. If you do not see them within a few
-          minutes, look in your spam folder.
-        </p>
+        <h3 className="mt-4 text-3xl">{c.doneTitle}</h3>
+        <p className="mx-auto mt-3 max-w-sm leading-relaxed text-muted-foreground">{c.doneBody}</p>
       </div>
     );
   }
@@ -105,7 +108,7 @@ export function PriceRequest() {
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="pr-name">Your name</Label>
+          <Label htmlFor="pr-name">{c.name}</Label>
           <Input
             id="pr-name"
             value={form.name}
@@ -116,7 +119,7 @@ export function PriceRequest() {
           />
         </div>
         <div>
-          <Label htmlFor="pr-spa">Spa name (optional)</Label>
+          <Label htmlFor="pr-spa">{c.spa}</Label>
           <Input
             id="pr-spa"
             value={form.spa}
@@ -127,19 +130,20 @@ export function PriceRequest() {
           />
         </div>
         <div>
-          <Label htmlFor="pr-email">Email</Label>
+          <Label htmlFor="pr-email">{c.email}</Label>
           <Input
             id="pr-email"
             type="email"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             autoComplete="email"
+            dir="ltr"
             maxLength={255}
             className={input}
           />
         </div>
         <div>
-          <Label htmlFor="pr-country">Country</Label>
+          <Label htmlFor="pr-country">{c.country}</Label>
           <select
             id="pr-country"
             value={form.country}
@@ -150,7 +154,7 @@ export function PriceRequest() {
               !form.country && "text-muted-foreground",
             )}
           >
-            <option value="">Choose your country</option>
+            <option value="">{c.choose}</option>
             {COUNTRIES.map((c) => (
               <option key={c.code} value={c.code}>
                 {c.name}
@@ -162,17 +166,17 @@ export function PriceRequest() {
 
       <fieldset className="mt-6">
         <legend className="text-sm font-medium">
-          What matters most? <span className="font-normal text-muted-foreground">(optional)</span>
+          {c.matters} <span className="font-normal text-muted-foreground">{c.optional}</span>
         </legend>
         <div className="mt-3 flex flex-wrap gap-2">
-          {WISHES.map((w) => {
-            const on = wishes.includes(w.id);
+          {WISH_IDS.map((id) => {
+            const on = wishes.includes(id);
             return (
               <button
-                key={w.id}
+                key={id}
                 type="button"
                 aria-pressed={on}
-                onClick={() => toggle(w.id)}
+                onClick={() => toggle(id)}
                 className={cn(
                   "rounded-full border px-4 py-2 text-sm transition-colors",
                   on
@@ -180,7 +184,7 @@ export function PriceRequest() {
                     : "border-border bg-background hover:bg-secondary",
                 )}
               >
-                {w.label}
+                {c.wishes[id]}
               </button>
             );
           })}
@@ -198,7 +202,7 @@ export function PriceRequest() {
           htmlFor="pr-consent"
           className="text-sm font-normal leading-snug text-muted-foreground"
         >
-          Email me my prices. No obligation, and we will not send you anything else.
+          {c.consent}
         </Label>
       </div>
 
@@ -215,10 +219,10 @@ export function PriceRequest() {
       >
         {status === "sending" ? (
           <>
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" /> Sending
+            <Loader2 className="me-2 h-5 w-5 animate-spin" aria-hidden="true" /> {c.sending}
           </>
         ) : (
-          "Email me my prices"
+          c.send
         )}
       </Button>
     </form>

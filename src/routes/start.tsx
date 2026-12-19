@@ -58,7 +58,8 @@ type Form = ReturnType<typeof emptyIntake>;
 type Status = "editing" | "sending" | "sent";
 
 function StartPage() {
-  const { locale } = useI18n();
+  const { locale, market } = useI18n();
+  const il = market === "il";
   const [form, setForm] = useState<Form>(emptyIntake);
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState<Status>("editing");
@@ -244,14 +245,16 @@ function StartPage() {
                   onChange={(v) => set("phone", v)}
                   autoComplete="tel"
                 />
-                <Chips
-                  label="Language of your price email"
-                  hint="Hebrew, Arabic, Russian and French emails are being added. Until then you receive English."
-                  options={LANGUAGES.map((l) => l.code)}
-                  labels={Object.fromEntries(LANGUAGES.map((l) => [l.code, l.name]))}
-                  value={form.language}
-                  onChange={(v: Form["language"]) => set("language", v)}
-                />
+                {il && (
+                  <Chips
+                    label="Language of your price email"
+                    hint="Hebrew and English emails are ready. Other languages are sent in English for now."
+                    options={LANGUAGES.map((l) => l.code)}
+                    labels={Object.fromEntries(LANGUAGES.map((l) => [l.code, l.name]))}
+                    value={form.language}
+                    onChange={(v: Form["language"]) => set("language", v)}
+                  />
+                )}
               </>
             )}
 
@@ -474,7 +477,7 @@ function StartPage() {
                 hint="Tick everything you would like. We use this to suggest the right package for your price list."
               >
                 <div className="space-y-2">
-                  {WANTS.map((m) => (
+                  {WANTS.filter((m) => il || m.id !== "extraLanguages").map((m) => (
                     <label
                       key={m.id}
                       className="flex cursor-pointer items-start gap-3 rounded-lg border border-border/60 p-3"
@@ -521,14 +524,16 @@ function StartPage() {
                   onChange={(v) => set("domain", v)}
                   hint="Your own domain, or leave empty and we give you a subdomain."
                 />
-                <Chips
-                  label="Languages for your site"
-                  multiple
-                  options={LANGUAGES.map((l) => l.code)}
-                  labels={Object.fromEntries(LANGUAGES.map((l) => [l.code, l.name]))}
-                  value={form.languages}
-                  onChange={(v: string[]) => set("languages", v)}
-                />
+                {il && (
+                  <Chips
+                    label="Languages for your site"
+                    multiple
+                    options={LANGUAGES.map((l) => l.code)}
+                    labels={Object.fromEntries(LANGUAGES.map((l) => [l.code, l.name]))}
+                    value={form.languages}
+                    onChange={(v: string[]) => set("languages", v)}
+                  />
+                )}
                 <Chips
                   label="How should people sign in?"
                   options={["email-link", "password", "google"] as const}
@@ -620,18 +625,29 @@ function StartPage() {
               <Button
                 type="button"
                 variant="ghost"
+                className="h-11"
                 disabled={step === 0 || status === "sending"}
                 onClick={() => goTo(step - 1)}
               >
                 <ArrowLeft className="mr-1.5 h-4 w-4" /> Back
               </Button>
               {last ? (
-                <Button type="button" onClick={submit} disabled={status === "sending"}>
+                <Button
+                  type="button"
+                  className="h-11"
+                  onClick={submit}
+                  disabled={status === "sending"}
+                >
                   {status === "sending" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   Send me my prices
                 </Button>
               ) : (
-                <Button type="button" onClick={() => goTo(step + 1)} disabled={!canContinue}>
+                <Button
+                  type="button"
+                  className="h-11"
+                  onClick={() => goTo(step + 1)}
+                  disabled={!canContinue}
+                >
                   Next <ArrowRight className="ml-1.5 h-4 w-4" />
                 </Button>
               )}

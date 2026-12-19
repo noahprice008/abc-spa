@@ -2,14 +2,17 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { ExternalLink } from "@/components/spa/ExternalLink";
 import { LogoMark } from "@/components/spa/Logo";
-import { MAKER_NAME, MAKER_URL, SPA_NAME } from "@/lib/brand";
+import { MAKER_URL, SPA_NAME } from "@/lib/brand";
+import { useCopy, useHomePath } from "@/lib/funnel";
 import { track } from "@/lib/tracking";
 
 const linkClass =
-  "text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline";
+  "inline-block py-2 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline";
 
 /** Footer for the landing page and the pages around the intake. */
 export function SiteFooter() {
+  const c = useCopy().footer;
+  const home = useHomePath();
   return (
     <footer className="border-t border-border bg-secondary/50">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -18,62 +21,60 @@ export function SiteFooter() {
             <LogoMark className="h-9 w-9" />
             <span className="font-serif text-xl">{SPA_NAME}</span>
           </div>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            A working demo of staff scheduling and online booking for spas and wellness centres.
-          </p>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">{c.blurb}</p>
         </div>
 
-        <nav aria-label="Try the demo">
+        <nav aria-label={c.tryTitle}>
           <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
-            Try the demo
+            {c.tryTitle}
           </h2>
           <ul className="mt-4 space-y-2.5">
             <li>
               <Link to="/therapist" className={linkClass}>
-                As a therapist
+                {c.therapist}
               </Link>
             </li>
             <li>
               <Link to="/admin" className={linkClass}>
-                As the manager
+                {c.manager}
               </Link>
             </li>
             <li>
               <Link to="/customer" className={linkClass}>
-                As a guest
+                {c.guest}
               </Link>
             </li>
             <li>
               <Link to="/treatments" className={linkClass}>
-                The demo treatment menu
+                {c.menu}
               </Link>
             </li>
           </ul>
         </nav>
 
-        <nav aria-label="Get your own">
+        <nav aria-label={c.ownTitle}>
           <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
-            Get your own
+            {c.ownTitle}
           </h2>
           <ul className="mt-4 space-y-2.5">
             <li>
               <Link
-                to="/"
+                to={home}
                 hash="prices"
                 onClick={() => track("intake_cta", { from: "footer" })}
                 className={linkClass}
               >
-                Get my prices
+                {c.prices}
               </Link>
             </li>
             <li>
-              <a href="/#plans" className={linkClass}>
-                Calm, Glow and Bliss
+              <a href={`${home}#plans`} className={linkClass}>
+                {c.plans}
               </a>
             </li>
             <li>
-              <a href="/#faq" className={linkClass}>
-                Common questions
+              <a href={`${home}#faq`} className={linkClass}>
+                {c.faq}
               </a>
             </li>
           </ul>
@@ -81,25 +82,23 @@ export function SiteFooter() {
 
         <div>
           <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
-            Built by
+            {c.builtTitle}
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            {MAKER_NAME} designs and builds your own copy around your team, treatments and brand.
-          </p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{c.builtBody}</p>
           <ExternalLink
             href={MAKER_URL}
             className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            Visit {MAKER_NAME} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            {c.visit} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </ExternalLink>
         </div>
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 text-xs text-muted-foreground sm:flex-row sm:justify-between">
           <span>
-            © {new Date().getFullYear()} {SPA_NAME} · A fictional spa used for demonstrations
+            © {new Date().getFullYear()} {SPA_NAME} · {c.fictional}
           </span>
-          <span>Prices are sent by email for your country. No obligation.</span>
+          <span>{c.priceNote}</span>
         </div>
       </div>
     </footer>

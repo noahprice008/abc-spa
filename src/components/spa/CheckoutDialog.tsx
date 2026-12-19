@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ApplePayMark, GooglePayMark } from "@/components/spa/WalletMarks";
 import type { BookingPayment } from "@/lib/spa-store";
 import { cn } from "@/lib/utils";
 
@@ -68,6 +69,7 @@ export function CheckoutDialog({
 }) {
   const [method, setMethod] = useState<Method>("card");
   const [paypalStep, setPaypalStep] = useState<"start" | "approve">("start");
+  const [wallet, setWallet] = useState<null | "applepay" | "googlepay">(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [card, setCard] = useState({
@@ -82,6 +84,7 @@ export function CheckoutDialog({
       setBusy(false);
       setError("");
       setPaypalStep("start");
+      setWallet(null);
     }
   }, [open]);
 
@@ -124,151 +127,231 @@ export function CheckoutDialog({
             card provider.
           </p>
 
-          <div role="tablist" className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
-            {(["card", "paypal"] as const).map((m) => (
-              <button
-                key={m}
-                role="tab"
-                type="button"
-                aria-selected={method === m}
-                disabled={busy}
-                onClick={() => {
-                  setMethod(m);
-                  setError("");
-                  setPaypalStep("start");
-                }}
-                className={cn(
-                  "rounded-lg px-3 py-2 text-sm font-medium transition",
-                  method === m ? "bg-card shadow-sm" : "text-muted-foreground",
-                )}
-              >
-                {m === "card" ? "Credit card" : "PayPal"}
-              </button>
-            ))}
-          </div>
-
-          {method === "card" && (
-            <form onSubmit={payCard} className="space-y-3" noValidate>
-              <div>
-                <Label htmlFor="co-name">Name on card</Label>
-                <Input
-                  id="co-name"
-                  value={card.name}
-                  onChange={(e) => setCard({ ...card, name: e.target.value })}
-                  autoComplete="cc-name"
-                  className="mt-1.5"
-                />
-              </div>
-              <div>
-                <Label htmlFor="co-number">Card number</Label>
-                <div className="relative mt-1.5">
-                  <Input
-                    id="co-number"
-                    inputMode="numeric"
-                    value={card.number}
-                    onChange={(e) => setCard({ ...card, number: groups(e.target.value) })}
-                    autoComplete="cc-number"
-                    className="pr-10"
-                  />
-                  <CreditCard
-                    className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label htmlFor="co-exp">Expiry (MM / YY)</Label>
-                  <Input
-                    id="co-exp"
-                    inputMode="numeric"
-                    value={card.expiry}
-                    onChange={(e) => setCard({ ...card, expiry: e.target.value.slice(0, 7) })}
-                    autoComplete="cc-exp"
-                    className="mt-1.5"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="co-cvc">Security code</Label>
-                  <Input
-                    id="co-cvc"
-                    inputMode="numeric"
-                    value={card.cvc}
-                    onChange={(e) => setCard({ ...card, cvc: digits(e.target.value).slice(0, 4) })}
-                    autoComplete="cc-csc"
-                    className="mt-1.5"
-                  />
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Test card filled in for you: 4242 4242 4242 4242.
-              </p>
-              {error && (
-                <p role="alert" className="text-sm font-medium text-destructive">
-                  {error}
-                </p>
-              )}
-              <Button type="submit" disabled={busy} size="lg" className="h-12 w-full rounded-full">
-                {busy ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> Processing
-                  </>
-                ) : (
-                  <>
-                    <Lock className="mr-2 h-4 w-4" aria-hidden="true" /> Pay ${amount}
-                  </>
-                )}
-              </Button>
-            </form>
-          )}
-
-          {method === "paypal" && paypalStep === "start" && (
+          {!wallet && (
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                You will approve the payment in PayPal, then come straight back here.
-              </p>
-              <button
-                type="button"
-                onClick={() => setPaypalStep("approve")}
-                className="h-12 w-full rounded-full bg-[#ffc439] text-base font-bold text-[#003087] transition hover:brightness-95"
-              >
-                Pay with <span className="italic">PayPal</span>
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setWallet("applepay")}
+                  aria-label="Pay with Apple Pay"
+                  className="flex h-12 items-center justify-center rounded-lg bg-black text-lg text-white transition hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <ApplePayMark />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWallet("googlepay")}
+                  aria-label="Pay with Google Pay"
+                  className="flex h-12 items-center justify-center rounded-lg bg-black text-lg text-white transition hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <GooglePayMark />
+                </button>
+              </div>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                or pay another way
+                <span className="h-px flex-1 bg-border" />
+              </div>
             </div>
           )}
 
-          {method === "paypal" && paypalStep === "approve" && (
-            <div className="space-y-4 rounded-xl border border-border p-4">
-              <div className="text-center text-lg font-bold italic text-[#003087]">PayPal</div>
-              <div className="rounded-lg bg-muted px-3 py-2 text-sm">
-                <div className="text-muted-foreground">Paying as</div>
-                <div className="font-medium">sarah.johnson@example.com</div>
+          {wallet && (
+            <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                {wallet === "applepay" ? (
+                  <ApplePayMark className="text-xl" />
+                ) : (
+                  <GooglePayMark className="text-xl" />
+                )}
+                <span className="text-sm font-semibold">${amount}.00</span>
               </div>
-              <div className="flex items-center justify-between text-sm">
-                <span>Aurelle Spa</span>
-                <span className="font-semibold">${amount}.00</span>
+              <div className="rounded-lg bg-muted px-3 py-2.5 text-sm">
+                <div className="text-muted-foreground">Pay with</div>
+                <div className="font-medium">Visa •••• 4242</div>
               </div>
+              <div className="text-sm text-muted-foreground">Aurelle Spa · {title}</div>
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => finish({ method: "paypal" })}
-                className="flex h-12 w-full items-center justify-center rounded-full bg-[#0070ba] text-base font-semibold text-white transition hover:brightness-110 disabled:opacity-70"
+                onClick={() => finish({ method: wallet })}
+                className="flex h-12 w-full items-center justify-center rounded-full bg-black text-base font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-70"
               >
                 {busy ? (
                   <Loader2 className="h-5 w-5 animate-spin" aria-label="Processing" />
+                ) : wallet === "applepay" ? (
+                  "Confirm with Face ID"
                 ) : (
-                  "Approve payment"
+                  "Continue"
                 )}
               </button>
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => setPaypalStep("start")}
+                onClick={() => setWallet(null)}
                 className="w-full text-center text-sm text-muted-foreground underline underline-offset-4"
               >
-                Cancel and return
+                Cancel and choose another way
               </button>
             </div>
+          )}
+
+          {!wallet && (
+            <>
+              <div role="tablist" className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
+                {(["card", "paypal"] as const).map((m) => (
+                  <button
+                    key={m}
+                    role="tab"
+                    type="button"
+                    aria-selected={method === m}
+                    disabled={busy}
+                    onClick={() => {
+                      setMethod(m);
+                      setError("");
+                      setPaypalStep("start");
+                    }}
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-sm font-medium transition",
+                      method === m ? "bg-card shadow-sm" : "text-muted-foreground",
+                    )}
+                  >
+                    {m === "card" ? "Credit card" : "PayPal"}
+                  </button>
+                ))}
+              </div>
+
+              {method === "card" && (
+                <form onSubmit={payCard} className="space-y-3" noValidate>
+                  <div>
+                    <Label htmlFor="co-name">Name on card</Label>
+                    <Input
+                      id="co-name"
+                      value={card.name}
+                      onChange={(e) => setCard({ ...card, name: e.target.value })}
+                      autoComplete="cc-name"
+                      className="mt-1.5"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="co-number">Card number</Label>
+                    <div className="relative mt-1.5">
+                      <Input
+                        id="co-number"
+                        inputMode="numeric"
+                        value={card.number}
+                        onChange={(e) => setCard({ ...card, number: groups(e.target.value) })}
+                        autoComplete="cc-number"
+                        className="pr-10"
+                      />
+                      <CreditCard
+                        className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="co-exp">Expiry (MM / YY)</Label>
+                      <Input
+                        id="co-exp"
+                        inputMode="numeric"
+                        value={card.expiry}
+                        onChange={(e) => setCard({ ...card, expiry: e.target.value.slice(0, 7) })}
+                        autoComplete="cc-exp"
+                        className="mt-1.5"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="co-cvc">Security code</Label>
+                      <Input
+                        id="co-cvc"
+                        inputMode="numeric"
+                        value={card.cvc}
+                        onChange={(e) =>
+                          setCard({ ...card, cvc: digits(e.target.value).slice(0, 4) })
+                        }
+                        autoComplete="cc-csc"
+                        className="mt-1.5"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Test card filled in for you: 4242 4242 4242 4242.
+                  </p>
+                  {error && (
+                    <p role="alert" className="text-sm font-medium text-destructive">
+                      {error}
+                    </p>
+                  )}
+                  <Button
+                    type="submit"
+                    disabled={busy}
+                    size="lg"
+                    className="h-12 w-full rounded-full"
+                  >
+                    {busy ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />{" "}
+                        Processing
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="mr-2 h-4 w-4" aria-hidden="true" /> Pay ${amount}
+                      </>
+                    )}
+                  </Button>
+                </form>
+              )}
+
+              {method === "paypal" && paypalStep === "start" && (
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    You will approve the payment in PayPal, then come straight back here.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPaypalStep("approve")}
+                    className="h-12 w-full rounded-full bg-[#ffc439] text-base font-bold text-[#003087] transition hover:brightness-95"
+                  >
+                    Pay with <span className="italic">PayPal</span>
+                  </button>
+                </div>
+              )}
+
+              {method === "paypal" && paypalStep === "approve" && (
+                <div className="space-y-4 rounded-xl border border-border p-4">
+                  <div className="text-center text-lg font-bold italic text-[#003087]">PayPal</div>
+                  <div className="rounded-lg bg-muted px-3 py-2 text-sm">
+                    <div className="text-muted-foreground">Paying as</div>
+                    <div className="font-medium">sarah.johnson@example.com</div>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span>Aurelle Spa</span>
+                    <span className="font-semibold">${amount}.00</span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => finish({ method: "paypal" })}
+                    className="flex h-12 w-full items-center justify-center rounded-full bg-[#0070ba] text-base font-semibold text-white transition hover:brightness-110 disabled:opacity-70"
+                  >
+                    {busy ? (
+                      <Loader2 className="h-5 w-5 animate-spin" aria-label="Processing" />
+                    ) : (
+                      "Approve payment"
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setPaypalStep("start")}
+                    className="w-full text-center text-sm text-muted-foreground underline underline-offset-4"
+                  >
+                    Cancel and return
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </DialogContent>

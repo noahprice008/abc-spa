@@ -36,7 +36,7 @@ export const PACKAGE_COPY = {
       "A clear weekly schedule for the manager",
       "Online booking you can switch on or off, with email confirmations",
       "We will try to connect your own booking tool, at no extra cost",
-      "Unlimited therapists, one location, in English",
+      "Unlimited therapists and one location",
     ],
   },
   climb: {
@@ -46,8 +46,7 @@ export const PACKAGE_COPY = {
     bullets: [
       "Everything in Calm",
       "A website with your treatment menu, about page and contact form",
-      "Online payments by PayPal or card, set up with your own account",
-      "English plus one more language, including right-to-left",
+      "Online payments by card, PayPal, Apple Pay or Google Pay, set up with your own account",
     ],
   },
   summit: {
@@ -59,8 +58,51 @@ export const PACKAGE_COPY = {
       "A chat assistant that answers guests from live availability",
       "Rooms, a waiting list and easy rescheduling",
       "Up to 3 locations, with reports. More can be quoted",
-      "All languages, including Hebrew and Arabic",
       "Priority support",
+    ],
+  },
+};
+
+/** Hebrew copy for the Israeli site and its price emails. Hebrew and English come with every plan. */
+export const INCLUDED_HE = "כל מסלול כולל אחסון, עדכוני אבטחה, תחזוקה, גיבויים ותמיכה במייל.";
+export const OWN_TOOL_HE =
+  "כבר יש לכם כלי הזמנות? אפשר להשתמש בשלנו או להשאיר את שלכם. ננסה לחבר את הכלי שלכם בלי עלות נוספת, כשהכלי מאפשר זאת.";
+
+export const PACKAGE_COPY_HE = {
+  rise: {
+    name: "Calm",
+    tag: "שיבוץ והזמנות",
+    line: "המטפלות שולחות את השבוע שלהן אונליין והלקוחות מזמינים את השעות הפנויות באמת. אפשר להשתמש בהזמנות או רק בשיבוץ. זו בחירה שלכם.",
+    bullets: [
+      "המטפלות שולחות שעות שבועיות אונליין",
+      "מיילים של מועד אחרון ותזכורות, נשלחים בשבילכם",
+      "סידור שבועי ברור למנהלת",
+      "הזמנות אונליין שאפשר להפעיל ולכבות, עם אישורים במייל",
+      "ננסה לחבר את כלי ההזמנות שלכם, בלי עלות נוספת",
+      "מטפלות ללא הגבלה, סניף אחד, עברית ואנגלית",
+    ],
+  },
+  climb: {
+    name: "Glow",
+    tag: "אתר ותשלומים",
+    line: "כל מה שיש ב-Calm, ועוד אתר לספא שלכם ותשלומים אונליין.",
+    bullets: [
+      "כל מה שיש ב-Calm",
+      "אתר עם תפריט הטיפולים, עמוד אודות וטופס יצירת קשר",
+      "תשלום בכרטיס, PayPal, Apple Pay או Google Pay, מחובר לחשבון שלכם",
+      "ערבית, רוסית, צרפתית וספרדית ללקוחות ולצוות, בנוסף לעברית ולאנגלית",
+    ],
+  },
+  summit: {
+    name: "Bliss",
+    tag: "הפלטפורמה המלאה",
+    line: "כל מה שיש ב-Glow, ועוד כלים לספא עמוס יותר.",
+    bullets: [
+      "כל מה שיש ב-Glow",
+      "עוזר צ'אט שעונה ללקוחות לפי הזמינות החיה",
+      "חדרים, רשימת המתנה ושינוי מועד בקלות",
+      "עד 3 סניפים, עם דוחות. אפשר להוסיף בהצעת מחיר",
+      "תמיכה בעדיפות",
     ],
   },
 };

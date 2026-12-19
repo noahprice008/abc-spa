@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-export type Locale = "en" | "he" | "ar" | "ru" | "fr";
+export type Locale = "en" | "he" | "ar" | "ru" | "fr" | "es";
+
+/** The Israeli site (Hebrew first) offers guests six languages. The international site is English only. */
+export type Market = "il" | "intl";
 
 export const LOCALES: { code: Locale; label: string; native: string; dir: "ltr" | "rtl" }[] = [
   { code: "en", label: "English", native: "English", dir: "ltr" },
@@ -8,7 +11,11 @@ export const LOCALES: { code: Locale; label: string; native: string; dir: "ltr" 
   { code: "ar", label: "Arabic", native: "العربية", dir: "rtl" },
   { code: "ru", label: "Russian", native: "Русский", dir: "ltr" },
   { code: "fr", label: "French", native: "Français", dir: "ltr" },
+  { code: "es", label: "Spanish", native: "Español", dir: "ltr" },
 ];
+
+/** Guest languages on the Israeli site, in the order they are listed. */
+export const IL_LOCALES: Locale[] = ["he", "ar", "ru", "en", "fr", "es"];
 
 type Dict = Record<string, string>;
 
@@ -200,28 +207,80 @@ const dictionaries: Record<Locale, Dict> = {
     "form.errMessage": "Un court message nous aide.",
     "lang.label": "Langue",
   },
+  es: {
+    "nav.home": "Inicio",
+    "nav.treatments": "Tratamientos",
+    "nav.customer": "Cliente",
+    "nav.therapist": "Terapeuta",
+    "nav.admin": "Admin",
+    "auth.signIn": "Iniciar sesión",
+    "auth.signOut": "Cerrar sesión",
+    "auth.myPortal": "Mi espacio",
+    "auth.quickDemo": "Acceso demo",
+    "brand.name": "Aurelle Spa",
+    "brand.tagline": "Spa y bienestar",
+    "hero.eyebrow": "Santuario de bienestar",
+    "hero.title": "Un ritual tranquilo para el alma moderna.",
+    "hero.body":
+      "Masajes reparadores, tratamientos faciales botánicos y aromaterapia, guiados por nuestro equipo de terapeutas expertos.",
+    "hero.book": "Reservar un tratamiento",
+    "hero.menu": "Ver el menú",
+    "section.signature": "Menú de autor",
+    "section.treatments": "Tratamientos",
+    "section.viewAll": "Ver todo",
+    "section.philosophy": "Nuestra filosofía",
+    "section.philosophyTitle": "Cuidado lento e intencional.",
+    "section.contact": "Reservar · Consultar",
+    "section.contactTitle": "Comience su ritual.",
+    "section.contactBody":
+      "Cuéntenos cómo podemos cuidarle. Nuestro conserje responde en un día hábil.",
+    "form.name": "Nombre completo",
+    "form.email": "Correo electrónico",
+    "form.phone": "Teléfono",
+    "form.message": "¿En qué podemos ayudarle?",
+    "form.send": "Enviar",
+    "form.sent": "Gracias, le responderemos pronto.",
+    "form.errName": "Por favor, indique su nombre.",
+    "form.errEmail": "Se necesita un correo válido.",
+    "form.errMessage": "Un mensaje breve nos ayuda.",
+    "lang.label": "Idioma",
+  },
 };
 
 const STORAGE_KEY = "abcspa.locale";
 
 interface Ctx {
+  /** The language the demo spa is shown in. Always English on the international site. */
   locale: Locale;
   dir: "ltr" | "rtl";
   setLocale: (l: Locale) => void;
   t: (key: string) => string;
+  market: Market;
+  setMarket: (m: Market) => void;
+  /** Languages a guest can switch between. Empty on the international site. */
+  guestLocales: typeof LOCALES;
 }
 
 const I18nContext = createContext<Ctx | null>(null);
+const MARKET_KEY = "abcspa.market";
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const [saved, setSaved] = useState<Locale>("he");
+  const [market, setMarketState] = useState<Market>("intl");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const saved = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
-    if (saved && LOCALES.some((l) => l.code === saved)) setLocaleState(saved);
+    try {
+      const l = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
+      if (l && IL_LOCALES.includes(l)) setSaved(l);
+      if (window.localStorage.getItem(MARKET_KEY) === "il") setMarketState("il");
+    } catch {
+      /* noop */
+    }
   }, []);
 
+  // On the international site the demo spa is English only, whatever was saved before.
+  const locale: Locale = market === "il" ? saved : "en";
   const dir = useMemo(() => LOCALES.find((l) => l.code === locale)?.dir ?? "ltr", [locale]);
 
   useEffect(() => {
@@ -231,7 +290,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [locale, dir]);
 
   const setLocale = (l: Locale) => {
-    setLocaleState(l);
+    setSaved(l);
     try {
       window.localStorage.setItem(STORAGE_KEY, l);
     } catch {
@@ -239,14 +298,34 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const setMarket = (m: Market) => {
+    setMarketState(m);
+    try {
+      window.localStorage.setItem(MARKET_KEY, m);
+    } catch {
+      /* noop */
+    }
+  };
+
+  const guestLocales = useMemo(
+    () =>
+      market === "il"
+        ? IL_LOCALES.map((c) => LOCALES.find((l) => l.code === c)!)
+        : ([] as typeof LOCALES),
+    [market],
+  );
+
   const value = useMemo<Ctx>(
     () => ({
       locale,
       dir,
       setLocale,
       t: (key: string) => dictionaries[locale][key] ?? dictionaries.en[key] ?? key,
+      market,
+      setMarket,
+      guestLocales,
     }),
-    [locale, dir],
+    [locale, dir, market, guestLocales],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

@@ -18,7 +18,7 @@ export function demoConciergeReply(message: string, live?: LiveSummary): string 
 
   // The demo assistant answers in English only. Say so plainly instead of guessing.
   if (/[\u0590-\u05FF\u0600-\u06FF\u0400-\u04FF]/.test(message)) {
-    return "In this demo I can only chat in English. In your own build the assistant answers in your guests' language, including Hebrew, Arabic, Russian and French.";
+    return "In this demo I only chat in English. In your own build I answer from your live availability, any time of day.";
   }
 
   // Changing a booking comes first, because "booking" also contains "book".
@@ -101,9 +101,7 @@ export function demoConciergeReply(message: string, live?: LiveSummary): string 
   if (has("gift", "voucher")) {
     return "Gift vouchers are a lovely idea. Ask at reception and the team will arrange one for you.";
   }
-  if (has("language", "hebrew", "arabic", "russian", "french")) {
-    return "The whole site is available in English, Hebrew, Arabic, Russian and French. Use the globe button at the top of the page to switch.";
-  }
+
   if (has("demo", "elevex", "who built", "real", "website like this", "platform")) {
     return "Aurelle Spa is a demo by ELEVEX. The booking system, therapist and manager portals and this assistant all come as one platform. Tap Get my prices at the top to get one for your spa.";
   }

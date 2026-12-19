@@ -5,11 +5,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useCopy } from "@/lib/funnel";
 import { useT } from "@/lib/i18n";
 import { store } from "@/lib/spa-store";
 
 export function ContactForm({ simple = false }: { simple?: boolean }) {
-  const t = useT();
+  const t0 = useT();
+  const fc = useCopy().contact;
+  // The home page form speaks the language of its page. The demo spa form speaks the guest's.
+  const t = (k: string) =>
+    !simple
+      ? t0(k)
+      : ((
+          {
+            "form.name": fc.name,
+            "form.email": fc.email,
+            "form.message": fc.message,
+            "form.send": fc.send,
+            "form.sent": fc.sent,
+            "form.errName": fc.errName,
+            "form.errEmail": fc.errEmail,
+            "form.errMessage": fc.errMessage,
+          } as Record<string, string>
+        )[k] ?? t0(k));
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [submitting, setSubmitting] = useState(false);
   // Hidden field: real visitors never fill it in, bots usually do.
@@ -46,7 +64,7 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
         toast.success(t("form.sent"));
         setForm({ name: "", email: "", phone: "", message: "" });
       })
-      .catch(() => toast.error("Your message could not be sent. Please try again in a moment."))
+      .catch(() => toast.error(fc.failed))
       .finally(() => setSubmitting(false));
   };
 
@@ -86,6 +104,7 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
         </Label>
         <Input
           id="cf-email"
+          dir="ltr"
           type="email"
           value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -135,7 +154,7 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
         </Button>
         <p className="mt-3 text-xs text-muted-foreground">
           {simple
-            ? "We reply by email, usually within one business day."
+            ? fc.note
             : "Demo: messages here aren't sent anywhere. To talk about a site like this, visit elevex.digital."}
         </p>
       </div>

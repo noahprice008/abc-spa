@@ -20,9 +20,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { LogoMark } from "@/components/spa/Logo";
-import { SPA_NAME, SPA_TAGLINE } from "@/lib/brand";
+import { SPA_NAME } from "@/lib/brand";
 import { currentUser, store, useSpaStore } from "@/lib/spa-store";
-import { LOCALES, useI18n } from "@/lib/i18n";
+import { useCopy, useHomePath } from "@/lib/funnel";
+import { useI18n } from "@/lib/i18n";
 import { track } from "@/lib/tracking";
 
 const nav = [
@@ -33,33 +34,33 @@ const nav = [
   { to: "/admin", key: "nav.admin", needs: "staffScheduling" },
 ] as const;
 
-/** Links on the landing page. They scroll to a section, so they are plain anchors. */
-const landingNav = [
-  { id: "how", label: "How it works" },
-  { id: "plans", label: "Plans" },
-  { id: "faq", label: "Questions" },
-];
-
 export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" }) {
   const user = useSpaStore(currentUser);
   const users = useSpaStore((s) => s.users);
   const router = useRouter();
-  const { t, locale, setLocale } = useI18n();
+  const { t, locale, setLocale, guestLocales } = useI18n();
+  const c = useCopy();
+  const home = useHomePath();
+  const landingNav = [
+    { id: "how", label: c.header.nav.how },
+    { id: "plans", label: c.header.nav.plans },
+    { id: "faq", label: c.header.nav.faq },
+  ];
   const pkg = usePackage();
   const landing = variant === "landing";
   // On the home page an anchor scrolls. On the pages around the intake it goes home first.
-  const onHome = useRouterState({ select: (st) => st.location.pathname === "/" });
-  const anchor = (id: string) => `${onHome ? "" : "/"}#${id}`;
+  const onHome = useRouterState({ select: (st) => st.location.pathname === home });
+  const anchor = (id: string) => `${onHome ? "" : home}#${id}`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-[color:var(--gold)]/20 bg-background/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5" aria-label={`${SPA_NAME}, home`}>
+        <Link to={home} className="flex items-center gap-2.5" aria-label={`${SPA_NAME}, home`}>
           <LogoMark className="h-10 w-10 shrink-0" />
           <div className="leading-tight">
             <div className="font-serif text-xl tracking-[0.03em]">{SPA_NAME}</div>
             <div className="text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--gold)]">
-              {landing ? SPA_TAGLINE : t("brand.tagline")}
+              {landing ? c.header.tagline : t("brand.tagline")}
             </div>
           </div>
         </Link>
@@ -80,7 +81,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                 .map((n) => (
                   <Link
                     key={n.to}
-                    to={n.to}
+                    to={n.to === "/" ? home : n.to}
                     className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                     activeProps={{
                       className: "rounded-full px-3 py-1.5 text-sm bg-secondary text-foreground",
@@ -97,46 +98,60 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
             <>
               <Button asChild variant="outline" className="hidden rounded-full lg:inline-flex">
                 <a href={anchor("prices")} onClick={() => track("intake_cta", { from: "header" })}>
-                  Get my prices
+                  {c.header.prices}
                 </a>
               </Button>
               <Button asChild className="hidden rounded-full sm:inline-flex">
                 <a href={anchor("try")} onClick={() => track("demo_cta", { from: "header" })}>
-                  Try the live demo <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
+                  {c.header.demo}{" "}
+                  <ArrowRight className="ms-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </a>
+              </Button>
+              <Button asChild variant="ghost" size="sm" className="min-h-11 rounded-full">
+                <Link
+                  to={c.header.other.href}
+                  aria-label={c.header.other.label}
+                  lang={c.header.other.href === "/he" ? "he" : "en"}
+                  dir="ltr"
+                >
+                  <Globe className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                  {c.header.other.label}
+                </Link>
               </Button>
             </>
           ) : (
             <>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="rounded-full text-xs uppercase tracking-[0.18em]"
-                    aria-label={t("lang.label")}
-                  >
-                    <Globe className="mr-1.5 h-3.5 w-3.5" />
-                    {locale.toUpperCase()}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-44">
-                  <DropdownMenuLabel>{t("lang.label")}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {LOCALES.map((l) => (
-                    <DropdownMenuItem
-                      key={l.code}
-                      onClick={() => setLocale(l.code)}
-                      className={l.code === locale ? "font-medium text-[color:var(--gold)]" : ""}
+              {guestLocales.length > 0 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-full text-xs uppercase tracking-[0.18em]"
+                      aria-label={t("lang.label")}
                     >
-                      <span className="mr-2 text-[10px] uppercase tracking-widest text-muted-foreground">
-                        {l.code}
-                      </span>
-                      {l.native}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                      <Globe className="me-1.5 h-3.5 w-3.5" />
+                      {locale.toUpperCase()}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-44">
+                    <DropdownMenuLabel>{t("lang.label")}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {guestLocales.map((l) => (
+                      <DropdownMenuItem
+                        key={l.code}
+                        onClick={() => setLocale(l.code)}
+                        className={l.code === locale ? "font-medium text-[color:var(--gold)]" : ""}
+                      >
+                        <span className="mr-2 text-[10px] uppercase tracking-widest text-muted-foreground">
+                          {l.code}
+                        </span>
+                        {l.native}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -168,7 +183,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                     <DropdownMenuItem
                       onClick={() => {
                         store.signOut();
-                        router.navigate({ to: "/" });
+                        router.navigate({ to: home });
                       }}
                     >
                       <LogOut className="mr-2 h-4 w-4" /> {t("auth.signOut")}
@@ -215,11 +230,11 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
               )}
               <Button asChild size="sm" className="hidden rounded-full sm:inline-flex">
                 <Link
-                  to="/"
+                  to={home}
                   hash="prices"
                   onClick={() => track("intake_cta", { from: "app_header" })}
                 >
-                  Get my prices
+                  {c.header.prices}
                 </Link>
               </Button>
             </>
@@ -228,14 +243,19 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
           {/* Phone menu */}
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-11 w-11 md:hidden"
+                aria-label={c.header.menu}
+              >
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[85vw] max-w-sm">
+            <SheetContent side={c.dir === "rtl" ? "left" : "right"} className="w-[85vw] max-w-sm">
               <SheetHeader className="text-left">
                 <SheetTitle className="font-serif text-2xl">{SPA_NAME}</SheetTitle>
-                <SheetDescription>{SPA_TAGLINE}</SheetDescription>
+                <SheetDescription>{c.header.tagline}</SheetDescription>
               </SheetHeader>
               <div className="mt-6 flex flex-col gap-1">
                 {landing
@@ -267,13 +287,17 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                   {landing ? (
                     <Button asChild size="lg" className="rounded-full">
                       <a href={anchor("try")} onClick={() => track("demo_cta", { from: "menu" })}>
-                        Try the live demo
+                        {c.header.demo}
                       </a>
                     </Button>
                   ) : (
                     <Button asChild size="lg" className="rounded-full">
-                      <Link to="/" hash="try" onClick={() => track("demo_cta", { from: "menu" })}>
-                        Try the live demo
+                      <Link
+                        to={home}
+                        hash="try"
+                        onClick={() => track("demo_cta", { from: "menu" })}
+                      >
+                        {c.header.demo}
                       </Link>
                     </Button>
                   )}
@@ -281,11 +305,11 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                 <SheetClose asChild>
                   <Button asChild size="lg" variant="outline" className="rounded-full">
                     <Link
-                      to="/"
+                      to={home}
                       hash="prices"
                       onClick={() => track("intake_cta", { from: "menu" })}
                     >
-                      Get my prices
+                      {c.header.prices}
                     </Link>
                   </Button>
                 </SheetClose>

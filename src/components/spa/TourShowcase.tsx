@@ -1,3 +1,4 @@
+import { useCopy } from "@/lib/funnel";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { TOUR_GROUPS, TOUR_SIZE, TOUR_SLIDES, tourImage, type TourGroup } from "@/lib/tour";
@@ -17,6 +18,12 @@ type Phase = "show" | "move" | "press";
  * when the visitor prefers reduced motion.
  */
 export function TourShowcase() {
+  const tc = useCopy().tour;
+  const dirOfText = useCopy().dir;
+  const L = (id: string, title: string, caption: string) => ({
+    title: tc.slides[id]?.title ?? title,
+    caption: tc.slides[id]?.caption ?? caption,
+  });
   const total = TOUR_SLIDES.length;
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -91,7 +98,8 @@ export function TourShowcase() {
       ref={root}
       role="region"
       aria-roledescription="carousel"
-      aria-label="A guided tour of the scheduling demo"
+      aria-label={tc.aria}
+      dir="ltr"
       tabIndex={0}
       onKeyDown={onKey}
       className="w-full rounded-2xl outline-offset-8"
@@ -106,13 +114,13 @@ export function TourShowcase() {
               onClick={() => go(groupStart(g.id), 1)}
               aria-pressed={slide.group === g.id}
               className={cn(
-                "rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:text-sm",
+                "rounded-full px-3.5 py-2.5 text-xs font-medium transition-colors sm:px-4 sm:py-1.5 sm:text-sm",
                 slide.group === g.id
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {g.label}
+              {tc.groups[g.id].label}
             </button>
           ))}
         </div>
@@ -153,7 +161,11 @@ export function TourShowcase() {
                 <img
                   key={s.id}
                   src={near || current ? tourImage(s.id) : undefined}
-                  alt={current ? `${s.title}. ${s.caption}` : ""}
+                  alt={
+                    current
+                      ? `${L(s.id, s.title, s.caption).title}. ${L(s.id, s.title, s.caption).caption}`
+                      : ""
+                  }
                   aria-hidden={!current}
                   width={TOUR_SIZE.width}
                   height={TOUR_SIZE.height}
@@ -220,30 +232,33 @@ export function TourShowcase() {
         <button
           type="button"
           onClick={() => go(index - 1, -1)}
-          aria-label="Previous screen"
+          aria-label={tc.prev}
           className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <div className="min-w-0 flex-1 text-center" aria-live={running ? "off" : "polite"}>
+        <div
+          dir={dirOfText}
+          className="min-w-0 flex-1 text-center"
+          aria-live={running ? "off" : "polite"}
+        >
           <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-[color:var(--gold)]">
-            {TOUR_GROUPS.find((g) => g.id === slide.group)?.label} · {posInGroup} of{" "}
-            {inGroup.length}
+            {tc.groups[slide.group].label} · {posInGroup} {tc.of} {inGroup.length}
           </div>
           <div
             key={slide.id}
             className="tour-label mt-1 font-serif text-xl leading-tight sm:text-2xl"
           >
-            {slide.title}
+            {L(slide.id, slide.title, slide.caption).title}
           </div>
           <p key={`${slide.id}-c`} className="tour-label mt-1 text-sm text-muted-foreground">
-            {slide.caption}
+            {L(slide.id, slide.title, slide.caption).caption}
           </p>
         </div>
         <button
           type="button"
           onClick={() => go(index + 1, 1)}
-          aria-label="Next screen"
+          aria-label={tc.next}
           className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -255,7 +270,7 @@ export function TourShowcase() {
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
-          aria-label={playing ? "Pause the tour" : "Play the tour"}
+          aria-label={playing ? tc.pause : tc.play}
           className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
         >
           {playing ? (
@@ -270,7 +285,7 @@ export function TourShowcase() {
               key={s.id}
               type="button"
               onClick={() => go(i, i >= index ? 1 : -1)}
-              aria-label={`Screen ${i + 1} of ${total}: ${s.title}`}
+              aria-label={`${i + 1} ${tc.of} ${total}: ${L(s.id, s.title, s.caption).title}`}
               aria-current={i === index}
               className="group grid h-6 place-items-center px-[1px]"
             >
