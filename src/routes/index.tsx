@@ -28,9 +28,9 @@ import { setPreviewPackage } from "@/lib/package-preview";
 import { store } from "@/lib/spa-store";
 import { track } from "@/lib/tracking";
 
-const TITLE = `${SPA_NAME}: staff scheduling for spas. Try the live demo`;
+const TITLE = `${SPA_NAME}: scheduling and booking for spas. Try the live demo`;
 const DESCRIPTION =
-  "Stop chasing your therapists for their availability. Try a working demo of staff scheduling and online booking for spas in three minutes, then order your own.";
+  "Stop chasing your therapists for their availability. Try a working demo of staff scheduling and online booking for spas, on phone, tablet or computer, then order your own.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -99,23 +99,23 @@ const plans: {
 }[] = [
   {
     id: "rise",
-    tag: "Staff scheduling",
-    line: "Your team sends their hours online. Your own booking tool reads the confirmed times.",
+    tag: "Scheduling and booking",
+    line: "Your team sends their hours online and guests book the free ones. Use the booking, or only the scheduling.",
     bullets: [
-      "Weekly hours and reminders",
-      "A clear schedule for you",
-      "Works with your booking tool",
+      "Weekly hours, reminders and a clear schedule",
+      "Online booking you can switch on or off",
+      "We will try to connect your own booking tool, at no extra cost",
     ],
-    previewTo: "/admin",
+    previewTo: "/customer",
   },
   {
     id: "climb",
-    tag: "Scheduling and bookings",
-    line: "Everything in Calm, plus online bookings and a website with your treatment menu.",
+    tag: "Your website and payments",
+    line: "Everything in Calm, plus a website for your spa and online payments.",
     bullets: [
-      "Guests book online, day or night",
-      "Booking calendar and phone bookings",
-      "Your own treatment menu",
+      "A website with your treatment menu",
+      "Online payments or deposits",
+      "One more language, and up to 15 therapists",
     ],
     previewTo: "/customer",
   },
@@ -124,9 +124,9 @@ const plans: {
     tag: "The full platform",
     line: "Everything in Glow, plus extra tools for a busier spa.",
     bullets: [
-      "Rooms, waiting list, rescheduling",
-      "More languages, including Hebrew and Arabic",
-      "A chat assistant for guests",
+      "Rooms, waiting list, more than one location",
+      "All languages, including Hebrew and Arabic",
+      "A chat assistant for guests, and priority support",
     ],
     previewTo: "/customer",
   },
@@ -139,15 +139,15 @@ const faqs = [
   },
   {
     q: "What does it cost?",
-    a: "Plans start from $99 a month. Tell us about your spa and we email your exact prices, in your own currency, straight away. There is no obligation.",
+    a: "Plans start from $99 a month. Hosting, security updates, maintenance, backups and email support are all included. Tell us about your spa and we email your exact prices, in your own currency, straight away. There is no obligation.",
   },
   {
     q: "Can I start small and upgrade later?",
     a: "Yes, anytime, no fuss. You can move up from Calm to Glow or Bliss whenever you are ready. The build fee for an upgrade is quoted to you before you decide.",
   },
   {
-    q: "Will it work with the booking tool I already use?",
-    a: "Usually, yes. Every plan can share the confirmed hours with your booking tool, so you can keep what you have. Tell us which one you use when you order.",
+    q: "I already have a booking tool. Can I keep it?",
+    a: "Yes. Use our booking, or keep yours and use our scheduling beside it. We will try to connect your own booking tool at no extra cost, where the tool allows it. Tell us which one you use when you order and we will tell you honestly what is possible.",
   },
   {
     q: "What happens after I tell you about my spa?",
@@ -201,7 +201,7 @@ function Landing() {
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-14 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10 lg:py-24">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[color:var(--gold)]/30 bg-card px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.18em] text-[color:var(--gold)]">
-              Staff scheduling for spas
+              Scheduling and booking for spas
             </div>
             <h1 className="mt-6 text-balance text-[2.6rem] leading-[1.06] sm:text-6xl lg:text-[3.5rem] xl:text-[4rem]">
               Stop chasing your therapists for their availability.
@@ -240,6 +240,10 @@ function Landing() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-primary" aria-hidden="true" /> No password
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-primary" aria-hidden="true" /> Works on phone, tablet
+                and computer
               </span>
               <PriceSticker />
             </div>
@@ -315,7 +319,8 @@ function Landing() {
               </div>
               <h2 className="mt-3 text-4xl sm:text-5xl">Pick the size that fits your spa.</h2>
               <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-                Every plan includes staff scheduling. Start small and upgrade anytime, no fuss.
+                Every plan includes scheduling and booking, plus hosting, security updates,
+                maintenance, backups and email support. Start small and upgrade anytime, no fuss.
               </p>
             </div>
             <PriceSticker className="self-start sm:self-auto" />

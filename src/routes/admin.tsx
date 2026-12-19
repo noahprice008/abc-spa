@@ -127,9 +127,7 @@ function AdminPortal() {
             <TabsTrigger value="submissions">Submissions</TabsTrigger>
             {f.bookings && <TabsTrigger value="calendar">Master calendar</TabsTrigger>}
             {f.bookings && <TabsTrigger value="book">New booking</TabsTrigger>}
-            {!f.bookings && f.bookingToolConnection && (
-              <TabsTrigger value="connect">Booking tool</TabsTrigger>
-            )}
+            {f.bookingToolConnection && <TabsTrigger value="connect">Booking tool</TabsTrigger>}
             <TabsTrigger value="therapists">Therapists</TabsTrigger>
             <TabsTrigger value="locks">Availability locks</TabsTrigger>
             <TabsTrigger value="treatments">Treatments</TabsTrigger>

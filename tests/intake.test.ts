@@ -49,7 +49,9 @@ test("packages grow: each includes everything in the one below", () => {
         );
     }
   }
-  assert.equal(packageWith("bookings"), "climb");
+  assert.equal(packageWith("bookings"), "rise");
+  assert.equal(packageWith("publicSite"), "climb");
+  assert.equal(packageWith("payments"), "climb");
   assert.equal(packageWith("concierge"), "summit");
   assert.equal(packageWith("staffScheduling"), "rise");
 });
@@ -77,7 +79,9 @@ test("price email templates keep their placeholders and every package button", (
 test("the suggested package follows what the spa wants", () => {
   assert.equal(suggestPackage(["staffScheduling"]), "rise");
   assert.equal(suggestPackage(["staffScheduling", "bookingToolConnection"]), "rise");
+  assert.equal(suggestPackage(["staffScheduling", "bookings"]), "rise");
   assert.equal(suggestPackage(["staffScheduling", "bookings", "publicSite"]), "climb");
-  assert.equal(suggestPackage(["bookings", "extraLanguages"]), "summit");
+  assert.equal(suggestPackage(["bookings", "extraLanguages"]), "climb");
+  assert.equal(suggestPackage(["bookings", "advancedOperations"]), "summit");
   assert.equal(suggestPackage(["concierge"]), "summit");
 });

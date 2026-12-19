@@ -95,7 +95,7 @@ export const WANTS = [
   {
     id: "bookings",
     label: "Customers book online",
-    desc: "Only hours a qualified therapist confirmed are offered, plus a manager calendar",
+    desc: "Only hours a qualified therapist confirmed are offered. You can switch it on or off",
   },
   {
     id: "publicSite",
@@ -105,7 +105,7 @@ export const WANTS = [
   {
     id: "bookingToolConnection",
     label: "Connect to the booking tool we already use",
-    desc: "Your tool reads the confirmed hours",
+    desc: "We will try to connect it, at no extra cost, where the tool allows it",
   },
   {
     id: "concierge",
@@ -123,9 +123,8 @@ export const WANTS = [
 
 /** Suggested package for a set of wishes. Mirrors the n8n workflow. */
 export function suggestPackage(wants: string[]): "rise" | "climb" | "summit" {
-  if (["concierge", "advancedOperations", "extraLanguages"].some((w) => wants.includes(w)))
-    return "summit";
-  if (["bookings", "publicSite", "payments"].some((w) => wants.includes(w))) return "climb";
+  if (["concierge", "advancedOperations"].some((w) => wants.includes(w))) return "summit";
+  if (["publicSite", "payments", "extraLanguages"].some((w) => wants.includes(w))) return "climb";
   return "rise";
 }
 

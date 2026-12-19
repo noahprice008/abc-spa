@@ -2,7 +2,7 @@
 // Run: node scripts/make-price-emails.mjs
 // Placeholders filled in by n8n: ZZNAMEZZ, ZZIDZZ, ZZSUMMARYZZ (the client's answers, as safe HTML).
 import { mkdirSync, writeFileSync } from "node:fs";
-import { CURRENCIES, PACKAGE_COPY } from "../pricing/pricing.mjs";
+import { CURRENCIES, PACKAGE_COPY, INCLUDED, OWN_TOOL } from "../pricing/pricing.mjs";
 
 const HOST = "https://abcspa.elevex.digital";
 const F = "Manrope,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -72,7 +72,10 @@ for (const [cur, v] of Object.entries(CURRENCIES)) {
         "ZZSUGGESTZZ" +
         cards +
         note(
-          "Start small and upgrade anytime, no fuss. Build fees for upgrades are quoted before you commit. Prices are valid for 14 days. Names, treatments and photos are added after the build. Questions? Just reply to this email.",
+          INCLUDED +
+            " " +
+            OWN_TOOL +
+            " Start small and upgrade anytime, no fuss. Build fees for upgrades are quoted before you commit. Prices are valid for 14 days. Names, treatments and photos are added after the build. Questions? Just reply to this email.",
         ),
       "Your three packages and prices. Choose one with a single tap.",
     ),

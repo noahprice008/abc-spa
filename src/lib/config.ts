@@ -23,7 +23,7 @@ export interface FeatureFlags {
   staffScheduling: boolean;
   /** Availability feed and import of existing bookings, for clients with their own booking tool. */
   bookingToolConnection: boolean;
-  /** Customer booking wizard, customer dashboard, manager calendar and phone-booking screen. */
+  /** Customer booking wizard, customer dashboard, manager calendar and phone-booking screen. Included in every package, and a client can leave it switched off. */
   bookings: boolean;
   /** Public landing page, treatment menu, about and contact. */
   publicSite: boolean;
@@ -43,7 +43,7 @@ export const PACKAGES: Record<PackageId, { name: string; features: FeatureFlags 
     features: {
       staffScheduling: true,
       bookingToolConnection: true,
-      bookings: false,
+      bookings: true,
       publicSite: false,
       concierge: false,
       advancedOperations: false,
@@ -60,8 +60,8 @@ export const PACKAGES: Record<PackageId, { name: string; features: FeatureFlags 
       publicSite: true,
       concierge: false,
       advancedOperations: false,
-      extraLanguages: false,
-      payments: false,
+      extraLanguages: true,
+      payments: true,
     },
   },
   summit: {
@@ -74,7 +74,7 @@ export const PACKAGES: Record<PackageId, { name: string; features: FeatureFlags 
       concierge: true,
       advancedOperations: true,
       extraLanguages: true,
-      payments: false,
+      payments: true,
     },
   },
 };

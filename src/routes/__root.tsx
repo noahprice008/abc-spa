@@ -86,7 +86,7 @@ function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () 
 
 const SITE_TITLE = `${SPA_NAME}: staff scheduling demo for spas`;
 const SITE_DESCRIPTION =
-  "A live demo by ELEVEX: staff scheduling and online booking for spas, with therapist and manager portals. Try it in three minutes, then order your own.";
+  "A live demo by ELEVEX: staff scheduling and online booking for spas, with therapist and manager portals. Works on phone, tablet and computer. Try it in three minutes, then order your own.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({

@@ -17,29 +17,38 @@ export const CURRENCIES = {
   EUR: { symbol: "€", rise: [89, 269], climb: [179, 539], summit: [269, 809] },
 };
 
+/** Said on the site and in every price email, so nobody wonders what the monthly price covers. */
+export const INCLUDED =
+  "Every plan includes hosting, security updates, maintenance, backups and email support.";
+
+/** Said wherever a spa asks about the booking tool it already has. */
+export const OWN_TOOL =
+  "Already have a booking tool? Use ours, or keep yours. We will try to connect your own tool at no extra cost, where the tool allows it.";
+
 export const PACKAGE_COPY = {
   rise: {
     name: "Calm",
-    tag: "Staff scheduling",
-    line: "Therapists send their week online. You see who is in and who is late, and your own booking tool reads the confirmed hours.",
+    tag: "Scheduling and booking",
+    line: "Therapists send their week online and guests book the hours that are really free. Use the booking, or just the scheduling. It is up to you.",
     bullets: [
       "Therapists send their weekly hours online",
       "Deadline and reminder emails, sent for you",
       "A clear weekly schedule for the manager",
-      "Connects to the booking tool you already use",
-      "Your own name, colours and web address",
+      "Online booking you can switch on or off, with email confirmations",
+      "We will try to connect your own booking tool, at no extra cost",
+      "Up to 5 therapists, one location, in English",
     ],
   },
   climb: {
     name: "Glow",
-    tag: "Scheduling and bookings",
-    line: "Everything in Calm, plus online bookings that only offer hours a qualified therapist has confirmed.",
+    tag: "Your website and payments",
+    line: "Everything in Calm, plus a website for your spa and online payments.",
     bullets: [
       "Everything in Calm",
-      "Guests book online, day or night",
-      "A booking calendar for the manager",
-      "A screen for reception to add phone bookings",
-      "A website with your treatment menu",
+      "A website with your treatment menu, about page and contact form",
+      "Online payments or deposits, set up with your payment provider",
+      "English plus one more language, including right-to-left",
+      "Up to 15 therapists",
     ],
   },
   summit: {
@@ -50,7 +59,9 @@ export const PACKAGE_COPY = {
       "Everything in Glow",
       "A chat assistant that answers guests from live availability",
       "Rooms, a waiting list and easy rescheduling",
-      "More languages, including Hebrew and Arabic",
+      "More than one location, with reports",
+      "All languages, including Hebrew and Arabic",
+      "No limit on therapists, and priority support",
     ],
   },
 };
