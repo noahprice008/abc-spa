@@ -8,6 +8,7 @@ import { addDays, format, startOfWeek } from "date-fns";
 import { addDaysISO, parseISODate, todayISO, weekStartISO } from "@/lib/dates";
 import { CalendarDays, DollarSign, Sparkles } from "lucide-react";
 import { SiteHeader } from "@/components/spa/SiteHeader";
+import { PortalHint } from "@/components/spa/PortalHint";
 import { TimeOffCard } from "@/components/spa/TimeOffCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -82,6 +83,7 @@ function TherapistPortal() {
           </div>
           <h1 className="mt-1 font-serif text-3xl sm:text-4xl">{user.full_name}</h1>
         </div>
+        <PortalHint role="therapist" />
         <Tabs defaultValue="availability">
           <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="availability">Availability</TabsTrigger>

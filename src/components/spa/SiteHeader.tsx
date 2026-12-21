@@ -22,6 +22,7 @@ import {
 import { LogoMark, ProductMark } from "@/components/spa/Logo";
 import { SPA_NAME } from "@/lib/brand";
 import { currentUser, store, useSpaStore } from "@/lib/spa-store";
+import { guideCopy } from "@/lib/demo-guide-copy";
 import { useCopy, useHomePath } from "@/lib/funnel";
 import { useI18n } from "@/lib/i18n";
 import { track } from "@/lib/tracking";
@@ -29,12 +30,7 @@ import { track } from "@/lib/tracking";
 const nav = [
   { to: "/", key: "nav.home", needs: null },
   { to: "/treatments", key: "nav.treatments", needs: "publicSite" },
-  { to: "/customer", key: "nav.customer", needs: "bookings" },
-  { to: "/therapist", key: "nav.therapist", needs: "staffScheduling" },
-  { to: "/admin", key: "nav.admin", needs: "staffScheduling" },
 ] as const;
-
-const ROLE_NAME = { therapist: "Therapist", admin: "Manager", customer: "Customer" } as const;
 
 export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" }) {
   const user = useSpaStore(currentUser);
@@ -164,7 +160,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel>
                       <div className="text-sm font-medium">{user.full_name}</div>
-                      <div className="text-xs text-muted-foreground">{ROLE_NAME[user.role]}</div>
+                      <div className="text-xs text-muted-foreground">{guideCopy(locale).roles[user.role]}</div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -197,52 +193,15 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button size="sm" variant="outline" className="rounded-full">
-                      {t("auth.signIn")}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-64">
-                    <DropdownMenuLabel>{t("auth.quickDemo")}</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {users
-                      .filter((u) => u.role !== "therapist" || u.approved)
-                      .map((u) => (
-                        <DropdownMenuItem
-                          key={u.id}
-                          onClick={() => {
-                            store.signIn(u.id);
-                            router.navigate({
-                              to:
-                                u.role === "admin"
-                                  ? "/admin"
-                                  : u.role === "therapist"
-                                    ? "/therapist"
-                                    : "/customer",
-                            });
-                          }}
-                        >
-                          <div className="flex flex-col">
-                            <span className="text-sm">{u.full_name}</span>
-                            <span className="text-xs text-muted-foreground">
-                              {ROLE_NAME[u.role]}
-                            </span>
-                          </div>
-                        </DropdownMenuItem>
-                      ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-              <Button asChild size="sm" className="hidden rounded-full sm:inline-flex">
-                <Link
-                  to={home}
-                  hash="prices"
-                  onClick={() => track("intake_cta", { from: "app_header" })}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={() => router.navigate({ to: "/signin" })}
                 >
-                  {c.header.prices}
-                </Link>
-              </Button>
+                  {t("auth.signIn")}
+                </Button>
+              )}
             </>
           )}
 

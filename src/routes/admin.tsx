@@ -15,6 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { SiteHeader } from "@/components/spa/SiteHeader";
+import { PortalHint } from "@/components/spa/PortalHint";
 import { InboxPanel, SettingsPanel, WaitlistCard } from "@/components/spa/AdminOps";
 import { BookingToolPanel } from "@/components/spa/BookingToolPanel";
 import { LocationsPanel } from "@/components/spa/LocationsPanel";
@@ -39,7 +40,17 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { todayISO } from "@/lib/dates";
+import { parseISODate, todayISO } from "@/lib/dates";
+import { useI18n, type Locale } from "@/lib/i18n";
+
+/** "Mon, 21 Dec" in the visitor's language instead of 2026-12-21. */
+function friendlyDate(iso: string, locale: Locale) {
+  try {
+    return new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(parseISODate(iso));
+  } catch {
+    return iso;
+  }
+}
 import {
   availableTherapistsAt,
   bookingMinutes,
@@ -126,20 +137,25 @@ function AdminPortal() {
           </div>
           <h1 className="mt-1 font-serif text-3xl sm:text-4xl">Operations dashboard</h1>
         </div>
+        <PortalHint role="admin" />
         <Tabs defaultValue={f.bookings ? "overview" : "submissions"}>
           <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
             {f.bookings && <TabsTrigger value="overview">Overview</TabsTrigger>}
-            <TabsTrigger value="submissions">Submissions</TabsTrigger>
             {f.bookings && <TabsTrigger value="calendar">Master calendar</TabsTrigger>}
             {f.bookings && <TabsTrigger value="book">New booking</TabsTrigger>}
-            {f.bookingToolConnection && <TabsTrigger value="connect">Booking tool</TabsTrigger>}
-            {f.advancedOperations && <TabsTrigger value="locations">Locations</TabsTrigger>}
             <TabsTrigger value="therapists">Therapists</TabsTrigger>
-            <TabsTrigger value="locks">Availability locks</TabsTrigger>
-            <TabsTrigger value="treatments">Treatments</TabsTrigger>
             {f.publicSite && (
               <TabsTrigger value="inbox">Inbox{unread > 0 ? ` (${unread})` : ""}</TabsTrigger>
             )}
+            <TabsTrigger value="submissions">Submissions</TabsTrigger>
+            <span
+              aria-hidden="true"
+              className="mx-1 h-5 w-px shrink-0 self-center bg-border"
+            />
+            {f.bookingToolConnection && <TabsTrigger value="connect">Booking tool</TabsTrigger>}
+            {f.advancedOperations && <TabsTrigger value="locations">Locations</TabsTrigger>}
+            <TabsTrigger value="locks">Availability locks</TabsTrigger>
+            <TabsTrigger value="treatments">Treatments</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
           <TabsContent value="overview">
@@ -232,6 +248,7 @@ function Overview() {
 
 function NextBookingRow({ b }: { b: Booking }) {
   const state = useSpaStore((s) => s);
+  const { locale } = useI18n();
   const [moving, setMoving] = useState(false);
   const t = state.treatments.find((x) => x.id === b.treatment_id);
   const c = state.users.find((x) => x.id === b.customer_id);
@@ -245,7 +262,7 @@ function NextBookingRow({ b }: { b: Booking }) {
         {room ? ` · ${room.name}` : ""}
       </div>
       <div className="text-muted-foreground">
-        {b.date} · {formatRange(b.hour_slot, bookingSlots(state, b), bookingMinutes(state, b))}
+        {friendlyDate(b.date, locale)} · {formatRange(b.hour_slot, bookingSlots(state, b), bookingMinutes(state, b))}
       </div>
       <div className="flex items-center gap-2">
         {b.source === "phone" && <Badge variant="outline">Phone</Badge>}

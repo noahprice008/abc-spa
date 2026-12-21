@@ -1,13 +1,11 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { ArrowUpRight, ChevronDown, RotateCcw } from "lucide-react";
+import { ChevronDown, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ExternalLink } from "@/components/spa/ExternalLink";
-import { MAKER_URL } from "@/lib/brand";
 import { useCopy, useHomePath } from "@/lib/funnel";
 import { PACKAGES, type PackageId } from "@/lib/config";
 import { setPreviewPackage, usePackage } from "@/lib/package-preview";
-import { store } from "@/lib/spa-store";
+import { currentUser, store, useSpaStore } from "@/lib/spa-store";
 import { track } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 
@@ -47,9 +45,35 @@ export function DemoBanner() {
     router.navigate({ to: "/signin", search: { role: role.role } });
   };
 
+  const me = useSpaStore(currentUser);
+  const myRole = me?.role;
+
+  const roleButtons = (
+    <span className="flex items-center gap-2">
+      <span className="opacity-80">{c.act}</span>
+      <span className="inline-flex overflow-hidden rounded-full border border-white/30">
+        {ROLES.filter((r) => pkg.features[r.needs]).map((r) => (
+          <button
+            key={r.role}
+            type="button"
+            aria-pressed={myRole === r.role}
+            onClick={() => actAs(r)}
+            className={cn(
+              "px-3.5 py-2.5 font-semibold transition-colors lg:py-1",
+              myRole === r.role ? "bg-white text-primary" : "hover:bg-white/15",
+            )}
+          >
+            {c.roles[r.label]}
+          </button>
+        ))}
+      </span>
+      {me && <span className="hidden font-semibold xl:inline">{me.full_name.split(" ")[0]}</span>}
+    </span>
+  );
+
   return (
     <div ref={ref} className="sticky top-0 z-50 bg-primary text-primary-foreground shadow-[0_2px_10px_rgba(15,35,70,0.25)]">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-x-6 gap-y-2 px-4 py-1 text-center text-xs lg:flex-row lg:py-2 lg:text-left">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-x-6 gap-y-2 px-4 py-1.5 text-center text-xs lg:flex-row lg:py-2 lg:text-start">
         <div className="flex w-full items-center justify-between gap-2 lg:w-auto">
           <span className="text-start">
             <strong className="font-semibold">{c.live}</strong>{" "}
@@ -78,10 +102,17 @@ export function DemoBanner() {
             </button>
           </span>
         </div>
-        <div className="flex w-full flex-col items-center gap-1 lg:w-auto lg:flex-row lg:gap-5">
+        {/* Who you are right now: always visible, it is the main thing to play with */}
+        <div className="lg:order-2">{roleButtons}</div>
+        <div
+          className={cn(
+            "w-full flex-wrap items-center justify-center gap-x-5 gap-y-1 pb-2 lg:order-3 lg:flex lg:w-auto lg:pb-0",
+            open ? "flex" : "hidden",
+          )}
+        >
           {pkg.switchable && (
             <span className="flex items-center gap-1.5">
-              <span className="opacity-80">{c.preview}</span>
+              <span className="opacity-80">{c.plan}</span>
               <span
                 dir="ltr"
                 className="inline-flex overflow-hidden rounded-full border border-white/30"
@@ -96,7 +127,7 @@ export function DemoBanner() {
                       track("package_preview", { package: id });
                     }}
                     className={cn(
-                      "px-3.5 py-3 plan-name text-base transition-colors lg:py-1",
+                      "px-3.5 py-2.5 plan-name text-base transition-colors lg:py-0.5",
                       pkg.id === id ? "bg-white text-primary" : "hover:bg-white/15",
                     )}
                   >
@@ -106,50 +137,24 @@ export function DemoBanner() {
               </span>
             </span>
           )}
-          <div
-            className={cn(
-              "flex-wrap items-center justify-center gap-x-5 gap-y-1 pb-2 lg:flex lg:pb-0",
-              open ? "flex" : "hidden",
-            )}
+          <Link
+            to={home}
+            hash="prices"
+            onClick={() => track("intake_cta", { from: "banner" })}
+            className="hidden rounded-full bg-white px-3.5 py-1 font-semibold text-primary hover:bg-white/90 lg:inline-flex"
           >
-            <span className="flex items-center gap-1.5">
-              <span className="opacity-80">{c.act}</span>
-              {ROLES.filter((r) => pkg.features[r.needs]).map((r) => (
-                <button
-                  key={r.role}
-                  type="button"
-                  onClick={() => actAs(r)}
-                  className="rounded-full border border-white/30 px-3 py-3 font-semibold hover:bg-white/15 lg:py-1"
-                >
-                  {c.roles[r.label]}
-                </button>
-              ))}
-            </span>
-            <ExternalLink
-              href={MAKER_URL}
-              className="inline-flex items-center gap-0.5 font-semibold underline underline-offset-2"
-            >
-              {c.by} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </ExternalLink>
-            <Link
-              to={home}
-              hash="prices"
-              onClick={() => track("intake_cta", { from: "banner" })}
-              className="hidden rounded-full bg-white px-3 py-1 font-semibold text-primary hover:bg-white/90 lg:inline-flex"
-            >
-              {c.prices}
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                store.reset();
-                toast.success(c.resetDone);
-              }}
-              className="inline-flex items-center gap-1 py-3 underline-offset-2 opacity-90 hover:underline hover:opacity-100 lg:py-0"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" /> {c.reset}
-            </button>
-          </div>
+            {c.prices}
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              store.reset();
+              toast.success(c.resetDone);
+            }}
+            className="inline-flex items-center gap-1 py-3 underline-offset-2 opacity-90 hover:underline hover:opacity-100 lg:py-0"
+          >
+            <RotateCcw className="h-3 w-3" aria-hidden="true" /> {c.reset}
+          </button>
         </div>
       </div>
     </div>

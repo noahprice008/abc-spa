@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { SiteHeader } from "@/components/spa/SiteHeader";
+import { PortalHint } from "@/components/spa/PortalHint";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -82,6 +83,7 @@ function CustomerPortal() {
             Hello, {user.full_name.split(" ")[0]}
           </h1>
         </div>
+        <PortalHint role="customer" />
         <Tabs defaultValue="book">
           <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="book">Book a treatment</TabsTrigger>

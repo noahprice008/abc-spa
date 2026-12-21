@@ -113,6 +113,7 @@ export interface FunnelCopy {
     sample: string;
     preview: string;
     act: string;
+    plan: string;
     roles: { therapist: string; admin: string; customer: string };
     by: string;
     prices: string;
@@ -366,9 +367,10 @@ const en: FunnelCopy = {
   banner: {
     live: "Live demo.",
     sample: "Everything here is sample data.",
-    preview: "Preview as",
-    act: "Act as",
-    roles: { therapist: "Therapist", admin: "Manager", customer: "Customer" },
+    preview: "Show plan",
+    act: "Viewing as",
+    plan: "Plan",
+    roles: { therapist: "Therapist", admin: "Manager", customer: "Guest" },
     by: "By ELEVEX",
     prices: "Get my price",
     reset: "Reset demo",
@@ -627,8 +629,9 @@ const he: FunnelCopy = {
   banner: {
     live: "דמו חי.",
     sample: "כל המידע כאן הוא נתוני דוגמה.",
-    preview: "תצוגה כחבילה",
-    act: "היכנסו בתור",
+    preview: "מציגים חבילה",
+    act: "צופים בתור",
+    plan: "חבילה",
     roles: { therapist: "מטפל/ת", admin: "מנהל/ת", customer: "לקוח/ה" },
     by: "מאת ELEVEX",
     prices: "קבלו מחיר",
