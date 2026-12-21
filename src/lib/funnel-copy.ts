@@ -139,9 +139,9 @@ export interface FunnelCopy {
 const en: FunnelCopy = {
   dir: "ltr",
   meta: {
-    title: "SpaFlow by ELEVEX | Spa Scheduling & Booking Software. Try the live demo",
+    title: "SpaFlow by ELEVEX | Scheduling and Booking. Built for Spas",
     description:
-      "Scheduling and booking, built for spas. Try a working demo of staff scheduling and online booking for spas, on phone, tablet or computer, then order your own.",
+      "Scheduling and booking, built for spas. Staff scheduling and online booking with therapist and manager portals, on phone, tablet or computer. Try the live demo, then get your price.",
   },
   teaser: "Plans from $99 a month",
   header: {
@@ -398,9 +398,9 @@ const en: FunnelCopy = {
 const he: FunnelCopy = {
   dir: "rtl",
   meta: {
-    title: "מערכת שיבוצים והזמנות לספא מבית ELEVEX | נסו את הדמו החי",
+    title: "שיבוצים והזמנות. מותאם לספא | SpaFlow מבית ELEVEX",
     description:
-      "מפסיקים לרדוף אחרי הצוות בשביל הזמינות. נסו דמו עובד של שיבוץ צוות והזמנות אונליין לספא, בנייד, בטאבלט ובמחשב, ואז הזמינו את שלכם.",
+      "שיבוצים והזמנות, מותאם לספא. שיבוץ צוות והזמנות אונליין עם אזור למטפלים ולמנהלים, בנייד, בטאבלט ובמחשב. נסו את הדמו החי ואז קבלו מחיר.",
   },
   teaser: "חבילות החל מ־₪349 לחודש",
   header: {

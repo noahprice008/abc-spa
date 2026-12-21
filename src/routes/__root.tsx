@@ -91,9 +91,9 @@ function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () 
 const GA_ID = "G-1ZNZGQ6EPT";
 const GA_INIT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{analytics_storage:'granted'});gtag('js',new Date());gtag('config','${GA_ID}');`;
 
-const SITE_TITLE = `${PRODUCT_NAME} by ELEVEX | Spa Scheduling & Booking Software`;
+const SITE_TITLE = `${PRODUCT_NAME} by ELEVEX | Scheduling and Booking. Built for Spas`;
 const SITE_DESCRIPTION =
-  "SpaFlow by ELEVEX: staff scheduling and online booking for spas, with therapist and manager portals. Works on mobile, PC and tablet. Try the live demo in three minutes, then order your own.";
+  "Scheduling and booking, built for spas. Staff scheduling and online booking with therapist and manager portals, on phone, tablet or computer. Try the live demo, then get your price.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: () => ({ siteMarket: getSiteMarket() }),
@@ -114,7 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       {
         property: "og:image",
-        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg`,
+        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg?v=2`,
       },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
@@ -123,7 +123,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: SITE_DESCRIPTION },
       {
         name: "twitter:image",
-        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg`,
+        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg?v=2`,
       },
     ],
     scripts: [
