@@ -104,14 +104,9 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {landing ? (
             <>
-              <Button asChild variant="outline" className="hidden rounded-full lg:inline-flex">
+              <Button asChild className="hidden rounded-full sm:inline-flex">
                 <a href={anchor("prices")} onClick={() => track("intake_cta", { from: "header" })}>
                   {c.header.prices}
-                </a>
-              </Button>
-              <Button asChild className="hidden rounded-full sm:inline-flex">
-                <a href={anchor("try")} onClick={() => track("demo_cta", { from: "header" })}>
-                  {c.header.demo}{" "}
                   <ArrowRight className="ms-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </a>
               </Button>
