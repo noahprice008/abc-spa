@@ -34,6 +34,7 @@ export const AR_EXACT: Record<string, string> = {
   "Act as": "التصرّف بصفة",
   "By ELEVEX": "من ELEVEX",
   "Get my prices": "احصل على أسعارك",
+  "Get my price": "احصل على أسعارك",
   "Reset demo": "إعادة ضبط العرض التجريبي",
   Calm: "هدوء",
   Glow: "إشراق",

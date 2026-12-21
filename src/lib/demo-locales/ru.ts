@@ -34,6 +34,7 @@ export const RU_EXACT: Record<string, string> = {
   "Act as": "Действовать как",
   "By ELEVEX": "От ELEVEX",
   "Get my prices": "Получить цены",
+  "Get my price": "Получить цены",
   "Reset demo": "Сбросить демо",
   Calm: "Покой",
   Glow: "Сияние",

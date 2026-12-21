@@ -119,6 +119,7 @@ export interface FunnelCopy {
     reset: string;
     resetDone: string;
     more: string;
+    nudge: string;
   };
   tour: {
     aria: string;
@@ -147,7 +148,7 @@ const en: FunnelCopy = {
     tagline: "by ELEVEX",
     name: "SpaFlow",
     nav: { how: "Live demo", plans: "Plans", faq: "Questions" },
-    prices: "Get my prices",
+    prices: "Get my price",
     demo: "Try the live demo",
     menu: "Open menu",
   },
@@ -156,7 +157,7 @@ const en: FunnelCopy = {
     title: "Scheduling and booking. Built for spas.",
     body: "Your team's hours, your guests' bookings and your calendar, all in one place.",
     demo: "Try the live demo",
-    prices: "Get my prices",
+    prices: "Get my price",
     ticks: [
       "Free to try",
       "No sign-up",
@@ -252,7 +253,7 @@ const en: FunnelCopy = {
     boxStrong: "Your exact prices come by email.",
     boxRest:
       " Tell us about your spa and we send them in your own currency, with no obligation. Upgrade build fees are quoted before you decide.",
-    cta: "Get my prices",
+    cta: "Get my price",
   },
   faq: {
     eyebrow: "Questions",
@@ -326,7 +327,7 @@ const en: FunnelCopy = {
     title: "Ready to stop chasing availability?",
     body: "See it working first, then tell us about your spa. We email your prices straight away.",
     demo: "Try the live demo",
-    prices: "Get my prices",
+    prices: "Get my price",
     built: "Designed and built by",
   },
   contact: {
@@ -343,7 +344,7 @@ const en: FunnelCopy = {
     errEmail: "A valid email is required.",
     errMessage: "A short message helps us prepare.",
   },
-  bar: { demo: "Try the demo", prices: "Get my prices" },
+  bar: { demo: "Try the demo", prices: "Get my price" },
   footer: {
     blurb: "A working demo of staff scheduling and online booking for spas and wellness centres.",
     tryTitle: "Try the demo",
@@ -352,7 +353,7 @@ const en: FunnelCopy = {
     guest: "As a guest",
     menu: "The demo treatment menu",
     ownTitle: "Get your own",
-    prices: "Get my prices",
+    prices: "Get my price",
     plans: "Calm, Glow and Bliss",
     faq: "Common questions",
     builtTitle: "Built by",
@@ -369,10 +370,11 @@ const en: FunnelCopy = {
     act: "Act as",
     roles: { therapist: "Therapist", admin: "Manager", customer: "Customer" },
     by: "By ELEVEX",
-    prices: "Get my prices",
+    prices: "Get my price",
     reset: "Reset demo",
     resetDone: "Demo reset. Everything is back to the start.",
     more: "Demo options",
+    nudge: "Want this running in your spa?",
   },
   tour: {
     aria: "A guided tour of the scheduling demo",
@@ -405,7 +407,7 @@ const he: FunnelCopy = {
     tagline: "מבית ELEVEX",
     name: "SpaFlow",
     nav: { how: "הדמו החי", plans: "חבילות", faq: "שאלות" },
-    prices: "קבלו מחירים",
+    prices: "קבלו מחיר",
     demo: "נסו את הדמו החי",
     menu: "פתיחת תפריט",
   },
@@ -414,7 +416,7 @@ const he: FunnelCopy = {
     title: "שיבוצים והזמנות. מותאם לספא.",
     body: "שעות הצוות, הזמנות האורחים והיומן שלכם, הכול במקום אחד.",
     demo: "נסו את הדמו החי",
-    prices: "קבלו מחירים",
+    prices: "קבלו מחיר",
     ticks: [
       "ניסיון בחינם",
       "בלי הרשמה",
@@ -513,7 +515,7 @@ const he: FunnelCopy = {
     boxStrong: "המחירים המדויקים מגיעים במייל.",
     boxRest:
       " ספרו לנו על הספא ונשלח אותם בשקלים, בלי התחייבות. עלות בנייה של שדרוג תימסר לכם לפני שתחליטו.",
-    cta: "קבלו מחירים",
+    cta: "קבלו מחיר",
   },
   faq: {
     eyebrow: "שאלות",
@@ -586,7 +588,7 @@ const he: FunnelCopy = {
     title: "מוכנים להפסיק לרדוף אחרי זמינות?",
     body: "ראו קודם איך זה עובד, ואז ספרו לנו על הספא. נשלח את המחירים מיד.",
     demo: "נסו את הדמו החי",
-    prices: "קבלו מחירים",
+    prices: "קבלו מחיר",
     built: "עוצב ונבנה על ידי",
   },
   contact: {
@@ -603,7 +605,7 @@ const he: FunnelCopy = {
     errEmail: "נדרשת כתובת אימייל תקינה.",
     errMessage: "הודעה קצרה תעזור לנו להתכונן.",
   },
-  bar: { demo: "נסו את הדמו", prices: "קבלו מחירים" },
+  bar: { demo: "נסו את הדמו", prices: "קבלו מחיר" },
   footer: {
     blurb: "דמו עובד של שיבוץ צוות והזמנות אונליין לספאים ולמרכזי רווחה.",
     tryTitle: "נסו את הדמו",
@@ -612,7 +614,7 @@ const he: FunnelCopy = {
     guest: "כלקוח/ה",
     menu: "תפריט הטיפולים בדמו",
     ownTitle: "קבלו משלכם",
-    prices: "קבלו מחירים",
+    prices: "קבלו מחיר",
     plans: "החבילות רוגע, זוהר ואושר",
     faq: "שאלות נפוצות",
     builtTitle: "נבנה על ידי",
@@ -629,10 +631,11 @@ const he: FunnelCopy = {
     act: "היכנסו בתור",
     roles: { therapist: "מטפל/ת", admin: "מנהל/ת", customer: "לקוח/ה" },
     by: "מאת ELEVEX",
-    prices: "קבלו מחירים",
+    prices: "קבלו מחיר",
     reset: "איפוס הדמו",
     resetDone: "הדמו אופס. הכול חזר להתחלה.",
     more: "אפשרויות הדמו",
+    nudge: "רוצים את זה בספא שלכם?",
   },
   tour: {
     aria: "סיור מודרך בדמו של מערכת השיבוצים",

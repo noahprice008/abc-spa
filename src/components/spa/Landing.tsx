@@ -176,10 +176,20 @@ function LandingInner() {
               );
             })}
           </ol>
-          <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground sm:text-base">
-            <Check className="h-4 w-4 shrink-0 text-available" aria-hidden="true" />
-            {c.demo.safe}
-          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground sm:text-base">
+              <Check className="h-4 w-4 shrink-0 text-available" aria-hidden="true" />
+              {c.demo.safe}
+            </p>
+            <a
+              href="#prices"
+              onClick={() => track("intake_cta", { from: "demo_section" })}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-primary/40 bg-card px-5 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
+            >
+              {c.header.prices}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </section>
 
@@ -333,6 +343,16 @@ function LandingInner() {
           </div>
           <div className="mt-6">
             <TourShowcase />
+          </div>
+          <div className="mt-6 flex justify-center">
+            <a
+              href="#prices"
+              onClick={() => track("intake_cta", { from: "tour" })}
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-base font-semibold text-primary-foreground hover:brightness-110"
+            >
+              {c.header.prices}
+              <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>

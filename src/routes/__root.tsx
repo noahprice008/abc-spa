@@ -18,6 +18,7 @@ import { HebrewLayer } from "@/components/spa/HebrewLayer";
 import { getSiteMarket } from "@/lib/site-market";
 import { AgentChat } from "@/components/spa/AgentChat";
 import { DemoBanner } from "@/components/spa/DemoBanner";
+import { DemoPriceNudge } from "@/components/spa/DemoPriceNudge";
 import { usePackage } from "@/lib/package-preview";
 import { captureAttribution } from "@/lib/tracking";
 import { PRODUCT_NAME, SITE_URL } from "@/lib/brand";
@@ -178,6 +179,11 @@ function BannerOutsideFunnel() {
   return FUNNEL_PAGES.includes(path) ? null : <DemoBanner />;
 }
 
+function NudgeOutsideFunnel() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  return FUNNEL_PAGES.includes(path) ? null : <DemoPriceNudge />;
+}
+
 function RootComponent() {
   useEffect(() => captureAttribution(), []);
   const { queryClient, siteMarket } = Route.useRouteContext();
@@ -189,6 +195,7 @@ function RootComponent() {
         <HebrewLayer />
         <BannerOutsideFunnel />
         <Outlet />
+        <NudgeOutsideFunnel />
         <ConciergeIfIncluded />
         <Toaster />
       </LanguageProvider>

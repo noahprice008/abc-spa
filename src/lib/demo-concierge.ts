@@ -112,7 +112,7 @@ export function demoConciergeReply(
   }
 
   if (has("demo", "elevex", "who built", "real", "website like this", "platform")) {
-    return "Aurelle Spa is a demo by ELEVEX. The booking system, therapist and manager portals and this assistant all come as one platform. Tap Get my prices at the top to get one for your spa.";
+    return "Aurelle Spa is a demo by ELEVEX. The booking system, therapist and manager portals and this assistant all come as one platform. Tap Get my price at the top to get one for your spa.";
   }
   if (/\b(hello|hi|hey|shalom)\b/.test(q) || has("good morning", "good evening")) {
     return "Hello and welcome! I can help with treatments and prices, opening hours, free times or changing a booking. What would you like to know?";
@@ -209,7 +209,7 @@ function demoConciergeReplyHe(message: string, live?: LiveSummary): string {
     return "שובר מתנה הוא רעיון מקסים. פנו לקבלה והצוות יסדר לכם אחד.";
   }
   if (has("דמו", "elevex", "אלבקס", "מי בנה", "אמיתי", "אתר כזה", "מערכת")) {
-    return "Aurelle Spa הוא דמו של ELEVEX. מערכת ההזמנות, אזורי המטפלות והמנהלת והעוזר הזה מגיעים כמערכת אחת. לחצו על ״קבלו מחירים״ למעלה כדי לקבל אחת לספא שלכם.";
+    return "Aurelle Spa הוא דמו של ELEVEX. מערכת ההזמנות, אזורי המטפלות והמנהלת והעוזר הזה מגיעים כמערכת אחת. לחצו על ״קבלו מחיר״ למעלה כדי לקבל אחת לספא שלכם.";
   }
   if (/(^|\s)(שלום|היי|הי|הלו)(\s|$)/.test(q) || has("בוקר טוב", "ערב טוב", "צהריים טובים")) {
     return "שלום וברוכים הבאים! אני יכולה לעזור עם טיפולים ומחירים, שעות פתיחה, שעות פנויות או שינוי הזמנה. מה תרצו לדעת?";

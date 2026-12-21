@@ -35,6 +35,7 @@ export const ES_EXACT: Record<string, string> = {
   "Act as": "Actuar como",
   "By ELEVEX": "De ELEVEX",
   "Get my prices": "Recibir mis precios",
+  "Get my price": "Recibir mis precios",
   "Reset demo": "Restablecer la demo",
   Calm: "Calma",
   Glow: "Brillo",

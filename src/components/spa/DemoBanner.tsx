@@ -1,6 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ExternalLink } from "@/components/spa/ExternalLink";
 import { MAKER_URL } from "@/lib/brand";
@@ -24,6 +24,21 @@ export function DemoBanner() {
   const c = useCopy().banner;
   const home = useHomePath();
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // The site header sticks just below this strip, so tell it how tall the strip is right now.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--banner-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.removeProperty("--banner-h");
+    };
+  }, []);
 
   const actAs = (role: (typeof ROLES)[number]) => {
     const user = store
@@ -36,7 +51,7 @@ export function DemoBanner() {
   };
 
   return (
-    <div className="bg-primary text-primary-foreground">
+    <div ref={ref} className="sticky top-0 z-50 bg-primary text-primary-foreground shadow-[0_2px_10px_rgba(15,35,70,0.25)]">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-x-6 gap-y-2 px-4 py-1 text-center text-xs lg:flex-row lg:py-2 lg:text-left">
         <div className="flex w-full items-center justify-between gap-2 lg:w-auto">
           <span className="text-start">
