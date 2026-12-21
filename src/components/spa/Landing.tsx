@@ -7,7 +7,6 @@ import {
   Hourglass,
   LayoutDashboard,
   MessageCircle,
-  Play,
   UserRound,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -103,7 +102,7 @@ function LandingInner() {
           <h1 className="text-balance text-[1.6rem] leading-[1.15] sm:text-3xl lg:text-[2.1rem] rtl:leading-[1.25]">
             {c.hero.title}
           </h1>
-          <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="mt-1.5 max-w-4xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             {c.hero.body}
           </p>
         </div>
@@ -120,74 +119,57 @@ function LandingInner() {
         </svg>
       </section>
 
-      {/* The demo: watch the tour, or use the real thing */}
+      {/* The demo: three real, clickable roles. This is the main thing on the page. */}
       <section id="try" className="scroll-mt-20 bg-[color:var(--teal-soft)]">
-        <div className="mx-auto max-w-7xl px-4 pb-6 pt-1 sm:px-6">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--champagne)]" aria-hidden="true" />
+        <div className="mx-auto max-w-7xl px-4 pb-10 pt-3 sm:px-6 lg:pb-14">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground">
+              <span className="h-2 w-2 rounded-full bg-[color:var(--champagne)]" aria-hidden="true" />
               {c.demo.badge}
             </span>
-            <h2 className="text-2xl sm:text-[1.7rem]">{c.demo.title}</h2>
-            <span className="text-sm text-muted-foreground sm:ms-1">{c.demo.sub}</span>
+            <h2 className="text-3xl sm:text-4xl xl:text-5xl">{c.demo.title}</h2>
           </div>
+          <p className="mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {c.demo.sub}
+          </p>
 
-          <div className="mt-3 grid gap-5 lg:grid-cols-[1fr_21rem] lg:items-start xl:grid-cols-[1fr_24rem]">
-            {/* The real, clickable demo comes first on phones */}
-            <div className="order-1 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-luxe)] lg:order-2">
-              <div className="flex items-center gap-2">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                  1
-                </span>
-                <h3 className="font-sans text-base font-semibold">{c.demo.tryTitle}</h3>
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">{c.demo.tryHint}</p>
-              <ol className="mt-3 space-y-2">
-                {STEPS.map((step, i) => {
-                  const t = c.how.steps[i]!;
-                  return (
-                    <li key={step.role}>
-                      <button
-                        type="button"
-                        onClick={() => startStep(step)}
-                        className="group flex w-full items-center gap-3 rounded-xl border border-border bg-background p-3 text-start transition hover:border-primary hover:shadow-[var(--shadow-luxe)]"
-                      >
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[color:var(--teal-soft)] text-primary">
-                          <step.icon className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold leading-snug">{t.cta}</span>
-                          <span className="block text-xs leading-snug text-muted-foreground">
-                            {t.title}
-                          </span>
-                        </span>
-                        <ArrowRight
-                          className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-              <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-available" aria-hidden="true" />
-                {c.demo.safe}
-              </p>
-            </div>
-
-            {/* The auto-playing tour */}
-            <div className="order-2 min-w-0 lg:order-1">
-              <div className="mb-2 flex items-center gap-2">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">
-                  <Play className="h-3 w-3" aria-hidden="true" />
-                </span>
-                <h3 className="font-sans text-base font-semibold">{c.demo.watchTitle}</h3>
-                <span className="text-sm text-muted-foreground">{c.demo.watchHint}</span>
-              </div>
-              <TourShowcase />
-            </div>
-          </div>
+          <ol className="mt-4 grid gap-4 md:grid-cols-3 lg:gap-5">
+            {STEPS.map((step, i) => {
+              const t = c.how.steps[i]!;
+              return (
+                <li key={step.role} className="flex">
+                  <button
+                    type="button"
+                    onClick={() => startStep(step)}
+                    className="group flex w-full flex-col rounded-3xl border-2 border-transparent bg-card p-6 text-start shadow-[var(--shadow-luxe)] transition hover:-translate-y-0.5 hover:border-primary focus-visible:border-primary lg:p-6 xl:p-8"
+                  >
+                    <span className="flex items-center justify-between">
+                      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[color:var(--teal-soft)] text-primary xl:h-16 xl:w-16">
+                        <step.icon className="h-6 w-6 xl:h-8 xl:w-8" aria-hidden="true" />
+                      </span>
+                      <span className="text-sm font-semibold text-muted-foreground">
+                        {i + 1} / {STEPS.length}
+                      </span>
+                    </span>
+                    <span className="mt-4 block font-serif text-2xl font-semibold leading-snug xl:mt-5 xl:text-3xl">
+                      {t.title}
+                    </span>
+                    <span className="mt-2 block flex-1 text-[0.95rem] leading-relaxed text-muted-foreground xl:text-base">
+                      {t.copy}
+                    </span>
+                    <span className="mt-5 inline-flex h-12 items-center xl:h-14 justify-between gap-3 rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground transition group-hover:brightness-110">
+                      {t.cta}
+                      <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground sm:text-base">
+            <Check className="h-4 w-4 shrink-0 text-available" aria-hidden="true" />
+            {c.demo.safe}
+          </p>
         </div>
       </section>
 
@@ -328,6 +310,19 @@ function LandingInner() {
           <p className="mt-2 leading-relaxed text-muted-foreground">{c.contact.body}</p>
           <div className="mt-5">
             <ContactForm simple />
+          </div>
+        </div>
+      </section>
+
+      {/* A simple, hands-off picture of the app at work */}
+      <section id="tour" className="border-t border-border bg-[color:var(--teal-soft)]">
+        <div className="mx-auto max-w-5xl px-6 py-10 sm:py-12">
+          <div className="text-center">
+            <h2 className="text-3xl sm:text-4xl">{c.demo.watchTitle}</h2>
+            <p className="mt-2 text-muted-foreground">{c.demo.watchHint}</p>
+          </div>
+          <div className="mt-6">
+            <TourShowcase />
           </div>
         </div>
       </section>

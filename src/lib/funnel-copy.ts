@@ -168,12 +168,12 @@ const en: FunnelCopy = {
   demo: {
     badge: "Live demo",
     title: "Try SpaFlow right now",
-    sub: "Watch the 30-second tour, or click a role and use the real working demo. It is sample data, so you cannot break anything.",
-    tryTitle: "Try it yourself: pick a role",
+    sub: "Click a role and use the real working demo. It is sample data, so you cannot break anything.",
+    tryTitle: "Pick a role and try it yourself",
     tryHint: "Click a role and you are straight inside the working demo.",
     safe: "No sign-up, no password. Everything is sample data.",
-    watchTitle: "Watch the tour",
-    watchHint: "30 seconds, on phone, tablet or computer",
+    watchTitle: "See it at work",
+    watchHint: "A quick look at the app in action.",
   },
   problems: {
     title: "Sound familiar?",
@@ -378,7 +378,7 @@ const en: FunnelCopy = {
     aria: "A guided tour of the scheduling demo",
     prev: "Previous screen",
     next: "Next screen",
-    works: "Works on mobile, PC and tablet",
+    works: "Also works on your phone and computer",
     devices: { phone: "Phone", tablet: "Tablet", desktop: "Computer" },
     screens: "Pick a screen",
     pause: "Pause the tour",
@@ -396,7 +396,7 @@ const en: FunnelCopy = {
 const he: FunnelCopy = {
   dir: "rtl",
   meta: {
-    title: "SpaFlow מבית ELEVEX | מערכת שיבוצים והזמנות לספא. נסו את הדמו החי",
+    title: "מערכת שיבוצים והזמנות לספא מבית ELEVEX | נסו את הדמו החי",
     description:
       "מפסיקים לרדוף אחרי הצוות בשביל הזמינות. נסו דמו עובד של שיבוץ צוות והזמנות אונליין לספא, בנייד, בטאבלט ובמחשב, ואז הזמינו את שלכם.",
   },
@@ -426,12 +426,12 @@ const he: FunnelCopy = {
   demo: {
     badge: "דמו חי",
     title: "נסו את המערכת עכשיו",
-    sub: "צפו בסיור של חצי דקה, או לחצו על תפקיד ועבדו על הדמו האמיתי. הנתונים הם דוגמה, אז אי אפשר לקלקל כלום.",
-    tryTitle: "נסו בעצמכם: בחרו תפקיד",
+    sub: "לחצו על תפקיד ועבדו על הדמו האמיתי. הנתונים הם דוגמה, אז אי אפשר לקלקל כלום.",
+    tryTitle: "בחרו תפקיד ונסו בעצמכם",
     tryHint: "לחצו על תפקיד ותיכנסו ישר לדמו העובד.",
     safe: "בלי הרשמה ובלי סיסמה. הכול נתוני דוגמה.",
-    watchTitle: "צפו בסיור",
-    watchHint: "חצי דקה, בנייד, בטאבלט או במחשב",
+    watchTitle: "ראו את זה בפעולה",
+    watchHint: "מבט קצר על המערכת בעבודה.",
   },
   problems: {
     title: "מוכר לכם?",
@@ -638,7 +638,7 @@ const he: FunnelCopy = {
     aria: "סיור מודרך בדמו של מערכת השיבוצים",
     prev: "המסך הקודם",
     next: "המסך הבא",
-    works: "עובד בנייד, במחשב ובטאבלט",
+    works: "עובד גם בנייד ובמחשב",
     devices: { phone: "טלפון", tablet: "טאבלט", desktop: "מחשב" },
     screens: "בחרו מסך",
     pause: "עצירת הסיור",
