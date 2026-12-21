@@ -107,7 +107,7 @@ describe("copy week and usual week", () => {
   it("copies last week's hours onto an empty week, day for day", () => {
     const t = therapists()[0];
     const from = weekStartISO(todayISO());
-    const to = addDaysISO(from, 14);
+    const to = addDaysISO(from, 70);
     const before = weekHours(store.get(), t.id, from);
     assert.ok(before.length > 0, "seed has hours this week");
     const res = store.copyWeek(t.id, from, to);
@@ -135,7 +135,7 @@ describe("copy week and usual week", () => {
     const from = weekStartISO(todayISO());
     const hours = open(t.id, from);
     assert.ok(store.savePattern(t.id, from).ok);
-    const target = addDaysISO(from, 28);
+    const target = addDaysISO(from, 77);
     const res = store.applyPattern(t.id, target);
     assert.ok(res.ok);
     assert.equal(open(t.id, target), hours);

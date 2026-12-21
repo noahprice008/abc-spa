@@ -172,11 +172,10 @@ export type Result<T extends object = object> = ({ ok: true } & T) | Failure;
 
 const fail = (reason: string): Failure => ({ ok: false, reason });
 
-export const defaultRooms = (): Room[] => [
-  { id: "room1", name: "Room 1" },
-  { id: "room2", name: "Room 2" },
-  { id: "room3", name: "Room 3" },
-];
+export const defaultRooms = (): Room[] => {
+  const word = isIsraeliVisitor() ? "חדר" : "Room";
+  return [1, 2, 3].map((n) => ({ id: `room${n}`, name: `${word} ${n}` }));
+};
 
 export const defaultSettings = (): Settings => ({
   payPerMinute: isIsraeliVisitor() ? 4 : appConfig.payPerMinute,
@@ -241,7 +240,7 @@ export function bookingSlots(s: State, b: Booking): number {
 // Seed data (sample people only)
 // ---------------------------------------------------------------------------
 
-const seedUsers: User[] = [
+const baseSeedUsers: User[] = [
   {
     id: "u_admin",
     email: "admin@abcspa.com",
@@ -342,6 +341,65 @@ const seedUsers: User[] = [
     approved: true,
   },
 ];
+
+/** Hebrew sample people for the Israeli site, by id. Emails stay in Latin letters. */
+const HE_USERS: Record<string, Partial<User>> = {
+  u_admin: { full_name: "דנה לוי", phone: "050-000-0100" },
+  u_cust: { full_name: "שרה כהן", phone: "050-000-0110" },
+  u_c2: { full_name: "אמה רוזן", phone: "050-000-0111" },
+  u_c3: { full_name: "מיכאל טל", phone: "050-000-0112" },
+  u_c4: { full_name: "אוליביה דיין", phone: "050-000-0113" },
+  u_c5: { full_name: "יובל קמינסקי", phone: "050-000-0114" },
+  u_c6: { full_name: "סופי ליבוביץ", phone: "050-000-0115" },
+  u_t1: {
+    full_name: "אמיליה רובין",
+    phone: "050-000-0201",
+    bio: "עשר שנות ניסיון בעבודת גוף הוליסטית.",
+    specialties: ["רקמות עמוק", "ארומתרפיה"],
+  },
+  u_t2: {
+    full_name: "ליאו בן-דוד",
+    phone: "050-000-0202",
+    bio: "קוסמטיקאי מוסמך ומומחה לטיפולי פנים.",
+    specialties: ["טיפול פנים", "אבנים חמות"],
+  },
+  u_t3: {
+    full_name: "לילי פרידמן",
+    phone: "050-000-0203",
+    bio: "מומחית לעיסוי הריון ולעיסוי שוודי.",
+    specialties: ["שוודי", "הריון"],
+  },
+  u_t4: {
+    full_name: "מיה סגל",
+    phone: "050-000-0204",
+    bio: "מומחית לשיאצו ולרפלקסולוגיה.",
+    specialties: ["שיאצו", "רפלקסולוגיה"],
+  },
+  u_t5: {
+    full_name: "איתן גולן",
+    phone: "050-000-0205",
+    bio: "מומחה לעיסוי ספורט.",
+    specialties: ["ספורט", "רקמות עמוק"],
+  },
+};
+
+/** Hebrew treatment names and descriptions for the Israeli site, by id. */
+const HE_TREATMENTS: Record<string, { title: string; description: string }> = {
+  t_deep: { title: "עיסוי רקמות עמוק", description: "לחץ ממוקד לשחרור מתחים שרירים כרוניים." },
+  t_swed: { title: "עיסוי שוודי", description: "מכות ארוכות וזורמות להרגעת הגוף והנפש." },
+  t_facial: { title: "טיפול פנים מיוחד", description: "תערובת צמחים מותאמת אישית לעור זוהר." },
+  t_aroma: { title: "טקס ארומתרפיה", description: "שמנים ארומטיים חמים שנבחרים לפי מצב הרוח." },
+  t_stone: { title: "טיפול באבנים חמות", description: "אבני בזלת חמות ממיסות מתחים ומרגיעות את הנפש." },
+  t_pren: { title: "עיסוי הריון", description: "עיסוי עדין ובטוח לנשים בהריון." },
+  t_sports: {
+    title: "עיסוי ספורט",
+    description: "עבודה עמוקה וממוקדת לספורטאים ולגוף פעיל. טיפול כפול ארוך של 110 דקות.",
+  },
+  t_shiatsu: { title: "שיאצו", description: "עיסוי בלחיצת אצבעות שמחזיר את האיזון וזרימת האנרגיה." },
+  t_reflex: { title: "רפלקסולוגיה", description: "טיפול ממוקד בכפות הרגליים והידיים להרפיה עמוקה." },
+  t_foot: { title: "עיסוי כפות רגליים", description: "עיסוי מהיר של 20 דקות שמרענן רגליים עייפות." },
+  t_couples: { title: "חוויית זוגות", description: "טקס עיסוי משותף של 70 דקות לשניים, זה לצד זה." },
+};
 
 export const seedTreatments: Treatment[] = [
   {
@@ -453,8 +511,19 @@ const ILS_PRICES: Record<string, number> = {
 /** The treatment menu for the visitor's site: shekel prices for Israel, dollars elsewhere. */
 export function seedMenu(): Treatment[] {
   return isIsraeliVisitor()
-    ? seedTreatments.map((t) => ({ ...t, price: ILS_PRICES[t.id] ?? t.price }))
+    ? seedTreatments.map((t) => ({
+        ...t,
+        ...(HE_TREATMENTS[t.id] ?? {}),
+        price: ILS_PRICES[t.id] ?? t.price,
+      }))
     : seedTreatments;
+}
+
+/** The sample people for the visitor's site: Hebrew names and details on the Israeli site. */
+function seedUsersFor(): User[] {
+  return isIsraeliVisitor()
+    ? baseSeedUsers.map((u) => ({ ...u, ...(HE_USERS[u.id] ?? {}) }))
+    : baseSeedUsers;
 }
 
 const SEED_THERAPIST_IDS = ["u_t1", "u_t2", "u_t3", "u_t4", "u_t5"];
@@ -464,7 +533,7 @@ function buildSeedAvailability(): Availability[] {
   const out: Availability[] = [];
   let n = 0;
   SEED_THERAPIST_IDS.forEach((tid) => {
-    for (let d = -7; d < 14; d++) {
+    for (let d = -14; d < 42; d++) {
       for (const h of HOUR_SLOTS) {
         if ((h + d + 14) % 3 !== 0) {
           out.push({
@@ -482,6 +551,7 @@ function buildSeedAvailability(): Availability[] {
 }
 
 function buildSeedBookings(availability: Availability[], now: Date): Booking[] {
+  const seedUsers = seedUsersFor();
   const customers = seedUsers.filter((u) => u.role === "customer").map((u) => u.id);
   const therapists = seedUsers.filter((u) => u.role === "therapist");
   const today = todayISO(now);
@@ -507,10 +577,11 @@ function buildSeedBookings(availability: Availability[], now: Date): Booking[] {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
   };
-  for (let attempt = 0; attempt < 6000 && out.length < 100; attempt++) {
-    const dOff = Math.floor(rand() * 14) - 7;
+  // Two weeks of history and six weeks ahead, so a guest can browse a full month of real-looking days.
+  for (let attempt = 0; attempt < 20000 && out.length < 260; attempt++) {
+    const dOff = Math.floor(rand() * 56) - 14;
     const h = HOUR_SLOTS[Math.floor(rand() * HOUR_SLOTS.length)];
-    const treatment = seedTreatments[Math.floor(rand() * seedTreatments.length)];
+    const treatment = base.treatments[Math.floor(rand() * base.treatments.length)];
     const therapist = therapists[Math.floor(rand() * therapists.length)];
     const customer = customers[Math.floor(rand() * customers.length)];
     const date = addDaysISO(today, dOff);
@@ -537,6 +608,7 @@ function buildSeedBookings(availability: Availability[], now: Date): Booking[] {
 }
 
 function buildSeedState(): State {
+  const seedUsers = seedUsersFor();
   const availability = buildSeedAvailability();
   return {
     session: { userId: null },
@@ -832,7 +904,7 @@ export function validateUserFields(
 // ---------------------------------------------------------------------------
 
 // v6: rooms, settings, waitlist, inbox and a fuller set of sample bookings.
-const STORAGE_KEY = isIsraeliVisitor() ? "abcspa.state.v7.il" : "abcspa.state.v7";
+const STORAGE_KEY = isIsraeliVisitor() ? "abcspa.state.v8.il" : "abcspa.state.v8";
 setDemoCurrency(isIsraeliVisitor() ? "ILS" : "USD");
 const adapter = createBrowserAdapter<State>(STORAGE_KEY);
 
