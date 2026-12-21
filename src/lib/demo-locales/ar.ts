@@ -1,5 +1,8 @@
 // Generated from the demo phrase list. Keys are the exact English UI strings.
 export const AR_EXACT: Record<string, string> = {
+  "Today": "اليوم",
+  "Waiting": "في الانتظار",
+  "No times are open on this date. Try another day.": "لا توجد أوقات متاحة في هذا التاريخ. جرّب يومًا آخر.",
   "Aurelle Spa, home": "Aurelle Spa، الصفحة الرئيسية",
   "Spa & Wellness": "سبا وعافية",
   Home: "الرئيسية",

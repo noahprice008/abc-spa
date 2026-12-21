@@ -1,4 +1,3 @@
-import { isIsraeliVisitor } from "@/lib/market-host";
 import { useEffect, useState } from "react";
 import { money } from "@/lib/money";
 import { CreditCard, Loader2, Lock, ShieldCheck } from "lucide-react";
@@ -75,7 +74,7 @@ export function CheckoutDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [card, setCard] = useState({
-    name: isIsraeliVisitor() ? "שרה כהן" : "Sarah Johnson",
+    name: "Sarah Johnson",
     number: "4242 4242 4242 4242",
     expiry: "12 / 30",
     cvc: "123",

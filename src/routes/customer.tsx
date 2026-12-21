@@ -1,3 +1,5 @@
+import { useI18n } from "@/lib/i18n";
+import { useDemoText } from "@/lib/use-demo-text";
 import { FeatureGate } from "@/components/spa/FeatureGate";
 import { money } from "@/lib/money";
 import { createFileRoute } from "@tanstack/react-router";
@@ -710,9 +712,16 @@ function BookingRow({
   );
 }
 
+/** Remounts when the guest switches language, so the sample text in the fields follows. */
 function ProfileForm({ user }: { user: User }) {
+  const { locale } = useI18n();
+  return <ProfileFormInner key={locale} user={user} />;
+}
+
+function ProfileFormInner({ user }: { user: User }) {
+  const { show, keep } = useDemoText();
   const [form, setForm] = useState({
-    full_name: user.full_name,
+    full_name: show(user.full_name),
     email: user.email,
     phone: user.phone,
   });
@@ -739,7 +748,10 @@ function ProfileForm({ user }: { user: User }) {
         </div>
         <Button
           onClick={() => {
-            const res = store.updateUser(user.id, form);
+            const res = store.updateUser(user.id, {
+              ...form,
+              full_name: keep(user.full_name, form.full_name),
+            });
             if (!res.ok) return toast.error(res.reason);
             toast.success("Profile updated");
           }}

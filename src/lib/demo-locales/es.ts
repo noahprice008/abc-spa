@@ -1,5 +1,8 @@
 // Generated from the demo phrase list. Keys are the exact English UI strings.
 export const ES_EXACT: Record<string, string> = {
+  "Today": "Hoy",
+  "Waiting": "En espera",
+  "No times are open on this date. Try another day.": "No hay horas libres en esta fecha. Prueba otro día.",
   "Aurelle Spa, home": "Aurelle Spa, inicio",
   "Spa & Wellness": "Spa y bienestar",
   Home: "Inicio",

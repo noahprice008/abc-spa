@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { demoConciergeReply } from "@/lib/demo-concierge";
+import { setDemoCurrency } from "@/lib/money";
 import type { LiveSummary } from "@/lib/spa-store";
 
 /** The browser's store is the only place the live data exists, so the page sends a small snapshot. */
@@ -36,6 +37,7 @@ export const Route = createFileRoute("/api/agent-chat")({
           sessionId?: unknown;
           context?: unknown;
           lang?: unknown;
+          currency?: unknown;
         };
         const context = parseContext(body.context);
         const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -46,6 +48,8 @@ export const Route = createFileRoute("/api/agent-chat")({
         // The demo always uses the built-in concierge, which cannot fail or time out. A client build
         // can turn on a real AI agent (n8n) by setting AGENT_MODE=live and AGENT_WEBHOOK_URL.
         // Even then, if the agent fails the built-in concierge answers, so the chat always works.
+        // Prices arrive as plain numbers: the page says which currency they are in.
+        setDemoCurrency(body.currency === "ILS" ? "ILS" : "USD");
         const lang =
           body.lang === "he" ||
           body.lang === "ru" ||

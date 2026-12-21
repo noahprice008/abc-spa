@@ -1,4 +1,5 @@
-import { seedTreatments, type LiveSummary } from "@/lib/spa-store";
+import { money } from "@/lib/money";
+import { seedMenu, seedTreatments, type LiveSummary } from "@/lib/spa-store";
 import { translateHe } from "@/lib/he-translate";
 import { demoConciergeReplyMulti, type ChatLang } from "@/lib/demo-concierge-multi";
 
@@ -61,11 +62,11 @@ export function demoConciergeReply(
 
   if (match && asksTimes && live) {
     return match.nextTimes?.length
-      ? `The next open times for ${match.title} (${match.duration_minutes} min, $${match.price}) are: ${match.nextTimes.join("; ")}. You can book one in the Customer portal.`
+      ? `The next open times for ${match.title} (${match.duration_minutes} min, ${money(match.price)}) are: ${match.nextTimes.join("; ")}. You can book one in the Customer portal.`
       : `There is nothing open for ${match.title} in the next two weeks. You can join the waitlist from the Customer portal and we'll show you when a time opens.`;
   }
   if (match) {
-    return `${match.title}: ${match.description} It's ${match.duration_minutes} minutes and costs $${match.price}. You can book it in the Customer portal: pick a therapist and any free hour.`;
+    return `${match.title}: ${match.description} It's ${match.duration_minutes} minutes and costs ${money(match.price)}. You can book it in the Customer portal: pick a therapist and any free hour.`;
   }
   if (has("couple", "two people", "friend", "group", "walk-in", "walk in", "walkin")) {
     return "To come with someone, book two appointments at the same time with two therapists. Walk-ins are welcome when a therapist is free, but booking guarantees your hour.";
@@ -80,7 +81,7 @@ export function demoConciergeReply(
     has("price", "cost", "how much", "menu", "treatment", "massage", "facial", "offer", "service")
   ) {
     const list = active
-      .map((t) => `${t.title} (${t.duration_minutes} min, $${t.price})`)
+      .map((t) => `${t.title} (${t.duration_minutes} min, ${money(t.price)})`)
       .join(", ");
     return `Our treatments: ${list}. Which one would you like to know more about?`;
   }
@@ -105,7 +106,7 @@ export function demoConciergeReply(
     return "Our therapists each have their own specialities, from deep tissue and sports massage to facials and prenatal care. When you book, you can choose who you'd like to see.";
   }
   if (has("pregnan", "prenatal")) {
-    return "Yes, we offer a Prenatal Massage: gentle, safe bodywork for expectant mothers, 50 minutes for $140.";
+    return `Yes, we offer a Prenatal Massage: gentle, safe bodywork for expectant mothers, 50 minutes for ${money((live?.treatments ?? seedMenu()).find((t) => t.title.includes("Prenatal"))?.price ?? 140)}.`;
   }
   if (has("gift", "voucher")) {
     return "Gift vouchers are a lovely idea. Ask at reception and the team will arrange one for you.";

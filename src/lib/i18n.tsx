@@ -282,7 +282,8 @@ export function LanguageProvider({
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const l = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
+      // The chosen language lasts for this visit only: a new visit starts in Hebrew again.
+      const l = window.sessionStorage.getItem(STORAGE_KEY) as Locale | null;
       if (l && IL_LOCALES.includes(l)) setSaved(l);
       if (window.localStorage.getItem(MARKET_KEY) === "il") setMarketState("il");
     } catch {
@@ -303,7 +304,7 @@ export function LanguageProvider({
   const setLocale = (l: Locale) => {
     setSaved(l);
     try {
-      window.localStorage.setItem(STORAGE_KEY, l);
+      window.sessionStorage.setItem(STORAGE_KEY, l);
     } catch {
       /* noop */
     }

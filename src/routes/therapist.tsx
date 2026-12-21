@@ -1,3 +1,5 @@
+import { useDemoText } from "@/lib/use-demo-text";
+import { useI18n } from "@/lib/i18n";
 import { FeatureGate } from "@/components/spa/FeatureGate";
 import { money } from "@/lib/money";
 import { createFileRoute } from "@tanstack/react-router";
@@ -403,13 +405,20 @@ function Stat({ title, value, icon }: { title: string; value: string; icon?: Rea
   );
 }
 
+/** Remounts when the guest switches language, so the sample text in the fields follows. */
 function ProfileForm({ user }: { user: User }) {
+  const { locale } = useI18n();
+  return <ProfileFormInner key={locale} user={user} />;
+}
+
+function ProfileFormInner({ user }: { user: User }) {
+  const { show, keep } = useDemoText();
   const [form, setForm] = useState({
-    full_name: user.full_name,
+    full_name: show(user.full_name),
     email: user.email,
     phone: user.phone,
-    bio: user.bio ?? "",
-    specialties: (user.specialties ?? []).join(", "),
+    bio: show(user.bio ?? ""),
+    specialties: show((user.specialties ?? []).join(", ")),
   });
   return (
     <Card className="max-w-xl border-border/60 shadow-none">
@@ -450,11 +459,11 @@ function ProfileForm({ user }: { user: User }) {
         <Button
           onClick={() => {
             const res = store.updateUser(user.id, {
-              full_name: form.full_name,
+              full_name: keep(user.full_name, form.full_name),
               email: form.email,
               phone: form.phone,
-              bio: form.bio,
-              specialties: form.specialties
+              bio: keep(user.bio ?? "", form.bio),
+              specialties: keep((user.specialties ?? []).join(", "), form.specialties)
                 .split(",")
                 .map((s) => s.trim())
                 .filter(Boolean),

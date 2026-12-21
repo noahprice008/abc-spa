@@ -1,3 +1,4 @@
+import { demoCurrency } from "@/lib/money";
 import { liveSummary, store } from "@/lib/spa-store";
 import { useI18n } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
@@ -47,6 +48,7 @@ export function AgentChat() {
           sessionId: sessionId.current,
           context: liveSummary(store.get()),
           lang: market === "il" ? locale : "en",
+          currency: demoCurrency(),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
