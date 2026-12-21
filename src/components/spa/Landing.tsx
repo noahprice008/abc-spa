@@ -363,19 +363,24 @@ function LandingInner() {
         }`}
         aria-hidden={!showBar}
       >
-        <div className="mx-auto flex max-w-md gap-2">
-          <Button asChild className="h-12 flex-1 rounded-full" tabIndex={showBar ? 0 : -1}>
-            <a href="#try" onClick={() => track("demo_cta", { from: "bar" })}>
+        {/* Left = demo (soft), right = the main call to action (solid blue), on both languages */}
+        <div dir="ltr" className="mx-auto flex max-w-md gap-2">
+          <Button
+            asChild
+            variant="outline"
+            className="h-12 flex-1 rounded-full border-primary/30 bg-[color:var(--teal-soft)] text-primary hover:bg-[color:var(--teal-soft)]/70"
+            tabIndex={showBar ? 0 : -1}
+          >
+            <a href="#try" dir={c.dir} onClick={() => track("demo_cta", { from: "bar" })}>
               {c.bar.demo}
             </a>
           </Button>
           <Button
             asChild
-            variant="outline"
-            className="h-12 flex-1 rounded-full bg-card"
+            className="h-12 flex-[1.3] rounded-full text-base font-semibold shadow-md"
             tabIndex={showBar ? 0 : -1}
           >
-            <a href="#prices" onClick={() => track("intake_cta", { from: "bar" })}>
+            <a href="#prices" dir={c.dir} onClick={() => track("intake_cta", { from: "bar" })}>
               {c.bar.prices}
             </a>
           </Button>
