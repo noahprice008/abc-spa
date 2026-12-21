@@ -89,6 +89,10 @@ function LandingInner() {
     router.navigate({ to: "/customer" });
   };
 
+  const heroSplit = c.hero.title.indexOf(". ");
+  const heroLead = heroSplit > 0 ? c.hero.title.slice(0, heroSplit + 1) : c.hero.title;
+  const heroRest = heroSplit > 0 ? c.hero.title.slice(heroSplit + 2) : "";
+
   return (
     <div dir={c.dir} className="min-h-screen pb-20 md:pb-0">
       <SiteHeader variant="landing" />
@@ -98,11 +102,17 @@ function LandingInner() {
         ref={heroRef}
         className="relative overflow-hidden bg-[radial-gradient(60rem_20rem_at_85%_-20%,var(--teal-soft),transparent)]"
       >
-        <div className="mx-auto max-w-7xl px-6 pb-3 pt-4 sm:pt-5">
-          <h1 className="text-balance text-[1.6rem] leading-[1.15] sm:text-3xl lg:text-[2.1rem] rtl:leading-[1.25]">
-            {c.hero.title}
+        <div className="mx-auto max-w-7xl px-6 pb-4 pt-5 sm:pb-5 sm:pt-7">
+          <h1 className="text-balance font-serif text-[1.65rem] font-semibold leading-[1.15] tracking-tight sm:text-3xl lg:text-4xl rtl:leading-[1.25]">
+            {heroLead}
+            {heroRest && (
+              <>
+                {" "}
+                <span className="text-primary">{heroRest}</span>
+              </>
+            )}
           </h1>
-          <p className="mt-1.5 max-w-4xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             {c.hero.body}
           </p>
         </div>
@@ -147,7 +157,7 @@ function LandingInner() {
                       <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[color:var(--teal-soft)] text-primary xl:h-16 xl:w-16">
                         <step.icon className="h-6 w-6 xl:h-8 xl:w-8" aria-hidden="true" />
                       </span>
-                      <span className="text-sm font-semibold text-muted-foreground">
+                      <span dir="ltr" className="text-sm font-semibold text-muted-foreground">
                         {i + 1} / {STEPS.length}
                       </span>
                     </span>

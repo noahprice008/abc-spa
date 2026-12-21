@@ -140,7 +140,7 @@ const en: FunnelCopy = {
   meta: {
     title: "SpaFlow by ELEVEX | Spa Scheduling & Booking Software. Try the live demo",
     description:
-      "Stop chasing your therapists for their availability. Try a working demo of staff scheduling and online booking for spas, on phone, tablet or computer, then order your own.",
+      "Scheduling and booking, built for spas. Try a working demo of staff scheduling and online booking for spas, on phone, tablet or computer, then order your own.",
   },
   teaser: "Plans from $99 a month",
   header: {
@@ -153,8 +153,8 @@ const en: FunnelCopy = {
   },
   hero: {
     eyebrow: "Scheduling and booking for spas",
-    title: "Stop chasing your therapists for their availability.",
-    body: "Therapists send their hours online, you see the whole week in one place, and guests can only book times that are really free.",
+    title: "Scheduling and booking. Built for spas.",
+    body: "Your team's hours, your guests' bookings and your calendar, all in one place.",
     demo: "Try the live demo",
     prices: "Get my prices",
     ticks: [
@@ -411,8 +411,8 @@ const he: FunnelCopy = {
   },
   hero: {
     eyebrow: "שיבוץ והזמנות לספא",
-    title: "מפסיקים לרדוף אחרי הצוות בשביל הזמינות.",
-    body: "הצוות שולח שעות עבודה אונליין, אתם רואים את כל השבוע במקום אחד, והלקוחות מזמינים רק שעות שבאמת פנויות.",
+    title: "שיבוצים והזמנות. מותאם לספא.",
+    body: "שעות הצוות, הזמנות האורחים והיומן שלכם, הכול במקום אחד.",
     demo: "נסו את הדמו החי",
     prices: "קבלו מחירים",
     ticks: [
