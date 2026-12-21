@@ -8,6 +8,8 @@ export const AR_EXACT: Record<string, string> = {
   Home: "الرئيسية",
   Treatments: "العلاجات",
   Customer: "العميلة",
+  "Choose who to sign in as": "اختاروا من يسجّل الدخول",
+  "Demo: pick a role, then a person. No password needed.": "عرض تجريبي: اختاروا دورًا ثم شخصًا. لا حاجة إلى كلمة مرور.",
   Therapist: "المعالجة",
   Admin: "الإدارة",
   Manager: "المديرة",

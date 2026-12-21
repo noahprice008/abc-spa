@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TreatmentsRouteImport } from './routes/treatments'
 import { Route as TherapistRouteImport } from './routes/therapist'
 import { Route as StartRouteImport } from './routes/start'
+import { Route as SigninRouteImport } from './routes/signin'
 import { Route as HeRouteImport } from './routes/he'
 import { Route as CustomerRouteImport } from './routes/customer'
 import { Route as ChooseRouteImport } from './routes/choose'
@@ -35,6 +36,11 @@ const TherapistRoute = TherapistRouteImport.update({
 const StartRoute = StartRouteImport.update({
   id: '/start',
   path: '/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SigninRoute = SigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HeRoute = HeRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/choose': typeof ChooseRoute
   '/customer': typeof CustomerRoute
   '/he': typeof HeRoute
+  '/signin': typeof SigninRoute
   '/start': typeof StartRoute
   '/therapist': typeof TherapistRoute
   '/treatments': typeof TreatmentsRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/choose': typeof ChooseRoute
   '/customer': typeof CustomerRoute
   '/he': typeof HeRoute
+  '/signin': typeof SigninRoute
   '/start': typeof StartRoute
   '/therapist': typeof TherapistRoute
   '/treatments': typeof TreatmentsRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/choose': typeof ChooseRoute
   '/customer': typeof CustomerRoute
   '/he': typeof HeRoute
+  '/signin': typeof SigninRoute
   '/start': typeof StartRoute
   '/therapist': typeof TherapistRoute
   '/treatments': typeof TreatmentsRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/choose'
     | '/customer'
     | '/he'
+    | '/signin'
     | '/start'
     | '/therapist'
     | '/treatments'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/choose'
     | '/customer'
     | '/he'
+    | '/signin'
     | '/start'
     | '/therapist'
     | '/treatments'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/choose'
     | '/customer'
     | '/he'
+    | '/signin'
     | '/start'
     | '/therapist'
     | '/treatments'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   ChooseRoute: typeof ChooseRoute
   CustomerRoute: typeof CustomerRoute
   HeRoute: typeof HeRoute
+  SigninRoute: typeof SigninRoute
   StartRoute: typeof StartRoute
   TherapistRoute: typeof TherapistRoute
   TreatmentsRoute: typeof TreatmentsRoute
@@ -207,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/start'
       fullPath: '/start'
       preLoaderRoute: typeof StartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signin': {
+      id: '/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof SigninRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/he': {
@@ -281,6 +301,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChooseRoute: ChooseRoute,
   CustomerRoute: CustomerRoute,
   HeRoute: HeRoute,
+  SigninRoute: SigninRoute,
   StartRoute: StartRoute,
   TherapistRoute: TherapistRoute,
   TreatmentsRoute: TreatmentsRoute,

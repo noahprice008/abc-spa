@@ -34,6 +34,8 @@ const nav = [
   { to: "/admin", key: "nav.admin", needs: "staffScheduling" },
 ] as const;
 
+const ROLE_NAME = { therapist: "Therapist", admin: "Manager", customer: "Customer" } as const;
+
 export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" }) {
   const user = useSpaStore(currentUser);
   const users = useSpaStore((s) => s.users);
@@ -162,7 +164,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel>
                       <div className="text-sm font-medium">{user.full_name}</div>
-                      <div className="text-xs capitalize text-muted-foreground">{user.role}</div>
+                      <div className="text-xs text-muted-foreground">{ROLE_NAME[user.role]}</div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -180,9 +182,14 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                       {t("auth.myPortal")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
+                      onClick={() => router.navigate({ to: "/signin", search: { role: user.role } })}
+                    >
+                      <UserIcon className="mr-2 h-4 w-4" /> {t("auth.switchUser")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
                       onClick={() => {
                         store.signOut();
-                        router.navigate({ to: home });
+                        router.navigate({ to: "/signin", search: { role: user.role } });
                       }}
                     >
                       <LogOut className="mr-2 h-4 w-4" /> {t("auth.signOut")}
@@ -218,8 +225,8 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                         >
                           <div className="flex flex-col">
                             <span className="text-sm">{u.full_name}</span>
-                            <span className="text-xs capitalize text-muted-foreground">
-                              {u.role}
+                            <span className="text-xs text-muted-foreground">
+                              {ROLE_NAME[u.role]}
                             </span>
                           </div>
                         </DropdownMenuItem>

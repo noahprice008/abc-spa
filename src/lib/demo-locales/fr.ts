@@ -8,6 +8,8 @@ export const FR_EXACT: Record<string, string> = {
   Home: "Accueil",
   Treatments: "Soins",
   Customer: "Client",
+  "Choose who to sign in as": "Choisissez qui se connecte",
+  "Demo: pick a role, then a person. No password needed.": "Démo : choisissez un rôle, puis une personne. Aucun mot de passe nécessaire.",
   Therapist: "Praticienne",
   Admin: "Admin",
   Manager: "Directrice",

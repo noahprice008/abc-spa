@@ -10,6 +10,8 @@ export const HE_EXACT: Record<string, string> = {
   Home: "בית",
   Treatments: "טיפולים",
   Customer: "לקוחות",
+  "Choose who to sign in as": "בחרו מי נכנס",
+  "Demo: pick a role, then a person. No password needed.": "דמו: בחרו תפקיד ואז אדם. אין צורך בסיסמה.",
   Therapist: "מטפלות",
   Admin: "ניהול",
   Manager: "מנהלת",

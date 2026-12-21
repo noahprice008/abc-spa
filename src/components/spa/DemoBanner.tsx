@@ -40,14 +40,11 @@ export function DemoBanner() {
     };
   }, []);
 
+  // Always open the chooser for that role, so the visitor can pick which person to be (even when
+  // they are already in that role, for example to move from one therapist to another).
   const actAs = (role: (typeof ROLES)[number]) => {
-    const user = store
-      .get()
-      .users.find((u) => u.role === role.role && (role.role !== "therapist" || u.approved));
-    if (!user) return;
-    store.signIn(user.id);
     track("role_switch", { role: role.role });
-    router.navigate({ to: role.to });
+    router.navigate({ to: "/signin", search: { role: role.role } });
   };
 
   return (
