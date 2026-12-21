@@ -86,6 +86,10 @@ function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () 
   );
 }
 
+/** One GA4 stream for both sites (spa.elevex.digital and spa.il.elevex.digital). */
+const GA_ID = "G-1ZNZGQ6EPT";
+const GA_INIT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{analytics_storage:'granted'});gtag('js',new Date());gtag('config','${GA_ID}');`;
+
 const SITE_TITLE = `${PRODUCT_NAME} by ELEVEX | Spa Scheduling & Booking Software`;
 const SITE_DESCRIPTION =
   "SpaFlow by ELEVEX: staff scheduling and online booking for spas, with therapist and manager portals. Works on mobile, PC and tablet. Try the live demo in three minutes, then order your own.";
@@ -120,6 +124,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "twitter:image",
         content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg`,
       },
+    ],
+    scripts: [
+      { src: `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`, async: true },
+      { children: GA_INIT },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
