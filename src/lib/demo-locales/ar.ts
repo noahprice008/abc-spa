@@ -38,8 +38,8 @@ export const AR_EXACT: Record<string, string> = {
   "Preview as": "معاينة بصفة",
   "Act as": "التصرّف بصفة",
   "By ELEVEX": "من ELEVEX",
-  "Get my prices": "احصل على أسعارك",
-  "Get my price": "احصل على أسعارك",
+  "Get my prices": "احصل على سعرك",
+  "Get my price": "احصل على سعرك",
   "Reset demo": "إعادة ضبط العرض التجريبي",
   Basic: "Basic",
   Plus: "Plus",
@@ -648,7 +648,8 @@ export const AR_EXACT: Record<string, string> = {
   "Anything else we should know?": "هل هناك أي شيء آخر ينبغي أن نعرفه؟",
   "You may contact me about this. Your answers are used only to prepare your price list and your build.":
     "يمكنكم التواصل معي بخصوص هذا. تُستخدم إجاباتك فقط لإعداد قائمة أسعارك ونسختك.",
-  "Send me my prices": "أرسلوا لي الأسعار",
+  "Send me my price": "أرسلوا لي السعر",
+  "Send me my prices": "أرسلوا لي السعر",
   "Check your inbox.": "تحقّقي من بريدك الوارد.",
   "We have sent your prices to": "أرسلنا أسعارك إلى",
   ". Choose a package with one tap when you are ready. If it is not there in a few minutes, look in your spam folder.":

@@ -647,7 +647,7 @@ function StartPage() {
                   disabled={status === "sending"}
                 >
                   {status === "sending" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Send me my prices
+                  Send me my price
                 </Button>
               ) : (
                 <Button

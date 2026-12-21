@@ -670,7 +670,8 @@ export const HE_EXACT: Record<string, string> = {
   "Anything else we should know?": "עוד משהו שכדאי שנדע?",
   "You may contact me about this. Your answers are used only to prepare your price list and your build.":
     "אפשר ליצור איתי קשר בנושא. התשובות משמשות רק להכנת רשימת המחירים והבנייה שלכם.",
-  "Send me my prices": "שלחו לי את המחירים",
+  "Send me my price": "שלחו לי את המחיר",
+  "Send me my prices": "שלחו לי את המחיר",
   "Check your inbox.": "בדקו את תיבת המייל.",
   "We have sent your prices to": "שלחנו את המחירים שלכם אל",
   ". Choose a package with one tap when you are ready. If it is not there in a few minutes, look in your spam folder.":

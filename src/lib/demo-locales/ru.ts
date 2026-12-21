@@ -38,8 +38,8 @@ export const RU_EXACT: Record<string, string> = {
   "Preview as": "Просмотр как",
   "Act as": "Действовать как",
   "By ELEVEX": "От ELEVEX",
-  "Get my prices": "Получить цены",
-  "Get my price": "Получить цены",
+  "Get my prices": "Получить цену",
+  "Get my price": "Получить цену",
   "Reset demo": "Сбросить демо",
   Basic: "Basic",
   Plus: "Plus",
@@ -662,7 +662,8 @@ export const RU_EXACT: Record<string, string> = {
   "Anything else we should know?": "Что ещё нам стоит знать?",
   "You may contact me about this. Your answers are used only to prepare your price list and your build.":
     "Вы можете связаться со мной по этому поводу. Ваши ответы используются только для подготовки прайс-листа и вашей версии.",
-  "Send me my prices": "Пришлите мне цены",
+  "Send me my price": "Пришлите мне цену",
+  "Send me my prices": "Пришлите мне цену",
   "Check your inbox.": "Проверьте почту.",
   "We have sent your prices to": "Мы отправили ваши цены на",
   ". Choose a package with one tap when you are ready. If it is not there in a few minutes, look in your spam folder.":

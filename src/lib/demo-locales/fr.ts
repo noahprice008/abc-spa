@@ -39,8 +39,8 @@ export const FR_EXACT: Record<string, string> = {
   "Preview as": "Aperçu en tant que",
   "Act as": "Agir en tant que",
   "By ELEVEX": "Par ELEVEX",
-  "Get my prices": "Recevoir mes tarifs",
-  "Get my price": "Recevoir mes tarifs",
+  "Get my prices": "Recevoir mon tarif",
+  "Get my price": "Recevoir mon tarif",
   "Reset demo": "Réinitialiser la démo",
   Basic: "Basic",
   Plus: "Plus",
@@ -666,7 +666,8 @@ export const FR_EXACT: Record<string, string> = {
   "Anything else we should know?": "Autre chose que nous devrions savoir ?",
   "You may contact me about this. Your answers are used only to prepare your price list and your build.":
     "Vous pouvez me contacter à ce sujet. Vos réponses servent uniquement à préparer votre liste de tarifs et votre création.",
-  "Send me my prices": "Envoyez-moi mes tarifs",
+  "Send me my price": "Envoyez-moi mon tarif",
+  "Send me my prices": "Envoyez-moi mon tarif",
   "Check your inbox.": "Vérifiez votre boîte de réception.",
   "We have sent your prices to": "Nous avons envoyé vos tarifs à",
   ". Choose a package with one tap when you are ready. If it is not there in a few minutes, look in your spam folder.":
