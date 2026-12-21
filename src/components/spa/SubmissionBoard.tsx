@@ -122,9 +122,13 @@ export function SubmissionBoard() {
                     <td className="py-3 font-medium">{r.therapist.full_name}</td>
                     <td>
                       <Badge
-                        variant={r.status === "submitted" ? "default" : "outline"}
+                        variant="outline"
                         className={
-                          r.status === "overdue" ? "border-destructive text-destructive" : ""
+                          r.status === "submitted"
+                            ? "border-available bg-available text-white"
+                            : r.status === "overdue"
+                              ? "border-unavailable bg-unavailable-soft text-unavailable-ink"
+                              : ""
                         }
                       >
                         {LABEL[r.status]}

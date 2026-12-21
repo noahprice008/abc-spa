@@ -42,7 +42,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
   const c = useCopy();
   const home = useHomePath();
   const landingNav = [
-    { id: "how", label: c.header.nav.how },
+    { id: "try", label: c.header.nav.how },
     { id: "plans", label: c.header.nav.plans },
     { id: "faq", label: c.header.nav.faq },
   ];

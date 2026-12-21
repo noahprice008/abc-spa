@@ -310,11 +310,11 @@ function AvailabilityGrid({ user }: { user: User }) {
                             locked
                               ? "cursor-not-allowed border-dashed border-destructive/30 bg-muted/50 text-muted-foreground"
                               : on
-                                ? "border-primary bg-primary text-primary-foreground"
-                                : "border-border/60 bg-background hover:border-primary",
+                                ? "border-available bg-available font-medium text-white hover:brightness-95"
+                                : "border-unavailable/25 bg-unavailable-soft text-unavailable-ink/70 hover:border-available",
                           )}
                         >
-                          {locked ? "🔒" : on ? "On" : ""}
+                          {locked ? "🔒" : on ? "On" : "Off"}
                         </button>
                       </td>
                     );

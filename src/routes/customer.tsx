@@ -358,8 +358,8 @@ function BookingWizard({ user }: { user: User }) {
                           hour === h
                             ? "border-primary bg-primary text-primary-foreground"
                             : avail
-                              ? "border-border/60 hover:border-primary"
-                              : "cursor-not-allowed border-border/40 bg-muted/40 text-muted-foreground/60 line-through",
+                              ? "border-available/40 bg-available-soft font-medium text-available-ink hover:border-available"
+                              : "cursor-not-allowed border-unavailable/20 bg-unavailable-soft text-unavailable-ink/60 line-through",
                         )}
                       >
                         {formatHour(h)}

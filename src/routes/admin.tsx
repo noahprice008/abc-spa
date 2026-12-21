@@ -345,8 +345,8 @@ function MasterCalendar() {
                           cellBookings.length > 0
                             ? "border-primary/40 bg-primary/5"
                             : avail.length > 0
-                              ? "border-border/60 bg-background"
-                              : "border-border/40 bg-muted/40 text-muted-foreground",
+                              ? "border-available/40 bg-available-soft"
+                              : "border-unavailable/20 bg-unavailable-soft text-muted-foreground",
                         )}
                       >
                         {cellBookings.map((b) => {

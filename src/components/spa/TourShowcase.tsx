@@ -13,7 +13,7 @@ import { PHONE_TAPS } from "@/lib/tour-phone";
 import { TABLET_TAPS } from "@/lib/tour-tablet";
 import { cn } from "@/lib/utils";
 
-/** How long each screen stays, and when the finger "taps" inside that time. */
+/** How long each screen stays, and when the cursor "clicks" inside that time. */
 const SHOW_MS = 1100;
 const MOVE_MS = 900;
 const PRESS_MS = 500;
@@ -35,19 +35,19 @@ const FRAME: Record<TourDevice, { rem: number; bezel: string; screen: string }> 
   phone: {
     rem: 14.4,
     bezel:
-      "rounded-[2.2rem] p-[3.4%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)]",
+      "rounded-[2.2rem] p-[3.4%] shadow-[0_30px_60px_-28px_rgba(15,35,70,0.55),0_8px_20px_-8px_rgba(15,35,70,0.35)]",
     screen: "rounded-[1.7rem]",
   },
   tablet: {
     rem: 22.9,
     bezel:
-      "rounded-[1.8rem] p-[3.2%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)]",
+      "rounded-[1.8rem] p-[3.2%] shadow-[0_30px_60px_-28px_rgba(15,35,70,0.55),0_8px_20px_-8px_rgba(15,35,70,0.35)]",
     screen: "rounded-[1rem]",
   },
   desktop: {
     rem: 43,
     bezel:
-      "rounded-xl p-[1.2%] pb-[1.8%] shadow-[0_30px_60px_-28px_rgba(20,40,45,0.55),0_8px_20px_-8px_rgba(20,40,45,0.35)]",
+      "rounded-xl p-[1.2%] pb-[1.8%] shadow-[0_30px_60px_-28px_rgba(15,35,70,0.55),0_8px_20px_-8px_rgba(15,35,70,0.35)]",
     screen: "rounded-md",
   },
 };
@@ -93,6 +93,8 @@ export function TourShowcase() {
 
   useEffect(() => {
     setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    // On a wide screen the demo opens as a computer, which fits the page without scrolling.
+    if (window.innerWidth >= 1024) setDevice("desktop");
     const el = root.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.25 });
@@ -134,7 +136,7 @@ export function TourShowcase() {
     [total],
   );
 
-  // One screen's little story: rest, move the finger, tap, then the next screen.
+  // One screen's little story: rest, move the cursor, click, then the next screen.
   useEffect(() => {
     if (!running) return;
     const t =
@@ -216,7 +218,12 @@ export function TourShowcase() {
       </div>
 
       {/* Device frame: a phone, a tablet or a computer screen */}
-      <div className="mx-auto flex min-h-[30rem] w-full flex-col items-center justify-start">
+      <div
+        className={cn(
+          "mx-auto flex w-full flex-col items-center justify-start",
+          device !== "desktop" && "min-h-[30rem]",
+        )}
+      >
         <div className="w-full" style={{ maxWidth: `${FRAME[device].rem}rem` }}>
           <div className={cn("relative mx-auto bg-[#14181b]", FRAME[device].bezel)}>
             {device === "phone" && (
@@ -268,7 +275,7 @@ export function TourShowcase() {
                 );
               })}
 
-              {/* The finger */}
+              {/* The cursor: glides to the spot, then clicks. Its tip is the exact tap point. */}
               {tap && !calm && (
                 <div
                   aria-hidden="true"
@@ -286,18 +293,26 @@ export function TourShowcase() {
                 >
                   <span
                     className={cn(
-                      "absolute -left-5 -top-5 block h-10 w-10 rounded-full bg-[color:var(--gold)]/35",
+                      "absolute -left-5 -top-5 block h-10 w-10 rounded-full bg-[color:var(--primary)]/35",
                       phase === "press" && "tour-ripple",
                     )}
                     style={{ opacity: phase === "press" ? undefined : 0 }}
                   />
-                  <span
-                    className="absolute -left-2.5 -top-2.5 block h-5 w-5 rounded-full border-2 border-white bg-[color:var(--gold)] shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
-                    style={{
-                      transform: phase === "press" ? "scale(0.8)" : "scale(1)",
-                      transition: "transform 160ms ease",
-                    }}
-                  />
+                  <svg
+                    viewBox="0 0 24 24"
+                    className={cn(
+                      "tour-cursor absolute left-0 top-0 h-7 w-7 sm:h-8 sm:w-8",
+                      phase === "press" && "tour-cursor-press",
+                    )}
+                  >
+                    <path
+                      d="M2.5 1.5 L2.5 18.2 L7 14.2 L10 21.2 L13.1 19.9 L10.1 13 L16.2 12.6 Z"
+                      fill="#ffffff"
+                      stroke="#0f2347"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </div>
               )}
 
@@ -308,7 +323,7 @@ export function TourShowcase() {
           {device === "desktop" && (
             <div aria-hidden="true" className="mx-auto flex flex-col items-center">
               <span className="h-4 w-[14%] bg-gradient-to-b from-[#2b3236] to-[#3a4247] sm:h-6" />
-              <span className="h-1.5 w-[30%] rounded-full bg-[#2b3236] shadow-[0_10px_20px_-8px_rgba(20,40,45,0.5)]" />
+              <span className="h-1.5 w-[30%] rounded-full bg-[#2b3236] shadow-[0_10px_20px_-8px_rgba(15,35,70,0.5)]" />
             </div>
           )}
         </div>

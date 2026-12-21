@@ -28,23 +28,23 @@ export const HE_EXACT: Record<string, string> = {
     "העמוד שחיפשתם לא קיים או שהועבר.",
   "Go home": "חזרה לדף הבית",
   "Aurelle Spa: staff scheduling demo for spas": "Aurelle Spa: דמו של שיבוץ צוות לספא",
-  "Your choice — SpaFlow by ELEVEX": "הבחירה שלכם — ספאפלו מבית ELEVEX",
-  "Order your own — SpaFlow by ELEVEX": "מזמינים משלכם — ספאפלו מבית ELEVEX",
+  "Your choice — SpaFlow by ELEVEX": "הבחירה שלכם — SpaFlow מבית ELEVEX",
+  "Order your own — SpaFlow by ELEVEX": "מזמינים משלכם — SpaFlow מבית ELEVEX",
   "We could not save that.": "לא הצלחנו לשמור את זה.",
   "Please reply to your price email and tell us which package you want. We will take it from there.":
-    "אנא השיבו למייל המחירים וכתבו לנו איזה מסלול אתם רוצים. אנחנו נמשיך משם.",
+    "אנא השיבו למייל המחירים וכתבו לנו איזו חבילה אתם רוצים. אנחנו נמשיך משם.",
 
   // ---- demo banner / role switch ----
   "Live demo.": "דמו חי.",
   "Everything here is sample data.": "כל מה שכאן הוא נתוני דוגמה.",
-  "Preview as": "תצוגה כ",
-  "Act as": "פועלים כ",
+  "Preview as": "תצוגה בתור",
+  "Act as": "היכנסו בתור",
   "By ELEVEX": "מבית ELEVEX",
   "Get my prices": "קבלו מחירים",
   "Reset demo": "איפוס הדמו",
-  Calm: "רוגע",
-  Glow: "זוהר",
-  Bliss: "אושר",
+  Calm: "חבילת רוגע",
+  Glow: "חבילת זוהר",
+  Bliss: "חבילת אושר",
 
   // ---- treatments (menu) ----
   "Deep Tissue Massage": "עיסוי רקמות עמוק",
@@ -365,7 +365,7 @@ export const HE_EXACT: Record<string, string> = {
   "For tools with an open interface we will try to connect both ways, at no extra cost, where the tool allows it.":
     "בכלים עם ממשק פתוח ננסה לחבר בשני הכיוונים, בלי עלות נוספת, כשהכלי מאפשר זאת.",
   "Your locations": "הסניפים שלכם",
-  "Bliss includes up to": "אושר כולל עד",
+  "Bliss includes up to": "חבילת אושר כוללת עד",
   "locations. You are using": "סניפים. אתם משתמשים ב",
   ". Each location has its own team, bookings and revenue.":
     ". לכל סניף יש צוות, הזמנות והכנסות משלו.",
@@ -629,7 +629,7 @@ export const HE_EXACT: Record<string, string> = {
   "Online payments": "תשלומים אונליין",
   "One payment method of your choice": "אמצעי תשלום אחד לבחירתכם",
   "Tick everything you would like. We use this to suggest the right package for your price list.":
-    "סמנו כל מה שהייתם רוצים. לפי זה נציע את המסלול המתאים ברשימת המחירים.",
+    "סמנו כל מה שהייתם רוצים. לפי זה נציע את החבילה המתאימה ברשימת המחירים.",
   "Look, languages and set-up": "מראה, שפות והגדרות",
   Logo: "לוגו",
   "I have one": "יש לי",
@@ -668,7 +668,7 @@ export const HE_EXACT: Record<string, string> = {
   "Check your inbox.": "בדקו את תיבת המייל.",
   "We have sent your prices to": "שלחנו את המחירים שלכם אל",
   ". Choose a package with one tap when you are ready. If it is not there in a few minutes, look in your spam folder.":
-    ". כשתהיו מוכנים, בחרו מסלול בנגיעה אחת. אם המייל לא הגיע תוך כמה דקות, בדקו בתיקיית הספאם.",
+    ". כשתהיו מוכנים, בחרו חבילה בנגיעה אחת. אם המייל לא הגיע תוך כמה דקות, בדקו בתיקיית הספאם.",
   "Try the live demo while you wait": "נסו את הדמו החי בינתיים",
   "As a therapist": "כמטפלת",
   "As the manager": "כמנהלת",

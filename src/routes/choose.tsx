@@ -28,7 +28,7 @@ function Choose() {
   const { r, p } = Route.useSearch();
   const lang = useFunnelLang();
   const he = lang === "he";
-  const planName = he ? { rise: "רוגע", climb: "זוהר", summit: "אושר" }[p] : PACKAGES[p].name;
+  const planName = he ? { rise: "חבילת רוגע", climb: "חבילת זוהר", summit: "חבילת אושר" }[p] : PACKAGES[p].name;
   const [state, setState] = useState<"working" | "done" | "failed">("working");
 
   // One tap in the price email records the choice. Running it again is harmless.
@@ -91,7 +91,7 @@ function Choose() {
             </h1>
             <p className="mt-4 text-muted-foreground">
               {he
-                ? "השיבו למייל המחירים וספרו לנו איזה מסלול אתם רוצים, ואנחנו נמשיך משם."
+                ? "השיבו למייל המחירים וספרו לנו איזו חבילה אתם רוצים, ואנחנו נמשיך משם."
                 : "Please reply to your price email and tell us which package you want. We will take it from there."}
             </p>
           </>
