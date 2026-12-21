@@ -153,23 +153,15 @@ function LandingInner() {
                     onClick={() => startStep(step)}
                     className="group flex w-full flex-col rounded-3xl border-2 border-transparent bg-card p-6 text-start shadow-[var(--shadow-luxe)] transition hover:-translate-y-0.5 hover:border-primary focus-visible:border-primary lg:p-6 xl:p-8"
                   >
-                    <span className="flex items-center justify-between">
-                      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[color:var(--teal-soft)] text-primary xl:h-16 xl:w-16">
-                        <step.icon className="h-6 w-6 xl:h-8 xl:w-8" aria-hidden="true" />
-                      </span>
-                      <span dir="ltr" className="text-sm font-semibold text-muted-foreground">
-                        {i + 1} / {STEPS.length}
-                      </span>
+                    <span className="inline-flex h-12 items-center justify-between gap-3 rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground transition group-hover:brightness-110 xl:h-14">
+                      {t.cta}
+                      <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
                     </span>
-                    <span className="mt-4 block font-serif text-2xl font-semibold leading-snug xl:mt-5 xl:text-3xl">
+                    <span className="mt-5 block font-serif text-2xl font-semibold leading-snug xl:text-3xl">
                       {t.title}
                     </span>
                     <span className="mt-2 block flex-1 text-[0.95rem] leading-relaxed text-muted-foreground xl:text-base">
                       {t.copy}
-                    </span>
-                    <span className="mt-5 inline-flex h-12 items-center xl:h-14 justify-between gap-3 rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground transition group-hover:brightness-110">
-                      {t.cta}
-                      <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
                     </span>
                   </button>
                 </li>
