@@ -31,9 +31,9 @@ import { store } from "@/lib/spa-store";
 import { track } from "@/lib/tracking";
 
 const HE_PLAN_NAMES: Record<PackageId, string> = {
-  rise: "חבילת רוגע",
-  climb: "חבילת זוהר",
-  summit: "חבילת אושר",
+  rise: "Basic",
+  climb: "Plus",
+  summit: "Pro",
 };
 
 const STEPS = [
@@ -240,7 +240,7 @@ function LandingInner() {
                   <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--gold)] rtl:tracking-normal">
                     {plan.tag}
                   </div>
-                  <h3 className="mt-1 text-3xl" dir={c.dir} style={{ textAlign: "start" }}>
+                  <h3 className="plan-name mt-1 text-4xl" dir={c.dir} style={{ textAlign: "start" }}>
                     {planName(id)}
                   </h3>
                   <p className="mt-3 leading-relaxed text-muted-foreground">{plan.line}</p>

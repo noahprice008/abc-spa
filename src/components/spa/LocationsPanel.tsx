@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { displayStatus, priceOf, useSpaStore } from "@/lib/spa-store";
 
-/** Bliss includes up to this many locations. More are quoted. */
+/** Pro includes up to this many locations. More are quoted. */
 const INCLUDED_LOCATIONS = 3;
 const SAMPLE_LOCATIONS = ["Aurelle Downtown", "Aurelle Riverside"];
 
@@ -32,7 +32,7 @@ export function LocationsPanel() {
       <div>
         <h2 className="font-serif text-2xl">Your locations</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Bliss includes up to {INCLUDED_LOCATIONS} locations. You are using {rows.length} of{" "}
+          Pro includes up to {INCLUDED_LOCATIONS} locations. You are using {rows.length} of{" "}
           {INCLUDED_LOCATIONS}. Each location has its own team, bookings and revenue.
         </p>
       </div>

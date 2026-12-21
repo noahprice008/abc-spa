@@ -28,7 +28,7 @@ function Choose() {
   const { r, p } = Route.useSearch();
   const lang = useFunnelLang();
   const he = lang === "he";
-  const planName = he ? { rise: "חבילת רוגע", climb: "חבילת זוהר", summit: "חבילת אושר" }[p] : PACKAGES[p].name;
+  const planName = he ? { rise: "Basic", climb: "Plus", summit: "Pro" }[p] : PACKAGES[p].name;
   const [state, setState] = useState<"working" | "done" | "failed">("working");
 
   // One tap in the price email records the choice. Running it again is harmless.

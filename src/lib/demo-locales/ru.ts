@@ -39,9 +39,9 @@ export const RU_EXACT: Record<string, string> = {
   "Get my prices": "Получить цены",
   "Get my price": "Получить цены",
   "Reset demo": "Сбросить демо",
-  Calm: "Покой",
-  Glow: "Сияние",
-  Bliss: "Блаженство",
+  Basic: "Basic",
+  Plus: "Plus",
+  Pro: "Pro",
   "Deep Tissue Massage": "Глубокий массаж",
   "Targeted pressure to release chronic muscle tension.":
     "Точечное давление для снятия хронического мышечного напряжения.",
@@ -358,7 +358,7 @@ export const RU_EXACT: Record<string, string> = {
   "For tools with an open interface we will try to connect both ways, at no extra cost, where the tool allows it.":
     "Для систем с открытым интерфейсом мы постараемся настроить связь в обе стороны без дополнительной платы, если система это позволяет.",
   "Your locations": "Ваши локации",
-  "Bliss includes up to": "В тариф «Блаженство» входит до",
+  "Pro includes up to": "В тариф Pro входит до",
   "locations. You are using": "локаций. Вы используете",
   ". Each location has its own team, bookings and revenue.":
     ". У каждой локации своя команда, записи и выручка.",

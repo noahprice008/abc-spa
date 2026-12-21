@@ -75,7 +75,7 @@ function card(lang, sym, id, [monthly, build], recommended) {
     .join("");
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff;border:${border};border-radius:14px;margin:0 0 14px 0;"><tr><td style="padding:22px;">
 <p style="margin:0;font-size:12px;letter-spacing:2px;font-weight:800;color:#2563eb;font-family:${F};text-transform:uppercase;">${c.tag}</p>
-<p style="margin:4px 0 0 0;font-size:24px;line-height:1.2;font-weight:800;color:#0f1b2d;font-family:${F};">${c.name}</p>
+<p style="margin:4px 0 0 0;font-size:28px;line-height:1.2;font-weight:700;color:#0f1b2d;font-family:Georgia,'Times New Roman',serif;letter-spacing:0.3px;" dir="ltr">${c.name}</p>
 <p style="margin:8px 0 0 0;font-size:34px;line-height:1.1;font-weight:800;color:#0f1b2d;font-family:${F};">${money(sym, monthly)}<span style="font-size:16px;font-weight:600;color:#52607a;">${L[lang].month}</span></p>
 <p style="margin:2px 0 0 0;font-size:14px;color:#52607a;font-family:${F};">${L[lang].build(money(sym, build))}</p>
 <p style="margin:12px 0;font-size:15px;line-height:1.5;color:#0f1b2d;font-family:${F};">${c.line}</p>

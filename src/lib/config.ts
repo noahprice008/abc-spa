@@ -10,7 +10,7 @@
 /**
  * Package ids stay "rise" | "climb" | "summit" because the n8n intake workflow, the price-email
  * links and the saved rows use them. Visitors only ever see the display names below:
- * rise = Calm, climb = Glow, summit = Bliss.
+ * rise = Basic, climb = Plus, summit = Pro.
  */
 export type PackageId = "rise" | "climb" | "summit";
 export type DataStore = "browser" | "airtable" | "hosted";
@@ -39,7 +39,7 @@ export interface FeatureFlags {
 
 export const PACKAGES: Record<PackageId, { name: string; features: FeatureFlags }> = {
   rise: {
-    name: "Calm",
+    name: "Basic",
     features: {
       staffScheduling: true,
       bookingToolConnection: true,
@@ -52,7 +52,7 @@ export const PACKAGES: Record<PackageId, { name: string; features: FeatureFlags 
     },
   },
   climb: {
-    name: "Glow",
+    name: "Plus",
     features: {
       staffScheduling: true,
       bookingToolConnection: true,
@@ -65,7 +65,7 @@ export const PACKAGES: Record<PackageId, { name: string; features: FeatureFlags 
     },
   },
   summit: {
-    name: "Bliss",
+    name: "Pro",
     features: {
       staffScheduling: true,
       bookingToolConnection: true,

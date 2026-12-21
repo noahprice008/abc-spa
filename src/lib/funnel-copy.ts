@@ -233,7 +233,7 @@ const en: FunnelCopy = {
       },
       {
         tag: "Your website and payments",
-        line: "Everything in Calm, plus a website for your spa and online payments.",
+        line: "Everything in Basic, plus a website for your spa and online payments.",
         bullets: [
           "A website with your treatment menu",
           "Pay by card, PayPal, Apple Pay or Google Pay",
@@ -242,7 +242,7 @@ const en: FunnelCopy = {
       },
       {
         tag: "The full platform",
-        line: "Everything in Glow, plus extra tools for a busier spa.",
+        line: "Everything in Plus, plus extra tools for a busier spa.",
         bullets: [
           "Up to 3 locations, rooms and a waiting list",
           "A chat assistant for guests",
@@ -273,7 +273,7 @@ const en: FunnelCopy = {
       },
       {
         q: "Can I start small and upgrade later?",
-        a: "Yes, anytime, no fuss. You can move up from Calm to Glow or Bliss whenever you are ready. The build fee for an upgrade is quoted to you before you decide.",
+        a: "Yes, anytime, no fuss. You can move up from Basic to Plus or Pro whenever you are ready. The build fee for an upgrade is quoted to you before you decide.",
       },
       {
         q: "I already have a booking tool. Can I keep it?",
@@ -354,7 +354,7 @@ const en: FunnelCopy = {
     menu: "The demo treatment menu",
     ownTitle: "Get your own",
     prices: "Get my price",
-    plans: "Calm, Glow and Bliss",
+    plans: "Basic, Plus and Pro",
     faq: "Common questions",
     builtTitle: "Built by",
     builtBody: "ELEVEX designs and builds your own copy around your team, treatments and brand.",
@@ -493,7 +493,7 @@ const he: FunnelCopy = {
       },
       {
         tag: "אתר ותשלומים",
-        line: "כל מה שיש בחבילת רוגע, ועוד אתר לספא שלכם ותשלומים אונליין.",
+        line: "כל מה שיש בחבילת Basic, ועוד אתר לספא שלכם ותשלומים אונליין.",
         bullets: [
           "אתר עם תפריט הטיפולים שלכם",
           "תשלום בכרטיס אשראי, פייפאל, אפל פיי או גוגל פיי",
@@ -503,7 +503,7 @@ const he: FunnelCopy = {
       },
       {
         tag: "הפלטפורמה המלאה",
-        line: "כל מה שיש בחבילת זוהר, ועוד כלים לספא עמוס יותר.",
+        line: "כל מה שיש בחבילת Plus, ועוד כלים לספא עמוס יותר.",
         bullets: [
           "עד 3 סניפים, חדרים ורשימת המתנה",
           "עוזר צ'אט ללקוחות",
@@ -535,7 +535,7 @@ const he: FunnelCopy = {
       },
       {
         q: "אפשר להתחיל בקטן ולשדרג אחר כך?",
-        a: "כן, בכל עת, בלי טרחה. אפשר לעבור מחבילת רוגע לחבילת זוהר או לחבילת אושר כשתהיו מוכנים. עלות הבנייה של השדרוג תימסר לכם לפני שתחליטו.",
+        a: "כן, בכל עת, בלי טרחה. אפשר לעבור מחבילת Basic לחבילת Plus או לחבילת Pro כשתהיו מוכנים. עלות הבנייה של השדרוג תימסר לכם לפני שתחליטו.",
       },
       {
         q: "כבר יש לי כלי הזמנות. אפשר להמשיך איתו?",
@@ -543,7 +543,7 @@ const he: FunnelCopy = {
       },
       {
         q: "אילו שפות יש?",
-        a: "ממשק הלקוחות והצוות עובד בעברית ובאנגלית בכל חבילה. בחבילות זוהר ואושר מתווספות ערבית, רוסית, צרפתית וספרדית, כדי שגם הלקוחות והצוות שלכם ירגישו בבית.",
+        a: "ממשק הלקוחות והצוות עובד בעברית ובאנגלית בכל חבילה. בחבילות Plus ו-Pro מתווספות ערבית, רוסית, צרפתית וספרדית, כדי שגם הלקוחות והצוות שלכם ירגישו בבית.",
       },
       {
         q: "מה קורה אחרי שסיפרתי לכם על הספא?",
@@ -615,7 +615,7 @@ const he: FunnelCopy = {
     menu: "תפריט הטיפולים בדמו",
     ownTitle: "קבלו משלכם",
     prices: "קבלו מחיר",
-    plans: "החבילות רוגע, זוהר ואושר",
+    plans: "החבילות Basic, Plus ו-Pro",
     faq: "שאלות נפוצות",
     builtTitle: "נבנה על ידי",
     builtBody: "ELEVEX מעצבת ובונה עותק משלכם, סביב הצוות, הטיפולים והמותג שלכם.",

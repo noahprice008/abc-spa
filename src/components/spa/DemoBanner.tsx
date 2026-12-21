@@ -99,7 +99,7 @@ export function DemoBanner() {
                       track("package_preview", { package: id });
                     }}
                     className={cn(
-                      "px-3 py-3 font-semibold transition-colors lg:py-1",
+                      "px-3.5 py-3 plan-name text-base transition-colors lg:py-1",
                       pkg.id === id ? "bg-white text-primary" : "hover:bg-white/15",
                     )}
                   >

@@ -1,5 +1,5 @@
 /**
- * Prices for the three packages: Calm, Glow and Bliss (ids stay rise, climb, summit because the
+ * Prices for the three packages: Basic, Plus and Pro (ids stay rise, climb, summit because the
  * n8n intake workflow and the price-email links use them).
  *
  * This is the ONLY place amounts live. They are baked into the price emails by
@@ -26,7 +26,7 @@ export const OWN_TOOL =
 
 export const PACKAGE_COPY = {
   rise: {
-    name: "Calm",
+    name: "Basic",
     tag: "Scheduling and booking",
     line: "Therapists send their week online and guests book the hours that are really free. Use the booking, or just the scheduling. It is up to you.",
     bullets: [
@@ -39,21 +39,21 @@ export const PACKAGE_COPY = {
     ],
   },
   climb: {
-    name: "Glow",
+    name: "Plus",
     tag: "Your website and payments",
-    line: "Everything in Calm, plus a website for your spa and online payments.",
+    line: "Everything in Basic, plus a website for your spa and online payments.",
     bullets: [
-      "Everything in Calm",
+      "Everything in Basic",
       "A website with your treatment menu, about page and contact form",
       "Online payments by card, PayPal, Apple Pay or Google Pay, set up with your own account",
     ],
   },
   summit: {
-    name: "Bliss",
+    name: "Pro",
     tag: "The full platform",
-    line: "Everything in Glow, plus extra tools for a busier spa.",
+    line: "Everything in Plus, plus extra tools for a busier spa.",
     bullets: [
-      "Everything in Glow",
+      "Everything in Plus",
       "A chat assistant that answers guests from live availability",
       "Rooms, a waiting list and easy rescheduling",
       "Up to 3 locations, with reports. More can be quoted",
@@ -70,7 +70,7 @@ export const OWN_TOOL_HE =
 
 export const PACKAGE_COPY_HE = {
   rise: {
-    name: "חבילת רוגע",
+    name: "Basic",
     tag: "שיבוץ והזמנות",
     line: "אנשי הצוות שולחים את השבוע שלהם אונליין והלקוחות מזמינים את השעות הפנויות באמת. אפשר להשתמש בהזמנות או רק בשיבוץ. זו בחירה שלכם.",
     bullets: [
@@ -83,22 +83,22 @@ export const PACKAGE_COPY_HE = {
     ],
   },
   climb: {
-    name: "חבילת זוהר",
+    name: "Plus",
     tag: "אתר ותשלומים",
-    line: "כל מה שיש בחבילת רוגע, ועוד אתר לספא שלכם ותשלומים אונליין.",
+    line: "כל מה שיש ב-Basic, ועוד אתר לספא שלכם ותשלומים אונליין.",
     bullets: [
-      "כל מה שיש בחבילת רוגע",
+      "כל מה שיש ב-Basic",
       "אתר עם תפריט הטיפולים, עמוד אודות וטופס יצירת קשר",
       "תשלום בכרטיס, פייפאל, אפל פיי או גוגל פיי, מחובר לחשבון שלכם",
       "ערבית, רוסית, צרפתית וספרדית ללקוחות ולצוות, בנוסף לעברית ולאנגלית",
     ],
   },
   summit: {
-    name: "חבילת אושר",
+    name: "Pro",
     tag: "הפלטפורמה המלאה",
-    line: "כל מה שיש בחבילת זוהר, ועוד כלים לספא עמוס יותר.",
+    line: "כל מה שיש ב-Plus, ועוד כלים לספא עמוס יותר.",
     bullets: [
-      "כל מה שיש בחבילת זוהר",
+      "כל מה שיש ב-Plus",
       "עוזר צ'אט שעונה ללקוחות לפי הזמינות החיה",
       "חדרים, רשימת המתנה ושינוי מועד בקלות",
       "עד 3 סניפים, עם דוחות. אפשר להוסיף בהצעת מחיר",

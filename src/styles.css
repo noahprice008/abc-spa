@@ -177,6 +177,13 @@
     font-weight: 600;
   }
 
+  /* Package names (Basic, Plus, Pro) are always Latin and set like the logo wordmark, in every language. */
+  .plan-name {
+    font-family: "Cormorant Garamond", ui-serif, Georgia, serif !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+  }
+
   /* Hebrew: Heebo for text, Frank Ruhl Libre for headings. */
   :lang(he),
   [dir="rtl"] {

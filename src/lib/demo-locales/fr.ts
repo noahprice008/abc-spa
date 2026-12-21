@@ -40,9 +40,9 @@ export const FR_EXACT: Record<string, string> = {
   "Get my prices": "Recevoir mes tarifs",
   "Get my price": "Recevoir mes tarifs",
   "Reset demo": "Réinitialiser la démo",
-  Calm: "Calme",
-  Glow: "Éclat",
-  Bliss: "Félicité",
+  Basic: "Basic",
+  Plus: "Plus",
+  Pro: "Pro",
   "Deep Tissue Massage": "Massage profond",
   "Targeted pressure to release chronic muscle tension.":
     "Pression ciblée pour dénouer les tensions musculaires chroniques.",
@@ -358,7 +358,7 @@ export const FR_EXACT: Record<string, string> = {
   "For tools with an open interface we will try to connect both ways, at no extra cost, where the tool allows it.":
     "Pour les outils à interface ouverte, nous essaierons de connecter les deux sens, sans frais supplémentaires, si l'outil le permet.",
   "Your locations": "Vos établissements",
-  "Bliss includes up to": "La formule Félicité inclut jusqu'à",
+  "Pro includes up to": "La formule Pro inclut jusqu'à",
   "locations. You are using": "établissements. Vous en utilisez",
   ". Each location has its own team, bookings and revenue.":
     ". Chaque établissement a sa propre équipe, ses réservations et son chiffre d'affaires.",

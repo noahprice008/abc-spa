@@ -43,9 +43,9 @@ export const HE_EXACT: Record<string, string> = {
   "Get my prices": "קבלו מחיר",
   "Get my price": "קבלו מחיר",
   "Reset demo": "איפוס הדמו",
-  Calm: "חבילת רוגע",
-  Glow: "חבילת זוהר",
-  Bliss: "חבילת אושר",
+  Basic: "Basic",
+  Plus: "Plus",
+  Pro: "Pro",
 
   // ---- treatments (menu) ----
   "Deep Tissue Massage": "עיסוי רקמות עמוק",
@@ -369,7 +369,7 @@ export const HE_EXACT: Record<string, string> = {
   "For tools with an open interface we will try to connect both ways, at no extra cost, where the tool allows it.":
     "בכלים עם ממשק פתוח ננסה לחבר בשני הכיוונים, בלי עלות נוספת, כשהכלי מאפשר זאת.",
   "Your locations": "הסניפים שלכם",
-  "Bliss includes up to": "חבילת אושר כוללת עד",
+  "Pro includes up to": "חבילת Pro כוללת עד",
   "locations. You are using": "סניפים. אתם משתמשים ב",
   ". Each location has its own team, bookings and revenue.":
     ". לכל סניף יש צוות, הזמנות והכנסות משלו.",

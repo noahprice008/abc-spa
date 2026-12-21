@@ -72,7 +72,7 @@ export function demoConciergeReply(
     return "To come with someone, book two appointments at the same time with two therapists. Walk-ins are welcome when a therapist is free, but booking guarantees your hour.";
   }
   if (has("pay", "card", "cash", "deposit")) {
-    return "You can pay at the spa after your treatment. In the Glow and Bliss plans guests can also pay online by card or PayPal, and the demo shows exactly how.";
+    return "You can pay at the spa after your treatment. In the Plus and Pro plans guests can also pay online by card or PayPal, and the demo shows exactly how.";
   }
   if (has("where", "address", "locat", "park", "direction")) {
     return "Aurelle Spa is a fictional demo, so there is no street address. In your own build, your real address, map and parking details appear here.";
@@ -172,7 +172,7 @@ function demoConciergeReplyHe(message: string, live?: LiveSummary): string {
     return "לבוא עם מישהו? אפשר להזמין חוויית זוגות של 70 דקות, או שני תורים באותה שעה עם שתי מטפלות. הגעה ללא תור אפשרית כשיש מטפלת פנויה, אבל הזמנה מבטיחה את השעה שלכם.";
   }
   if (has("תשלום", "לשלם", "כרטיס", "מזומן", "מקדמה", "ביט", "פיי")) {
-    return "אפשר לשלם בספא אחרי הטיפול. בחבילות זוהר ואושר אפשר לשלם גם אונליין בכרטיס אשראי, פייפאל, אפל פיי או גוגל פיי, והדמו מראה בדיוק איך.";
+    return "אפשר לשלם בספא אחרי הטיפול. בחבילות Plus ו-Pro אפשר לשלם גם אונליין בכרטיס אשראי, פייפאל, אפל פיי או גוגל פיי, והדמו מראה בדיוק איך.";
   }
   if (has("איפה", "כתובת", "חניה", "להגיע", "מיקום")) {
     return "Aurelle Spa הוא ספא דמיוני לדמו, ולכן אין לו כתובת. בגרסה שלכם יופיעו כאן הכתובת האמיתית, המפה ופרטי החניה.";
