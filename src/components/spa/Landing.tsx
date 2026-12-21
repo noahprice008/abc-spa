@@ -295,23 +295,28 @@ function LandingInner() {
       </section>
 
       {/* Get prices */}
-      <section id="prices" className="scroll-mt-20 border-y border-border bg-secondary/50">
-        <div className="mx-auto grid max-w-6xl items-start gap-6 px-6 py-8 sm:py-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-          <div>
-            <h2 className="text-balance text-3xl sm:text-4xl">{c.prices.title}</h2>
-            <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
+      <section id="prices" className="scroll-mt-20 border-y border-border bg-gradient-to-b from-secondary/40 to-[color:var(--teal-soft)] px-4 py-10 sm:py-14">
+        <div className="mx-auto max-w-2xl overflow-hidden rounded-3xl border-2 border-primary/25 bg-card shadow-[0_24px_60px_-24px_rgba(0,80,160,0.35)]">
+          <div className="bg-primary px-6 py-7 text-center text-primary-foreground sm:px-10 sm:py-9">
+            <span className="inline-flex items-center rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide">
+              {c.prices.badge}
+            </span>
+            <h2 className="mt-3 text-balance text-3xl font-semibold text-primary-foreground sm:text-4xl">
+              {c.prices.title}
+            </h2>
+            <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-primary-foreground/90">
               {c.prices.intro}
             </p>
-            <ul className="mt-4 space-y-2 text-[0.95rem]">
-              {c.prices.ticks.map((t) => (
-                <li key={t} className="flex items-start gap-2.5">
-                  <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  {t}
-                </li>
-              ))}
-            </ul>
           </div>
-          <PriceRequest />
+          <PriceRequest framed />
+          <ul className="grid gap-2 border-t border-border bg-secondary/40 px-6 py-4 text-sm text-muted-foreground sm:grid-cols-3 sm:px-8">
+            {c.prices.ticks.map((t) => (
+              <li key={t} className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                {t}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

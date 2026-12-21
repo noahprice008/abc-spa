@@ -24,7 +24,7 @@ type Status = "editing" | "sending" | "sent";
  * The short way to get prices: four fields and one tap. The long order form stays for after
  * a plan is chosen. This sends the same intake to the same workflow, with the rest left blank.
  */
-export function PriceRequest() {
+export function PriceRequest({ framed = false }: { framed?: boolean }) {
   const c = useCopy().form;
   const lang = useFunnelLang();
   const [form, setForm] = useState({
@@ -52,7 +52,7 @@ export function PriceRequest() {
     e.preventDefault();
     if (!form.name.trim()) return setError(c.errName);
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError(c.errEmail);
-    if (!form.country) return setError(c.errCountry);
+    if (lang !== "he" && !form.country) return setError(c.errCountry);
     if (!consent) return setError(c.errConsent);
     setError("");
     setStatus("sending");
@@ -65,8 +65,8 @@ export function PriceRequest() {
           businessName: form.spa.trim(),
           contactName: form.name.trim(),
           email: form.email.trim(),
-          country: form.country,
-          currency: currencyForCountry(form.country),
+          country: lang === "he" ? "IL" : form.country,
+          currency: currencyForCountry(lang === "he" ? "IL" : form.country),
           features: ["staffScheduling", ...wishes],
           locations: wishes.includes("advancedOperations") ? "2" : "1",
           notes: "Quick price request from the home page.",
@@ -90,7 +90,7 @@ export function PriceRequest() {
       <div
         ref={doneRef}
         role="status"
-        className="scroll-mt-24 rounded-2xl border border-border bg-card p-8 text-center shadow-[var(--shadow-luxe)]"
+        className={cn("scroll-mt-24 p-8 text-center", !framed && "rounded-2xl border border-border bg-card shadow-[var(--shadow-luxe)]")}
       >
         <CheckCircle2 className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
         <h3 className="mt-4 text-3xl">{c.doneTitle}</h3>
@@ -104,7 +104,7 @@ export function PriceRequest() {
     <form
       onSubmit={submit}
       noValidate
-      className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-luxe)] sm:p-8"
+      className={cn(framed ? "p-6 sm:p-8" : "rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-luxe)] sm:p-8")}
     >
       <input
         type="checkbox"
@@ -129,17 +129,6 @@ export function PriceRequest() {
           />
         </div>
         <div>
-          <Label htmlFor="pr-spa">{c.spa}</Label>
-          <Input
-            id="pr-spa"
-            value={form.spa}
-            onChange={(e) => setForm({ ...form, spa: e.target.value })}
-            autoComplete="organization"
-            maxLength={120}
-            className={input}
-          />
-        </div>
-        <div>
           <Label htmlFor="pr-email">{c.email}</Label>
           <Input
             id="pr-email"
@@ -152,6 +141,18 @@ export function PriceRequest() {
             className={input}
           />
         </div>
+        <div className={lang === "he" ? "sm:col-span-2" : undefined}>
+          <Label htmlFor="pr-spa">{c.spa}</Label>
+          <Input
+            id="pr-spa"
+            value={form.spa}
+            onChange={(e) => setForm({ ...form, spa: e.target.value })}
+            autoComplete="organization"
+            maxLength={120}
+            className={input}
+          />
+        </div>
+        {lang !== "he" && (
         <div>
           <Label htmlFor="pr-country">{c.country}</Label>
           <select
@@ -172,6 +173,7 @@ export function PriceRequest() {
             ))}
           </select>
         </div>
+        )}
       </div>
 
       <fieldset className="mt-6">

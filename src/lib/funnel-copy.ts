@@ -53,7 +53,7 @@ export interface FunnelCopy {
     cta: string;
   };
   faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
-  prices: { title: string; intro: string; ticks: string[] };
+  prices: { badge: string; title: string; intro: string; ticks: string[] };
   form: {
     name: string;
     spa: string;
@@ -287,9 +287,10 @@ const en: FunnelCopy = {
     ],
   },
   prices: {
-    title: "Get your prices by email",
+    badge: "Free, no obligation",
+    title: "Get your price by email",
     intro:
-      "A few quick questions, then your prices arrive in your own currency within minutes. You choose a plan with one tap. No obligation.",
+      "Tell us a little about your spa. Your price arrives in your own currency within minutes, with three plans to choose from.",
     ticks: [
       "Takes about a minute",
       "Prices in your own currency",
@@ -554,9 +555,10 @@ const he: FunnelCopy = {
     ],
   },
   prices: {
-    title: "קבלו מחירים במייל",
+    badge: "חינם, בלי התחייבות",
+    title: "קבלו מחיר במייל",
     intro:
-      "כמה שאלות קצרות, והמחירים מגיעים אליכם בשקלים תוך דקות. בוחרים חבילה בלחיצה אחת. בלי התחייבות.",
+      "ספרו לנו קצת על הספא. המחיר מגיע אליכם בשקלים תוך דקות, עם שלוש חבילות לבחירה.",
     ticks: ["לוקח בערך דקה", "מחירים בשקלים", "אחסון, עדכוני אבטחה, תחזוקה ותמיכה כלולים"],
   },
   form: {
