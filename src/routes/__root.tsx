@@ -179,6 +179,29 @@ function BannerOutsideFunnel() {
   return FUNNEL_PAGES.includes(path) ? null : <DemoBanner />;
 }
 
+/**
+ * Every new visit starts at the top of the page. Without this the browser puts a returning
+ * visitor back where they left off, or at a stale #prices left in the address bar.
+ */
+function TopOnArrival() {
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("abcspa.arrived") === "1";
+      sessionStorage.setItem("abcspa.arrived", "1");
+    } catch {
+      /* private mode: treat every load as a new visit */
+    }
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+    if (seen) return;
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    window.scrollTo(0, 0);
+  }, []);
+  return null;
+}
+
 function NudgeOutsideFunnel() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return FUNNEL_PAGES.includes(path) ? null : <DemoPriceNudge />;
@@ -196,6 +219,7 @@ function RootComponent() {
         <BannerOutsideFunnel />
         <Outlet />
         <NudgeOutsideFunnel />
+        <TopOnArrival />
         <ConciergeIfIncluded />
         <Toaster />
       </LanguageProvider>

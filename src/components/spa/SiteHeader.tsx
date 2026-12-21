@@ -55,6 +55,14 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           to={home}
+          onClick={(e) => {
+            // Already on the home page: the logo means "back to the very top", not "reload this page".
+            if (window.location.pathname === home || window.location.pathname === home + "/") {
+              e.preventDefault();
+              window.history.replaceState(null, "", window.location.pathname + window.location.search);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }}
           className="flex min-w-0 items-center gap-2"
           aria-label={`${landing ? c.header.name : SPA_NAME}, home`}
         >
