@@ -9,7 +9,7 @@ import type { PackageId } from "@/lib/config";
  * before, and only a link with our &test= code opens the payment page, in PayPal's test mode.
  * Set the same switch in scripts/make-price-emails.mjs and run it again at go-live.
  */
-export const PAYPAL_LIVE = false;
+export const PAYPAL_LIVE = true;
 
 const API = "https://n8n.elevex.digital/webhook/";
 const PAYPAL = ["www.paypal.com", "www.sandbox.paypal.com"];

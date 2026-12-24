@@ -13,7 +13,7 @@ import {
 } from "../pricing/pricing.mjs";
 
 /** Go-live switch. Keep equal to PAYPAL_LIVE in src/lib/checkout.ts, and run this script after changing it. */
-const PAYPAL_LIVE = false;
+const PAYPAL_LIVE = true;
 
 const HOSTS = { en: "https://spa.elevex.digital", he: "https://spa.il.elevex.digital" };
 const F = "Manrope,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
