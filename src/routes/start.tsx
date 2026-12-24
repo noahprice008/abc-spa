@@ -28,6 +28,9 @@ import {
 import { attribution, track } from "@/lib/tracking";
 
 export const Route = createFileRoute("/start")({
+  /** r = the order this form belongs to, when it is opened after choosing a package. */
+  validateSearch: (s: Record<string, unknown>): { r?: string } =>
+    typeof s.r === "string" && /^[A-Za-z0-9_-]{6,64}$/.test(s.r) ? { r: s.r } : {},
   head: () => ({
     meta: [
       { title: "Order your own — SpaFlow by ELEVEX" },
@@ -63,6 +66,7 @@ type Form = ReturnType<typeof emptyIntake>;
 type Status = "editing" | "sending" | "sent";
 
 function StartPage() {
+  const { r: orderRef } = Route.useSearch();
   const { market } = useI18n();
   const funnelLang = useFunnelLang();
   const il = market === "il";
@@ -124,10 +128,16 @@ function StartPage() {
       const res = await fetch("/api/intake", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...form, consent: true, utm: attribution(), website }),
+        body: JSON.stringify({
+          ...form,
+          consent: true,
+          utm: attribution(),
+          website,
+          ...(orderRef ? { orderRef } : {}),
+        }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      track("intake_submit", { currency: form.currency });
+      track(orderRef ? "setup_submit" : "intake_submit", { currency: form.currency });
       try {
         localStorage.removeItem(DRAFT_KEY);
       } catch {
@@ -147,14 +157,22 @@ function StartPage() {
         <SiteHeader variant="landing" />
         <div ref={top} className="mx-auto max-w-xl px-6 py-24 text-center">
           <CheckCircle2 className="mx-auto h-12 w-12 text-[color:var(--gold)]" aria-hidden="true" />
-          <h1 className="mt-6 font-serif text-4xl">Check your inbox.</h1>
+          <h1 className="mt-6 font-serif text-4xl">
+            {orderRef ? "Thank you. We have your answers." : "Check your inbox."}
+          </h1>
           <p className="mt-4 leading-relaxed text-muted-foreground">
-            We have sent your prices to {form.email}. Choose a package with one tap when you are
-            ready. If it is not there in a few minutes, look in your spam folder.
+            {orderRef ? (
+              "There is nothing more for you to do right now. We will email you about your build."
+            ) : (
+              <>
+                We have sent your prices to {form.email}. Choose a package with one tap when you are
+                ready. If it is not there in a few minutes, look in your spam folder.
+              </>
+            )}
           </p>
           <Button asChild className="mt-8 rounded-full">
             <Link to="/" hash="try">
-              Try the live demo while you wait
+              {orderRef ? "Back to the live demo" : "Try the live demo while you wait"}
             </Link>
           </Button>
         </div>
@@ -169,12 +187,15 @@ function StartPage() {
       <div ref={top} className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
         <div className="mb-6">
           <div className="text-xs uppercase tracking-[0.2em] text-[color:var(--gold)]">
-            Order your own · step {step + 1} of {STEPS.length}
+            {orderRef ? "Your set-up form · step" : "Order your own · step"} {step + 1} of{" "}
+            {STEPS.length}
           </div>
           <h1 className="mt-1 font-serif text-3xl sm:text-4xl">{STEPS[step]}</h1>
           {step === 0 && (
             <p className="mt-2 text-sm text-muted-foreground">
-              Free and with no obligation. We email your prices straight away.
+              {orderRef
+                ? "About ten minutes. Your answers are saved on this device as you go."
+                : "Free and with no obligation. We email your prices straight away."}
             </p>
           )}
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-border" aria-hidden="true">
@@ -203,7 +224,11 @@ function StartPage() {
                   value={form.email}
                   onChange={(v) => set("email", v)}
                   autoComplete="email"
-                  hint="Your price list is sent here."
+                  hint={
+                    orderRef
+                      ? "We write to you here about your build."
+                      : "Your price list is sent here."
+                  }
                 />
                 <TextField
                   label="Spa or business name"
@@ -233,12 +258,14 @@ function StartPage() {
                     ))}
                   </select>
                 </Field>
-                <Chips
-                  label="Currency for your price list"
-                  options={CURRENCIES}
-                  value={form.currency}
-                  onChange={(v: Form["currency"]) => set("currency", v)}
-                />
+                {!orderRef && (
+                  <Chips
+                    label="Currency for your price list"
+                    options={CURRENCIES}
+                    value={form.currency}
+                    onChange={(v: Form["currency"]) => set("currency", v)}
+                  />
+                )}
                 <TextField label="City" value={form.city} onChange={(v) => set("city", v)} />
                 <TextField
                   label="Time zone"
@@ -252,7 +279,7 @@ function StartPage() {
                   onChange={(v) => set("phone", v)}
                   autoComplete="tel"
                 />
-                {il && (
+                {il && !orderRef && (
                   <Chips
                     label="Language of your price email"
                     hint="Hebrew and English emails are ready. Other languages are sent in English for now."
@@ -482,7 +509,11 @@ function StartPage() {
             {step === 6 && (
               <Field
                 label="What should it do for you?"
-                hint="Tick everything you would like. We use this to suggest the right package for your price list."
+                hint={
+                  orderRef
+                    ? "Tick everything you would like."
+                    : "Tick everything you would like. We use this to suggest the right package for your price list."
+                }
               >
                 <div className="space-y-2">
                   {WANTS.filter((m) => il || m.id !== "extraLanguages").map((m) => (
@@ -647,7 +678,7 @@ function StartPage() {
                   disabled={status === "sending"}
                 >
                   {status === "sending" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Send me my price
+                  {orderRef ? "Send my answers" : "Send me my price"}
                 </Button>
               ) : (
                 <Button

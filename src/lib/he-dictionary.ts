@@ -11,7 +11,8 @@ export const HE_EXACT: Record<string, string> = {
   Treatments: "טיפולים",
   Customer: "לקוחות",
   "Choose who to sign in as": "בחרו מי נכנס",
-  "Demo: pick a role, then a person. No password needed.": "דמו: בחרו תפקיד ואז אדם. אין צורך בסיסמה.",
+  "Demo: pick a role, then a person. No password needed.":
+    "דמו: בחרו תפקיד ואז אדם. אין צורך בסיסמה.",
   Therapist: "מטפלות",
   Admin: "ניהול",
   Manager: "מנהלת",
@@ -672,6 +673,17 @@ export const HE_EXACT: Record<string, string> = {
     "אפשר ליצור איתי קשר בנושא. התשובות משמשות רק להכנת רשימת המחירים והבנייה שלכם.",
   "Send me my price": "שלחו לי את המחיר",
   "Send me my prices": "שלחו לי את המחיר",
+  "Send my answers": "שליחת התשובות",
+  "Your set-up form · step": "טופס ההגדרה שלכם · שלב",
+  "About ten minutes. Your answers are saved on this device as you go.":
+    "כעשר דקות. התשובות נשמרות במכשיר הזה תוך כדי מילוי.",
+  "We write to you here about your build.": "לכאן נכתוב לכם על הבנייה.",
+  "Tick everything you would like.": "סמנו כל מה שתרצו.",
+  "Thank you. We have your answers.": "תודה. קיבלנו את התשובות שלכם.",
+  "There is nothing more for you to do right now. We will email you about your build.":
+    "אין צורך לעשות שום דבר נוסף כרגע. נשלח לכם מייל לגבי הבנייה.",
+  "Back to the live demo": "חזרה לדמו החי",
+  "Your payment — SpaFlow by ELEVEX": "התשלום שלכם · SpaFlow מבית ELEVEX",
   "Check your inbox.": "בדקו את תיבת המייל.",
   "We have sent your prices to": "שלחנו את המחירים שלכם אל",
   ". Choose a package with one tap when you are ready. If it is not there in a few minutes, look in your spam folder.":
