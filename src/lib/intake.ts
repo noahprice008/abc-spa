@@ -194,11 +194,16 @@ export const intakeSchema = z.object({
   language: z.enum(["en", "he", "ar", "ru", "fr", "es"]),
   utm: z.record(z.string(), z.string().max(100)).optional(),
   website: z.string().max(200).optional(),
+  /** The order this set-up form belongs to. With it, n8n adds the answers to the order and sends no price list. */
+  orderRef: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{6,64}$/)
+    .optional(),
 });
 
 export type Intake = z.infer<typeof intakeSchema>;
 
-export type IntakeForm = Required<Omit<Intake, "consent" | "utm" | "website">> & {
+export type IntakeForm = Required<Omit<Intake, "consent" | "utm" | "website" | "orderRef">> & {
   consent: boolean;
 };
 

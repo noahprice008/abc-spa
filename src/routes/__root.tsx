@@ -166,7 +166,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 /** Pages that are a clean sales funnel: no demo strip and no chat bubble. */
-const FUNNEL_PAGES = ["/", "/he", "/start", "/choose"];
+const FUNNEL_PAGES = ["/", "/he", "/start", "/choose", "/paid"];
 
 function ConciergeIfIncluded() {
   const pkg = usePackage();

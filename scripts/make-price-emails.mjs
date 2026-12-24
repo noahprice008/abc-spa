@@ -12,6 +12,9 @@ import {
   OWN_TOOL_HE,
 } from "../pricing/pricing.mjs";
 
+/** Go-live switch. Keep equal to PAYPAL_LIVE in src/lib/checkout.ts, and run this script after changing it. */
+const PAYPAL_LIVE = false;
+
 const HOSTS = { en: "https://spa.elevex.digital", he: "https://spa.il.elevex.digital" };
 const F = "Manrope,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const out = new URL("../public/email/t/", import.meta.url);
@@ -62,7 +65,7 @@ const shell = (
 <tr><td style="padding:18px 8px 0 8px;font-family:${F};font-size:12px;line-height:1.6;color:#7a879c;text-align:center;">${L[lang].footer}</td></tr>
 </table></td></tr></table></body></html>`;
 
-function card(lang, sym, id, [monthly, build], recommended) {
+function card(lang, cur, sym, id, [monthly, build], recommended) {
   const c = (lang === "he" ? PACKAGE_COPY_HE : PACKAGE_COPY)[id];
   const border = recommended ? "2px solid #2563eb" : "1px solid #dbe4f0";
   const btnBg = recommended ? "#2563eb" : "#ffffff";
@@ -80,7 +83,7 @@ function card(lang, sym, id, [monthly, build], recommended) {
 <p style="margin:2px 0 0 0;font-size:14px;color:#52607a;font-family:${F};">${L[lang].build(money(sym, build))}</p>
 <p style="margin:12px 0;font-size:15px;line-height:1.5;color:#0f1b2d;font-family:${F};">${c.line}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 16px 0;">${rows}</table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${btnBg}" style="background:${btnBg};border:2px solid #2563eb;border-radius:10px;"><a href="${HOSTS[lang]}/choose?r=ZZIDZZ&amp;p=${id}" target="_blank" style="display:block;padding:14px 18px;font-family:${F};font-size:16px;font-weight:800;color:${btnFg};text-decoration:none;">${L[lang].choose(c.name)}</a></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${btnBg}" style="background:${btnBg};border:2px solid #2563eb;border-radius:10px;"><a href="${HOSTS[lang]}/choose?r=ZZIDZZ&amp;p=${id}&amp;c=${cur}" target="_blank" style="display:block;padding:14px 18px;font-family:${F};font-size:16px;font-weight:800;color:${btnFg};text-decoration:none;">${L[lang].choose(c.name)}</a></td></tr></table>
 </td></tr></table>`;
 }
 
@@ -105,6 +108,7 @@ const T = {
     confirm:
       "Hi ZZNAMEZZ, thank you. We have recorded your choice and will email you the next steps shortly.",
     optionsNote:
+      (PAYPAL_LIVE ? "You see your order before you pay, securely with PayPal. " : "") +
       INCLUDED +
       " " +
       OWN_TOOL +
@@ -112,10 +116,10 @@ const T = {
     reminderNote: "Not for you? No need to do anything. We will not email again about this.",
     confirmNote:
       "Changed your mind? Reply to this email and tell us. Nothing is final until you confirm the build with us.",
-    briefTitle: "To start, tell us the details",
+    briefTitle: "Next, tell us the details",
     briefBody:
       "This short form tells us about your team, treatments and hours, so we can build around you. It takes about ten minutes and you can save and come back.",
-    briefButton: "Open the build brief",
+    briefButton: "Open the set-up form",
     pre: [
       "Your three packages and prices. Choose one with a single tap.",
       "Your package prices are still open.",
@@ -138,6 +142,7 @@ const T = {
       "ZZNAMEZZ, תזכורת קטנה שרשימת המחירים שלכם עדיין פתוחה. בחרו חבילה בלחיצה, או השיבו עם כל שאלה.",
     confirm: "ZZNAMEZZ, תודה. רשמנו את בחירתכם ונשלח לכם את השלבים הבאים בקרוב.",
     optionsNote:
+      (PAYPAL_LIVE ? "רואים את ההזמנה לפני שמשלמים, בצורה מאובטחת דרך פייפאל. " : "") +
       INCLUDED_HE +
       " " +
       OWN_TOOL_HE +
@@ -146,7 +151,7 @@ const T = {
     confirmNote: "התחרטתם? השיבו למייל וספרו לנו. שום דבר לא סופי עד שתאשרו איתנו את הבנייה.",
     briefTitle: "כדי להתחיל, ספרו לנו את הפרטים",
     briefBody:
-      "הטופס הקצר הזה מספר לנו על הצוות, הטיפולים והשעות שלכם, כדי שנבנה סביבכם. זה לוקח כעשר דקות ואפשר לשמור ולחזור. (הטופס באנגלית.)",
+      "הטופס הקצר הזה מספר לנו על הצוות, הטיפולים והשעות שלכם, כדי שנבנה סביבכם. זה לוקח כעשר דקות ואפשר לשמור ולחזור.",
     briefButton: "פתיחת טופס ההגדרה",
     pre: [
       "שלוש החבילות והמחירים שלכם. בוחרים אחת בלחיצה.",
@@ -161,7 +166,7 @@ const brief = (lang) => {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff;border:1px solid #dbe4f0;border-radius:14px;margin:0 0 14px 0;"><tr><td style="padding:22px;text-align:${L[lang].align};">
 <p style="margin:0;font-size:20px;line-height:1.3;font-weight:800;color:#0f1b2d;font-family:${F};">${t.briefTitle}</p>
 <p style="margin:8px 0 16px 0;font-size:15px;line-height:1.5;color:#52607a;font-family:${F};">${t.briefBody}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#2563eb" style="background:#2563eb;border-radius:10px;"><a href="${HOSTS[lang]}/start" target="_blank" style="display:block;padding:14px 18px;font-family:${F};font-size:16px;font-weight:800;color:#ffffff;text-decoration:none;">${t.briefButton}</a></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#2563eb" style="background:#2563eb;border-radius:10px;"><a href="${HOSTS[lang]}/start?r=ZZIDZZ" target="_blank" style="display:block;padding:14px 18px;font-family:${F};font-size:16px;font-weight:800;color:#ffffff;text-decoration:none;">${t.briefButton}</a></td></tr></table>
 </td></tr></table>`;
 };
 
@@ -171,7 +176,7 @@ for (const lang of ["en", "he"]) {
   const sfx = lang === "he" ? "-he" : "";
   for (const [cur, v] of Object.entries(CURRENCIES)) {
     const cards = ["rise", "climb", "summit"]
-      .map((id) => card(lang, v.symbol, id, v[id], false))
+      .map((id) => card(lang, cur, v.symbol, id, v[id], false))
       .join("");
     const summary = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eaf3ff" style="background:#eaf3ff;border-${lang === "he" ? "right" : "left"}:4px solid #38bdf8;border-radius:10px;margin:0 0 18px 0;"><tr><td style="padding:14px 18px;font-family:${F};font-size:14px;line-height:1.5;color:#0f1b2d;text-align:${L[lang].align};"><strong>${t.summaryTitle}</strong><br>ZZSUMMARYZZ</td></tr></table>`;
     writeFileSync(

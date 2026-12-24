@@ -3,7 +3,8 @@
  * n8n intake workflow and the price-email links use them).
  *
  * This is the ONLY place amounts live. They are baked into the price emails by
- * scripts/make-price-emails.mjs, and are never shown on the website or kept in n8n.
+ * scripts/make-price-emails.mjs and shown on the private order page (/choose), which opens only from that
+ * email. The n8n workflow "ELEVEX Checkout: PayPal (shared)" charges from its own copy: change both together.
  * Each pair is [monthly plan, build fee]. The build fee is set by hand ($299 / $399 / $499) and includes the first month. The other currencies are converted from USD and rounded to end in 9; ILS fees are set by hand (999, 1499, 1999). The monthly plan starts from month two.
  * Upgrade build fees are quoted per client, so they are not listed here.
  * USD is the master price list. The other currencies are rounded up from it.

@@ -1,3 +1,4 @@
+import { PAYPAL_LIVE } from "@/lib/checkout";
 /**
  * Everything the sales funnel says, in English (international site) and Hebrew (Israeli site).
  * The international site never mentions languages. The Israeli site does, because guests and
@@ -282,7 +283,7 @@ const en: FunnelCopy = {
       },
       {
         q: "What happens after I tell you about my spa?",
-        a: "You get an email with your prices and three plans. Choose one with a single tap. If you have a question, just reply to that email and it goes straight to our team.",
+        a: `You get an email with your prices and three plans. Choose one with a single tap.${PAYPAL_LIVE ? " You see your order, pay securely with PayPal, and tell us about your team and treatments. Then we build." : ""} If you have a question, just reply to that email and it goes straight to our team.`,
       },
     ],
   },
@@ -550,15 +551,14 @@ const he: FunnelCopy = {
       },
       {
         q: "מה קורה אחרי שסיפרתי לכם על הספא?",
-        a: "אתם מקבלים מייל עם המחירים ושלוש חבילות. בוחרים אחת בלחיצה. אם יש שאלה, פשוט משיבים למייל והיא מגיעה ישר לצוות שלנו.",
+        a: `אתם מקבלים מייל עם המחירים ושלוש חבילות. בוחרים אחת בלחיצה.${PAYPAL_LIVE ? " רואים את ההזמנה, משלמים בצורה מאובטחת בפייפאל ומספרים לנו על הצוות והטיפולים. ואז אנחנו בונים." : ""} אם יש שאלה, פשוט משיבים למייל והיא מגיעה ישר לצוות שלנו.`,
       },
     ],
   },
   prices: {
     badge: "חינם, בלי התחייבות",
     title: "קבל את ההטבה במייל",
-    intro:
-      "ספרו לנו קצת על הספא.",
+    intro: "ספרו לנו קצת על הספא.",
     ticks: ["לוקח בערך דקה", "מחירים בשקלים", "אחסון, עדכוני אבטחה, תחזוקה ותמיכה כלולים"],
   },
   form: {
