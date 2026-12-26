@@ -1,6 +1,6 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { usePackage } from "@/lib/package-preview";
-import { ArrowRight, Globe, LogOut, Menu, User as UserIcon } from "lucide-react";
+import { Globe, LogOut, Menu, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,7 +19,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { LogoMark, ProductMark } from "@/components/spa/Logo";
+import { LogoMark, ProductLogo } from "@/components/spa/Logo";
 import { SPA_NAME } from "@/lib/brand";
 import { currentUser, store, useSpaStore } from "@/lib/spa-store";
 import { guideCopy } from "@/lib/demo-guide-copy";
@@ -52,33 +52,41 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
 
   return (
     <header className="sticky top-[var(--banner-h,0px)] z-40 border-b border-[color:var(--gold)]/20 bg-background/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div
+        className={`mx-auto flex h-16 items-center justify-between gap-3 px-4 sm:px-6 ${landing ? "max-w-6xl" : "max-w-7xl lg:px-8"}`}
+      >
         <Link
           to={home}
           onClick={(e) => {
             // Already on the home page: the logo means "back to the very top", not "reload this page".
             if (window.location.pathname === home || window.location.pathname === home + "/") {
               e.preventDefault();
-              window.history.replaceState(null, "", window.location.pathname + window.location.search);
+              window.history.replaceState(
+                null,
+                "",
+                window.location.pathname + window.location.search,
+              );
               window.scrollTo({ top: 0, behavior: "smooth" });
             }
           }}
-          className="flex min-w-0 items-center gap-2"
+          className="flex min-h-11 min-w-0 items-center gap-2"
           aria-label={`${landing ? c.header.name : SPA_NAME}, home`}
         >
           {landing ? (
-            <ProductMark className="h-10 w-10 shrink-0" />
+            <ProductLogo by={c.header.tagline} />
           ) : (
-            <LogoMark className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
+            <>
+              <LogoMark className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
+              <div className="leading-tight">
+                <div className="whitespace-nowrap text-base font-semibold min-[400px]:text-lg sm:text-xl">
+                  {SPA_NAME}
+                </div>
+                <div className="hidden text-xs font-medium text-[color:var(--gold)] sm:block">
+                  {t("brand.tagline")}
+                </div>
+              </div>
+            </>
           )}
-          <div className="leading-tight">
-            <div className="whitespace-nowrap font-serif text-base tracking-[0.02em] min-[400px]:text-lg sm:text-xl">
-              {landing ? c.header.name : SPA_NAME}
-            </div>
-            <div className="hidden text-[10px] font-medium uppercase tracking-[0.24em] text-[color:var(--gold)] sm:block">
-              {landing ? c.header.tagline : t("brand.tagline")}
-            </div>
-          </div>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
@@ -87,7 +95,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                 <a
                   key={n.id}
                   href={anchor(n.id)}
-                  className="rounded-full px-3.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  className="inline-flex min-h-11 items-center rounded-full px-3.5 text-base text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
                   {n.label}
                 </a>
@@ -112,10 +120,12 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {landing ? (
             <>
-              <Button asChild className="hidden rounded-full sm:inline-flex">
+              <Button
+                asChild
+                className="hidden h-11 rounded-xl px-5 text-base font-semibold sm:inline-flex"
+              >
                 <a href={anchor("prices")} onClick={() => track("intake_cta", { from: "header" })}>
                   {c.header.prices}
-                  <ArrowRight className="ms-1.5 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </a>
               </Button>
             </>
@@ -143,7 +153,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                         onClick={() => setLocale(l.code)}
                         className={l.code === locale ? "font-medium text-[color:var(--gold)]" : ""}
                       >
-                        <span className="mr-2 text-[10px] uppercase tracking-widest text-muted-foreground">
+                        <span className="me-2 text-[10px] uppercase tracking-widest text-muted-foreground">
                           {l.code}
                         </span>
                         {l.native}
@@ -156,14 +166,16 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm" className="rounded-full">
-                      <UserIcon className="mr-2 h-4 w-4" />
+                      <UserIcon className="me-2 h-4 w-4" />
                       {user.full_name.split(" ")[0]}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel>
                       <div className="text-sm font-medium">{user.full_name}</div>
-                      <div className="text-xs text-muted-foreground">{guideCopy(locale).roles[user.role]}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {guideCopy(locale).roles[user.role]}
+                      </div>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -181,9 +193,11 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                       {t("auth.myPortal")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      onClick={() => router.navigate({ to: "/signin", search: { role: user.role } })}
+                      onClick={() =>
+                        router.navigate({ to: "/signin", search: { role: user.role } })
+                      }
                     >
-                      <UserIcon className="mr-2 h-4 w-4" /> {t("auth.switchUser")}
+                      <UserIcon className="me-2 h-4 w-4" /> {t("auth.switchUser")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => {
@@ -191,7 +205,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                         router.navigate({ to: "/signin", search: { role: user.role } });
                       }}
                     >
-                      <LogOut className="mr-2 h-4 w-4" /> {t("auth.signOut")}
+                      <LogOut className="me-2 h-4 w-4" /> {t("auth.signOut")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -221,7 +235,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
               </Button>
             </SheetTrigger>
             <SheetContent side={c.dir === "rtl" ? "left" : "right"} className="w-[85vw] max-w-sm">
-              <SheetHeader className="text-left">
+              <SheetHeader className="text-start sm:text-start">
                 <SheetTitle className="font-serif text-2xl">
                   {landing ? c.header.name : SPA_NAME}
                 </SheetTitle>
@@ -254,14 +268,35 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
               </div>
               <div className="mt-6 flex flex-col gap-3">
                 <SheetClose asChild>
+                  <Button asChild size="lg" className="h-12 rounded-2xl text-base">
+                    <Link
+                      to={home}
+                      hash="prices"
+                      onClick={() => track("intake_cta", { from: "menu" })}
+                    >
+                      {c.header.prices}
+                    </Link>
+                  </Button>
+                </SheetClose>
+                <SheetClose asChild>
                   {landing ? (
-                    <Button asChild size="lg" className="rounded-full">
+                    <Button
+                      asChild
+                      size="lg"
+                      variant="outline"
+                      className="h-12 rounded-2xl text-base"
+                    >
                       <a href={anchor("try")} onClick={() => track("demo_cta", { from: "menu" })}>
                         {c.header.demo}
                       </a>
                     </Button>
                   ) : (
-                    <Button asChild size="lg" className="rounded-full">
+                    <Button
+                      asChild
+                      size="lg"
+                      variant="outline"
+                      className="h-12 rounded-2xl text-base"
+                    >
                       <Link
                         to={home}
                         hash="try"
@@ -271,17 +306,6 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                       </Link>
                     </Button>
                   )}
-                </SheetClose>
-                <SheetClose asChild>
-                  <Button asChild size="lg" variant="outline" className="rounded-full">
-                    <Link
-                      to={home}
-                      hash="prices"
-                      onClick={() => track("intake_cta", { from: "menu" })}
-                    >
-                      {c.header.prices}
-                    </Link>
-                  </Button>
                 </SheetClose>
               </div>
             </SheetContent>

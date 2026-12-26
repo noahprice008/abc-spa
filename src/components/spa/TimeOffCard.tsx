@@ -68,7 +68,7 @@ export function TimeOffCard({ therapistId }: { therapistId: string }) {
           >
             <span>
               {fmt(t.start_date)} – {fmt(t.end_date)}
-              {t.reason ? <span className="ml-2 text-muted-foreground">{t.reason}</span> : null}
+              {t.reason ? <span className="ms-2 text-muted-foreground">{t.reason}</span> : null}
             </span>
             <button
               aria-label="Remove time off"

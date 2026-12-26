@@ -178,13 +178,13 @@ function AvailabilityGrid({ user }: { user: User }) {
 
   return (
     <Card className="border-border/60 shadow-none">
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
         <CardTitle className="font-serif text-2xl">Weekly availability</CardTitle>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, -7))}>
             ‹ Prev
           </Button>
-          <div className="text-sm text-muted-foreground">
+          <div className="whitespace-nowrap text-sm text-muted-foreground">
             {format(weekStart, "MMM d")} – {format(addDays(weekStart, 6), "MMM d")}
           </div>
           <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, 7))}>
@@ -234,18 +234,18 @@ function AvailabilityGrid({ user }: { user: User }) {
           >
             Use my usual week
           </Button>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             {confirmed ? (
               <Badge
                 variant="default"
-                className="bg-[color:var(--gold)] text-[color:var(--accent-foreground)]"
+                className="bg-available text-white"
               >
                 Week confirmed
               </Badge>
             ) : (
               <Button
                 size="sm"
-                className="rounded-full bg-[color:var(--gold)] text-[color:var(--accent-foreground)] hover:opacity-90"
+                className="rounded-full bg-primary text-primary-foreground hover:brightness-110"
                 onClick={() => {
                   store.confirmWeek(user.id, weekStartStr);
                   toast.success("Availability confirmed for the week");
@@ -263,7 +263,7 @@ function AvailabilityGrid({ user }: { user: User }) {
           </span>
           ) by end of this week.
           {anyLocked && (
-            <span className="ml-1 text-destructive">
+            <span className="ms-1 text-destructive">
               · Some days are locked by management and cannot be edited.
             </span>
           )}
@@ -272,7 +272,7 @@ function AvailabilityGrid({ user }: { user: User }) {
           <table className="w-full min-w-[640px] border-separate border-spacing-1">
             <thead>
               <tr>
-                <th className="text-left text-xs font-medium text-muted-foreground"></th>
+                <th className="text-start text-xs font-medium text-muted-foreground"></th>
                 {days.map((d, i) => (
                   <th
                     key={d.toISOString()}
@@ -295,7 +295,7 @@ function AvailabilityGrid({ user }: { user: User }) {
             <tbody>
               {HOUR_SLOTS.map((h) => (
                 <tr key={h}>
-                  <td className="pr-2 text-right text-xs text-muted-foreground">{formatHour(h)}</td>
+                  <td className="pe-2 text-end text-xs text-muted-foreground">{formatHour(h)}</td>
                   {days.map((d, i) => {
                     const ds = format(d, "yyyy-MM-dd");
                     const on = isOn(ds, h);
@@ -358,7 +358,7 @@ function ScheduleView({ user }: { user: User }) {
               <div>
                 <div className="font-serif text-lg">{t?.title}</div>
                 <div className="text-xs text-muted-foreground">
-                  <CalendarDays className="mr-1 inline h-3 w-3" /> {b.date} ·{" "}
+                  <CalendarDays className="me-1 inline h-3 w-3" /> {b.date} ·{" "}
                   {formatRange(b.hour_slot, bookingSlots(state, b), bookingMinutes(state, b))} ·{" "}
                   {c?.full_name}
                 </div>

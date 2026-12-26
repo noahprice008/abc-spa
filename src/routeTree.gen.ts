@@ -13,6 +13,7 @@ import { Route as TreatmentsRouteImport } from './routes/treatments'
 import { Route as TherapistRouteImport } from './routes/therapist'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as SigninRouteImport } from './routes/signin'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PaidRouteImport } from './routes/paid'
 import { Route as HeRouteImport } from './routes/he'
 import { Route as CustomerRouteImport } from './routes/customer'
@@ -42,6 +43,11 @@ const StartRoute = StartRouteImport.update({
 const SigninRoute = SigninRouteImport.update({
   id: '/signin',
   path: '/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PaidRoute = PaidRouteImport.update({
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/customer': typeof CustomerRoute
   '/he': typeof HeRoute
   '/paid': typeof PaidRoute
+  '/privacy': typeof PrivacyRoute
   '/signin': typeof SigninRoute
   '/start': typeof StartRoute
   '/therapist': typeof TherapistRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/customer': typeof CustomerRoute
   '/he': typeof HeRoute
   '/paid': typeof PaidRoute
+  '/privacy': typeof PrivacyRoute
   '/signin': typeof SigninRoute
   '/start': typeof StartRoute
   '/therapist': typeof TherapistRoute
@@ -135,6 +143,7 @@ export interface FileRoutesById {
   '/customer': typeof CustomerRoute
   '/he': typeof HeRoute
   '/paid': typeof PaidRoute
+  '/privacy': typeof PrivacyRoute
   '/signin': typeof SigninRoute
   '/start': typeof StartRoute
   '/therapist': typeof TherapistRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/customer'
     | '/he'
     | '/paid'
+    | '/privacy'
     | '/signin'
     | '/start'
     | '/therapist'
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/customer'
     | '/he'
     | '/paid'
+    | '/privacy'
     | '/signin'
     | '/start'
     | '/therapist'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/customer'
     | '/he'
     | '/paid'
+    | '/privacy'
     | '/signin'
     | '/start'
     | '/therapist'
@@ -202,6 +214,7 @@ export interface RootRouteChildren {
   CustomerRoute: typeof CustomerRoute
   HeRoute: typeof HeRoute
   PaidRoute: typeof PaidRoute
+  PrivacyRoute: typeof PrivacyRoute
   SigninRoute: typeof SigninRoute
   StartRoute: typeof StartRoute
   TherapistRoute: typeof TherapistRoute
@@ -240,6 +253,13 @@ declare module '@tanstack/react-router' {
       path: '/signin'
       fullPath: '/signin'
       preLoaderRoute: typeof SigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/paid': {
@@ -322,6 +342,7 @@ const rootRouteChildren: RootRouteChildren = {
   CustomerRoute: CustomerRoute,
   HeRoute: HeRoute,
   PaidRoute: PaidRoute,
+  PrivacyRoute: PrivacyRoute,
   SigninRoute: SigninRoute,
   StartRoute: StartRoute,
   TherapistRoute: TherapistRoute,

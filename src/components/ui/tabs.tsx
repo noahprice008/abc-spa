@@ -1,9 +1,14 @@
 import * as React from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const Tabs = TabsPrimitive.Root;
+/** Radix lays tabs out left to right unless told otherwise, so pass on the direction of the page. */
+function Tabs(props: React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>) {
+  const { dir } = useI18n();
+  return <TabsPrimitive.Root dir={dir} {...props} />;
+}
 
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,

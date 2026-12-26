@@ -21,6 +21,8 @@ import { DemoBanner } from "@/components/spa/DemoBanner";
 import { DemoPriceNudge } from "@/components/spa/DemoPriceNudge";
 import { usePackage } from "@/lib/package-preview";
 import { captureAttribution } from "@/lib/tracking";
+import { ConsentBanner } from "@/components/spa/ConsentBanner";
+import { FUNNEL } from "@/lib/funnel-copy";
 import { PRODUCT_NAME, SITE_URL } from "@/lib/brand";
 
 function NotFoundComponent() {
@@ -89,7 +91,10 @@ function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () 
 
 /** One GA4 stream for both sites (spa.elevex.digital and spa.il.elevex.digital). */
 const GA_ID = "G-1ZNZGQ6EPT";
-const GA_INIT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{analytics_storage:'granted'});gtag('js',new Date());gtag('config','${GA_ID}');`;
+/** Europe and the UK choose first; everywhere else visits are counted by default (same as consult). */
+const GA_INIT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}var _c='',_z='';try{_c=localStorage.getItem('elevex-consent')||''}catch(e){}try{_z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var _eu=_z.indexOf('Europe/')===0||_z.indexOf('Atlantic/')===0;window.__consentFirst=_eu;var _v=(_c==='granted'||(_c!=='denied'&&!_eu))?'granted':'denied';gtag('consent','default',{analytics_storage:_v,ad_storage:_v,ad_user_data:_v,ad_personalization:_v});gtag('js',new Date());gtag('config','${GA_ID}');`;
+
+const metaFor = (market: "il" | "intl") => FUNNEL[market === "il" ? "he" : "en"].meta;
 
 const SITE_TITLE = `${PRODUCT_NAME} by ELEVEX | Scheduling and Booking. Built for Spas`;
 const SITE_DESCRIPTION =
@@ -99,6 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   beforeLoad: () => ({ siteMarket: getSiteMarket() }),
   head: ({ match }) => ({
     meta: [
+      // Shared links show the language of the site they came from.
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: SITE_TITLE },
@@ -107,23 +113,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "application-name", content: PRODUCT_NAME },
       { name: "apple-mobile-web-app-title", content: PRODUCT_NAME },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "theme-color", content: "#22494E" },
+      { name: "theme-color", content: "#0A63BC" },
       { property: "og:site_name", content: PRODUCT_NAME },
       { property: "og:title", content: SITE_TITLE },
       { property: "og:description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
       {
         property: "og:image",
-        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg?v=2`,
+        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg?v=3`,
       },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: SITE_TITLE },
-      { name: "twitter:description", content: SITE_DESCRIPTION },
+      { name: "twitter:title", content: metaFor(match.context.siteMarket).title },
+      {
+        name: "twitter:description",
+        content: metaFor(match.context.siteMarket).description,
+      },
       {
         name: "twitter:image",
-        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg?v=2`,
+        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg?v=3`,
       },
     ],
     scripts: [
@@ -132,16 +141,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon-32.png", type: "image/png", sizes: "32x32" },
-      { rel: "icon", href: "/favicon.ico", sizes: "any" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "icon", href: "/favicon.svg?v=2", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon-32.png?v=2", type: "image/png", sizes: "32x32" },
+      { rel: "icon", href: "/favicon.ico?v=2", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2", sizes: "180x180" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Heebo:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&family=Noto+Sans+Arabic:wght@400;500;600&display=swap",
+        rel: "preload",
+        href: `/fonts/rubik-${match.context.siteMarket === "il" ? "hebrew" : "latin"}.woff2`,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
     ],
   }),
@@ -166,7 +176,7 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 /** Pages that are a clean sales funnel: no demo strip and no chat bubble. */
-const FUNNEL_PAGES = ["/", "/he", "/start", "/choose", "/paid"];
+const FUNNEL_PAGES = ["/", "/he", "/start", "/choose", "/paid", "/privacy"];
 
 function ConciergeIfIncluded() {
   const pkg = usePackage();
@@ -219,6 +229,7 @@ function RootComponent() {
         <BannerOutsideFunnel />
         <Outlet />
         <NudgeOutsideFunnel />
+        <ConsentBanner />
         <TopOnArrival />
         <ConciergeIfIncluded />
         <Toaster />

@@ -67,7 +67,7 @@ function dates(lc: DemoLocale, s: string): string {
   let out = s;
   out = out.replace(/\bToday, /g, r.today);
   out = out.replace(
-    new RegExp(`${monthLongRe} (\\d{1,2})(?:st|nd|rd|th)?(?:, (\\d{4}))?`, "g"),
+    new RegExp(`${monthLongRe} (\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:, (\\d{4}))?`, "g"),
     (_m, mo: string, d: string, y?: string) =>
       fill(y ? r.dateWithYear : r.dateNoYear, {
         d,

@@ -70,7 +70,7 @@ function dates(s: string): string {
   out = out.replace(/\bToday, /g, "היום, ");
   // "Saturday, December 19th, 2026" / "December 23rd" / "Saturday, December 19"
   out = out.replace(
-    new RegExp(`${monthLongRe} (\\d{1,2})(?:st|nd|rd|th)?(?:, (\\d{4}))?`, "g"),
+    new RegExp(`${monthLongRe} (\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:, (\\d{4}))?`, "g"),
     (_m, mo: string, d: string, y?: string) => `${d} ב${MONTHS_LONG[mo]}${y ? ` ${y}` : ""}`,
   );
   // "December 2026"

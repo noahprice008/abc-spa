@@ -198,5 +198,5 @@ export const TOUR_DEVICE_SIZE: Record<TourDevice, { width: number; height: numbe
 
 export const tourImage = (id: string, lang: "en" | "he" = "en", device: TourDevice = "tablet") => {
   const base = device === "phone" ? "/tour/phone" : device === "tablet" ? "/tour/tablet" : "/tour";
-  return lang === "he" ? `${base}/he/${id}.webp` : `${base}/${id}.webp`;
+  return lang === "he" ? `${base}/he/${id}.webp?v=2` : `${base}/${id}.webp?v=2`;
 };

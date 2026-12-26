@@ -136,7 +136,7 @@ function AuthGate() {
                       className="w-full justify-start"
                       onClick={() => store.signIn(u.id)}
                     >
-                      <UserIcon className="mr-2 h-4 w-4 shrink-0" />
+                      <UserIcon className="me-2 h-4 w-4 shrink-0" />
                       <span className="truncate">
                         {u.full_name} <span className="text-muted-foreground">· {u.email}</span>
                       </span>
@@ -274,7 +274,7 @@ function BookingWizard({ user }: { user: User }) {
                         setStep(2);
                       }}
                       className={cn(
-                        "rounded-xl border p-5 text-left transition hover:border-primary hover:bg-secondary/60",
+                        "rounded-xl border p-5 text-start transition hover:border-primary hover:bg-secondary/60",
                         treatmentId === t.id
                           ? "border-primary bg-secondary/60"
                           : "border-border/60",
@@ -284,7 +284,7 @@ function BookingWizard({ user }: { user: User }) {
                       <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
                       <div className="mt-3 flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">
-                          <Clock className="mr-1 inline h-3.5 w-3.5" />
+                          <Clock className="me-1 inline h-3.5 w-3.5" />
                           {t.duration_minutes} min
                         </span>
                         <span className="font-serif text-[color:var(--gold)]">
@@ -386,7 +386,7 @@ function BookingWizard({ user }: { user: User }) {
                       setStep(5);
                     }}
                     className={cn(
-                      "w-full rounded-lg border p-4 text-left transition",
+                      "w-full rounded-lg border p-4 text-start transition",
                       therapistId === null
                         ? "border-primary bg-secondary/60"
                         : "border-border/60 hover:border-primary",
@@ -409,7 +409,7 @@ function BookingWizard({ user }: { user: User }) {
                         setStep(5);
                       }}
                       className={cn(
-                        "w-full rounded-lg border p-4 text-left transition",
+                        "w-full rounded-lg border p-4 text-start transition",
                         therapistId === t.id
                           ? "border-primary bg-secondary/60"
                           : "border-border/60 hover:border-primary",
@@ -680,7 +680,7 @@ function BookingRow({
       <div className="min-w-0">
         <div className="font-serif text-lg">{t?.title}</div>
         <div className="text-xs text-muted-foreground">
-          <CalendarDays className="mr-1 inline h-3 w-3" />
+          <CalendarDays className="me-1 inline h-3 w-3" />
           {b.date} · {formatRange(b.hour_slot, bookingSlots(state, b))} · with {th?.full_name}
         </div>
       </div>
@@ -705,7 +705,7 @@ function BookingRow({
         {canMove && <RescheduleDialog booking={b} open={moving} onOpenChange={setMoving} />}
         {onCancel && (
           <Button size="sm" variant="ghost" onClick={onCancel}>
-            <X className="mr-1 h-3 w-3" />
+            <X className="me-1 h-3 w-3" />
             Cancel
           </Button>
         )}

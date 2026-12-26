@@ -117,7 +117,7 @@ export function CheckoutDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
       <DialogContent className="max-w-md gap-0 overflow-hidden p-0">
-        <DialogHeader className="border-b border-border bg-secondary/40 p-6 text-left">
+        <DialogHeader className="border-b border-border bg-secondary/40 p-6 text-start">
           <DialogTitle className="font-serif text-2xl">Pay {money(amount)}</DialogTitle>
           <DialogDescription>{title}</DialogDescription>
         </DialogHeader>
@@ -242,10 +242,10 @@ export function CheckoutDialog({
                         value={card.number}
                         onChange={(e) => setCard({ ...card, number: groups(e.target.value) })}
                         autoComplete="cc-number"
-                        className="pr-10"
+                        className="pe-10"
                       />
                       <CreditCard
-                        className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                        className="absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                         aria-hidden="true"
                       />
                     </div>
@@ -292,12 +292,12 @@ export function CheckoutDialog({
                   >
                     {busy ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />{" "}
+                        <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />{" "}
                         Processing
                       </>
                     ) : (
                       <>
-                        <Lock className="mr-2 h-4 w-4" aria-hidden="true" /> Pay {money(amount)}
+                        <Lock className="me-2 h-4 w-4" aria-hidden="true" /> Pay {money(amount)}
                       </>
                     )}
                   </Button>

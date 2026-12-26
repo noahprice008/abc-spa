@@ -313,13 +313,13 @@ function MasterCalendar() {
 
   return (
     <Card className="border-border/60 shadow-none">
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
         <CardTitle className="font-serif text-2xl">Master booking calendar</CardTitle>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, -7))}>
             ‹ Prev
           </Button>
-          <div className="text-sm text-muted-foreground">
+          <div className="whitespace-nowrap text-sm text-muted-foreground">
             {format(weekStart, "MMM d")} – {format(addDays(weekStart, 6), "MMM d")}
           </div>
           <Button variant="outline" size="sm" onClick={() => setWeekStart(addDays(weekStart, 7))}>
@@ -343,7 +343,7 @@ function MasterCalendar() {
           <tbody>
             {HOUR_SLOTS.map((h) => (
               <tr key={h}>
-                <td className="pr-2 text-right text-xs text-muted-foreground">{formatHour(h)}</td>
+                <td className="pe-2 text-end text-xs text-muted-foreground">{formatHour(h)}</td>
                 {days.map((d) => {
                   const ds = format(d, "yyyy-MM-dd");
                   const cellBookings = state.bookings.filter(
@@ -425,7 +425,7 @@ function MasterCalendar() {
                                   </SelectContent>
                                 </Select>
                                 <button
-                                  className="ml-1 text-muted-foreground hover:text-destructive"
+                                  className="ms-1 text-muted-foreground hover:text-destructive"
                                   onClick={() => {
                                     store.cancelBooking(b.id);
                                     toast.success("Cancelled");
@@ -576,7 +576,7 @@ function TherapistManagement() {
               toast.success("Therapist added");
             }}
           >
-            <Plus className="mr-2 h-4 w-4" /> Add therapist
+            <Plus className="me-2 h-4 w-4" /> Add therapist
           </Button>
         </CardContent>
       </Card>
@@ -772,7 +772,7 @@ function NewBooking() {
               setTherapistId("");
             }}
           >
-            <Plus className="mr-2 h-4 w-4" /> Create booking
+            <Plus className="me-2 h-4 w-4" /> Create booking
           </Button>
         </div>
       </CardContent>
@@ -870,10 +870,10 @@ function TreatmentManagement() {
               toast.success("Treatment added");
             }}
           >
-            <Plus className="mr-2 h-4 w-4" /> Add
+            <Plus className="me-2 h-4 w-4" /> Add
           </Button>
           <div className="pt-2 text-xs text-muted-foreground">
-            <CheckCircle2 className="mr-1 inline h-3 w-3" /> Changes save instantly
+            <CheckCircle2 className="me-1 inline h-3 w-3" /> Changes save instantly
           </div>
         </CardContent>
       </Card>
@@ -917,7 +917,7 @@ function LocksManagement() {
                       {active && (
                         <Badge
                           variant="default"
-                          className="bg-[color:var(--gold)] text-[color:var(--accent-foreground)]"
+                          className="bg-primary text-primary-foreground"
                         >
                           Active
                         </Badge>
@@ -984,7 +984,7 @@ function LocksManagement() {
               toast.success("Period locked");
             }}
           >
-            <Lock className="mr-2 h-4 w-4" /> Lock period
+            <Lock className="me-2 h-4 w-4" /> Lock period
           </Button>
         </CardContent>
       </Card>

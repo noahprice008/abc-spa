@@ -87,7 +87,7 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
       <div>
         <Label
           htmlFor="cf-name"
-          className="text-xs uppercase tracking-[0.2em] text-muted-foreground"
+          className="text-base"
         >
           {t("form.name")}
         </Label>
@@ -96,13 +96,13 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
           maxLength={100}
-          className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0"
+          className="mt-1 h-11 rounded-xl bg-background px-3.5 text-base md:text-base"
         />
       </div>
       <div>
         <Label
           htmlFor="cf-email"
-          className="text-xs uppercase tracking-[0.2em] text-muted-foreground"
+          className="text-base"
         >
           {t("form.email")}
         </Label>
@@ -113,13 +113,13 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
           value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}
           maxLength={255}
-          className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0"
+          className="mt-1 h-11 rounded-xl bg-background px-3.5 text-base md:text-base"
         />
       </div>
       <div className={simple ? "hidden" : "sm:col-span-2"}>
         <Label
           htmlFor="cf-phone"
-          className="text-xs uppercase tracking-[0.2em] text-muted-foreground"
+          className="text-base"
         >
           {t("form.phone")}
         </Label>
@@ -128,13 +128,13 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
           value={form.phone}
           onChange={(e) => setForm({ ...form, phone: e.target.value })}
           maxLength={40}
-          className="mt-1 h-11 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0"
+          className="mt-1 h-11 rounded-xl bg-background px-3.5 text-base md:text-base"
         />
       </div>
       <div className="sm:col-span-2">
         <Label
           htmlFor="cf-msg"
-          className="text-xs uppercase tracking-[0.2em] text-muted-foreground"
+          className="text-base"
         >
           {t("form.message")}
         </Label>
@@ -144,7 +144,7 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
           maxLength={1000}
-          className="mt-1 rounded-none border-0 border-b border-border/70 bg-transparent px-0 focus-visible:border-[color:var(--gold)] focus-visible:ring-0"
+          className="mt-1 rounded-xl bg-background px-3.5 text-base md:text-base"
         />
       </div>
       <div className="sm:col-span-2">
@@ -152,11 +152,11 @@ export function ContactForm({ simple = false }: { simple?: boolean }) {
           onClick={submit}
           disabled={submitting}
           size="lg"
-          className="rounded-full px-8 tracking-[0.15em] uppercase text-xs"
+          className="h-12 rounded-2xl px-7 text-base font-semibold"
         >
           {t("form.send")}
         </Button>
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="mt-2 text-[0.95rem] text-muted-foreground">
           {simple
             ? fc.note
             : "Demo: messages here aren't sent anywhere. To talk about a site like this, visit elevex.digital."}

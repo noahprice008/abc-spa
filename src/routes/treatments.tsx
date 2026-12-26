@@ -59,7 +59,7 @@ function TreatmentsPage() {
                 </div>
                 <Button asChild className="mt-4 rounded-full">
                   <Link to="/customer" search={{ treatment: t.id } as never}>
-                    Book <ArrowRight className="ml-2 h-4 w-4" />
+                    Book <ArrowRight className="ms-2 h-4 w-4" />
                   </Link>
                 </Button>
               </CardContent>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, Loader2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { COUNTRIES, currencyForCountry, emptyIntake } from "@/lib/intake";
@@ -20,11 +20,14 @@ const WISH_IDS = [
 
 type Status = "editing" | "sending" | "sent";
 
+type FieldId = "name" | "email" | "country";
+
 /**
- * The short way to get prices: four fields and one tap. The long order form stays for after
+ * The short way to get prices: a few fields and one tap. The long order form stays for after
  * a plan is chosen. This sends the same intake to the same workflow, with the rest left blank.
+ * Pressing the button is the request to be emailed, and the line under it says what is sent.
  */
-export function PriceRequest({ framed = false }: { framed?: boolean }) {
+export function PriceRequest() {
   const c = useCopy().form;
   const lang = useFunnelLang();
   const [form, setForm] = useState({
@@ -34,10 +37,11 @@ export function PriceRequest({ framed = false }: { framed?: boolean }) {
     country: lang === "he" ? "IL" : "",
   });
   const [wishes, setWishes] = useState<string[]>([]);
-  const [consent, setConsent] = useState(false);
+  const [more, setMore] = useState(false);
   const [trap, setTrap] = useState(false);
   const [status, setStatus] = useState<Status>("editing");
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<FieldId, string>>>({});
+  const [sendError, setSendError] = useState("");
   const doneRef = useRef<HTMLDivElement>(null);
 
   // The form is taller than the thank-you card, so the page jumps down when it swaps.
@@ -50,11 +54,20 @@ export function PriceRequest({ framed = false }: { framed?: boolean }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim()) return setError(c.errName);
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setError(c.errEmail);
-    if (lang !== "he" && !form.country) return setError(c.errCountry);
-    if (!consent) return setError(c.errConsent);
-    setError("");
+    const found: Partial<Record<FieldId, string>> = {};
+    if (!form.name.trim()) found.name = c.errName;
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) found.email = c.errEmail;
+    if (lang !== "he" && !form.country) found.country = c.errCountry;
+    setErrors(found);
+    setSendError("");
+    const first = (["name", "email", "country"] as const).find((f) => found[f]);
+    if (first) {
+      // Take the visitor to the box that needs them, with the message right beside it.
+      const el = document.getElementById(`pr-${first}`);
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     setStatus("sending");
     try {
       const res = await fetch("/api/intake", {
@@ -81,31 +94,51 @@ export function PriceRequest({ framed = false }: { framed?: boolean }) {
       setStatus("sent");
     } catch {
       setStatus("editing");
-      setError(c.errSend);
+      setSendError(c.errSend);
     }
   };
 
+  const card =
+    "rounded-3xl bg-card p-5 text-foreground shadow-[0_24px_60px_-20px_rgba(4,20,50,0.6)] sm:p-7";
+
   if (status === "sent") {
     return (
-      <div
-        ref={doneRef}
-        role="status"
-        className={cn("scroll-mt-24 p-8 text-center", !framed && "rounded-2xl border border-border bg-card shadow-[var(--shadow-luxe)]")}
-      >
-        <CheckCircle2 className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
-        <h3 className="mt-4 text-3xl">{c.doneTitle}</h3>
-        <p className="mx-auto mt-3 max-w-sm leading-relaxed text-muted-foreground">{c.doneBody}</p>
+      <div ref={doneRef} role="status" className={cn(card, "py-10 text-center")}>
+        <CheckCircle2 className="mx-auto h-12 w-12 text-available" aria-hidden="true" />
+        <h3 className="mt-3 text-3xl">{c.doneTitle}</h3>
+        <p className="mx-auto mt-2 max-w-sm text-lg leading-relaxed text-muted-foreground">
+          {c.doneBody}
+        </p>
       </div>
     );
   }
 
-  const input = "mt-1.5 h-12 rounded-xl bg-background";
+  const box = (id: FieldId | "spa") =>
+    cn(
+      "mt-1 h-[3.25rem] w-full rounded-xl border-[1.5px] bg-background px-3.5 text-lg md:text-lg",
+      id !== "spa" && errors[id] && "border-destructive",
+    );
+  const set = (id: keyof typeof form, value: string) => {
+    setForm((f) => ({ ...f, [id]: value }));
+    if (id !== "spa" && errors[id]) setErrors((x) => ({ ...x, [id]: undefined }));
+  };
+  const say = (id: FieldId) => ({
+    "aria-invalid": errors[id] ? true : undefined,
+    "aria-describedby": errors[id] ? `pr-${id}-error` : undefined,
+  });
+  const problem = (id: FieldId) =>
+    errors[id] && (
+      <p
+        id={`pr-${id}-error`}
+        role="alert"
+        className="mt-1 text-[0.95rem] font-medium text-destructive"
+      >
+        {errors[id]}
+      </p>
+    );
+
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className={cn(framed ? "p-6 sm:p-8" : "rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-luxe)] sm:p-8")}
-    >
+    <form onSubmit={submit} noValidate className={cn(card, "relative")}>
       <input
         type="checkbox"
         name="hp_extra_note"
@@ -116,118 +149,138 @@ export function PriceRequest({ framed = false }: { framed?: boolean }) {
         onChange={(e) => setTrap(e.target.checked)}
         className="absolute -left-[9999px] h-0 w-0 opacity-0"
       />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
         <div>
-          <Label htmlFor="pr-name">{c.name}</Label>
+          <Label htmlFor="pr-name" className="text-base">
+            {c.name}
+          </Label>
           <Input
             id="pr-name"
             value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            onChange={(e) => set("name", e.target.value)}
             autoComplete="name"
             maxLength={100}
-            className={input}
+            className={box("name")}
+            {...say("name")}
           />
+          {problem("name")}
         </div>
         <div>
-          <Label htmlFor="pr-email">{c.email}</Label>
+          <Label htmlFor="pr-email" className="text-base">
+            {c.email}
+          </Label>
           <Input
             id="pr-email"
             type="email"
+            inputMode="email"
             value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            onChange={(e) => set("email", e.target.value)}
             autoComplete="email"
             dir="ltr"
             maxLength={255}
-            className={input}
+            className={cn(box("email"), lang === "he" && "text-right")}
+            {...say("email")}
           />
+          {problem("email")}
         </div>
         <div className={lang === "he" ? "sm:col-span-2" : undefined}>
-          <Label htmlFor="pr-spa">{c.spa}</Label>
+          <Label htmlFor="pr-spa" className="text-base">
+            {c.spa}
+          </Label>
           <Input
             id="pr-spa"
             value={form.spa}
-            onChange={(e) => setForm({ ...form, spa: e.target.value })}
+            onChange={(e) => set("spa", e.target.value)}
             autoComplete="organization"
             maxLength={120}
-            className={input}
+            className={box("spa")}
           />
         </div>
         {lang !== "he" && (
-        <div>
-          <Label htmlFor="pr-country">{c.country}</Label>
-          <select
-            id="pr-country"
-            value={form.country}
-            onChange={(e) => setForm({ ...form, country: e.target.value })}
-            autoComplete="country"
-            className={cn(
-              "mt-1.5 h-12 w-full rounded-xl border border-input bg-background px-3 text-base md:text-sm",
-              !form.country && "text-muted-foreground",
-            )}
-          >
-            <option value="">{c.choose}</option>
-            {COUNTRIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
+          <div>
+            <Label htmlFor="pr-country" className="text-base">
+              {c.country}
+            </Label>
+            <select
+              id="pr-country"
+              value={form.country}
+              onChange={(e) => set("country", e.target.value)}
+              autoComplete="country"
+              className={cn(
+                box("country"),
+                "border-input",
+                errors.country && "border-destructive",
+                !form.country && "text-muted-foreground",
+              )}
+              {...say("country")}
+            >
+              <option value="">{c.choose}</option>
+              {COUNTRIES.map((x) => (
+                <option key={x.code} value={x.code}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+            {problem("country")}
+          </div>
         )}
       </div>
 
-      <fieldset className="mt-6">
-        <legend className="text-sm font-medium">
-          {c.matters} <span className="font-normal text-muted-foreground">{c.optional}</span>
-        </legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {WISH_IDS.map((id) => {
-            const on = wishes.includes(id);
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggle(id)}
-                className={cn(
-                  "rounded-full border px-4 py-2 text-sm transition-colors",
-                  on
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background hover:bg-secondary",
-                )}
-              >
-                {c.wishes[id]}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <div className="mt-6 flex items-start gap-3">
-        <Checkbox
-          id="pr-consent"
-          checked={consent}
-          onCheckedChange={(c) => setConsent(c === true)}
-          className="mt-0.5"
-        />
-        <Label
-          htmlFor="pr-consent"
-          className="text-sm font-normal leading-snug text-muted-foreground"
+      <div className="mt-3 rounded-xl bg-secondary/70">
+        <button
+          type="button"
+          aria-expanded={more}
+          aria-controls="pr-more"
+          onClick={() => setMore((m) => !m)}
+          className="flex min-h-12 w-full items-center justify-between gap-3 px-3.5 text-start text-base font-medium"
         >
-          {c.consent}
-        </Label>
+          <span>
+            {c.more}
+            {wishes.length > 0 && <span className="ms-2 text-primary">({wishes.length})</span>}
+          </span>
+          <ChevronDown
+            className={cn("h-5 w-5 shrink-0 transition-transform", more && "rotate-180")}
+            aria-hidden="true"
+          />
+        </button>
+        {more && (
+          <div id="pr-more" role="group" aria-label={c.more} className="px-3.5 pb-3.5">
+            <p className="text-[0.95rem] text-muted-foreground">{c.moreHint}</p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {WISH_IDS.map((id) => {
+                const on = wishes.includes(id);
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggle(id)}
+                    className={cn(
+                      "min-h-11 rounded-full border-[1.5px] px-4 text-[0.95rem] transition-colors",
+                      on
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-input bg-background hover:border-primary",
+                    )}
+                  >
+                    {c.wishes[id]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
-      {error && (
-        <p role="alert" className="mt-4 text-sm font-medium text-destructive">
-          {error}
+      {sendError && (
+        <p role="alert" className="mt-3 text-base font-medium text-destructive">
+          {sendError}
         </p>
       )}
       <Button
         type="submit"
         size="lg"
         disabled={status === "sending"}
-        className="mt-6 h-14 w-full rounded-full text-base"
+        className="mt-4 h-14 w-full rounded-2xl text-lg font-semibold"
       >
         {status === "sending" ? (
           <>
@@ -237,6 +290,12 @@ export function PriceRequest({ framed = false }: { framed?: boolean }) {
           c.send
         )}
       </Button>
+      <p className="mt-2 text-center text-[0.95rem] leading-snug text-muted-foreground">
+        {c.note}{" "}
+        <Link to="/privacy" className="inline-block py-1 underline underline-offset-4">
+          {c.privacy}
+        </Link>
+      </p>
     </form>
   );
 }

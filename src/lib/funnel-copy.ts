@@ -9,7 +9,6 @@ export type FunnelLang = "en" | "he";
 export interface FunnelCopy {
   dir: "ltr" | "rtl";
   meta: { title: string; description: string };
-  teaser: string;
   header: {
     tagline: string;
     name: string;
@@ -18,42 +17,25 @@ export interface FunnelCopy {
     demo: string;
     menu: string;
   };
-  hero: {
-    eyebrow: string;
-    title: string;
-    body: string;
-    demo: string;
-    prices: string;
-    ticks: string[];
-  };
+  hero: { title: string; body: string; demo: string; prices: string; note: string; alt: string };
   demo: {
     badge: string;
     title: string;
     sub: string;
-    tryTitle: string;
-    tryHint: string;
-    safe: string;
+    roles: Record<"admin" | "therapist" | "customer", { title: string; copy: string }>;
     watchTitle: string;
     watchHint: string;
   };
-  problems: { title: string; items: { title: string; copy: string }[] };
-  how: {
-    eyebrow: string;
-    title: string;
-    intro: string;
-    steps: { title: string; copy: string; cta: string }[];
-  };
+  problems: { title: string; items: { title: string; copy: string; fix: string }[] };
   plans: {
-    eyebrow: string;
     title: string;
     intro: string;
+    priceLine: string;
     seeDemo: string;
     items: { tag: string; line: string; bullets: string[] }[];
-    boxStrong: string;
-    boxRest: string;
     cta: string;
   };
-  faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
+  faq: { title: string; items: { q: string; a: string }[] };
   prices: { badge: string; title: string; intro: string; ticks: string[] };
   form: {
     name: string;
@@ -61,24 +43,23 @@ export interface FunnelCopy {
     email: string;
     country: string;
     choose: string;
-    matters: string;
-    optional: string;
+    more: string;
+    moreHint: string;
+    note: string;
+    privacy: string;
     wishes: Record<string, string>;
-    consent: string;
     send: string;
     sending: string;
     errName: string;
     errEmail: string;
     errCountry: string;
-    errConsent: string;
     errSend: string;
     doneTitle: string;
     doneBody: string;
   };
-  final: { title: string; body: string; demo: string; prices: string; built: string };
   contact: {
     title: string;
-    body: string;
+    open: string;
     note: string;
     failed: string;
     sent: string;
@@ -93,22 +74,16 @@ export interface FunnelCopy {
   bar: { demo: string; prices: string };
   footer: {
     blurb: string;
-    tryTitle: string;
-    therapist: string;
-    manager: string;
-    guest: string;
-    menu: string;
-    ownTitle: string;
+    links: string;
     prices: string;
     plans: string;
     faq: string;
-    builtTitle: string;
-    builtBody: string;
+    privacy: string;
     visit: string;
     fictional: string;
-    backToTop: string;
-    priceNote: string;
   };
+  cookies: { label: string; text: string; accept: string; decline: string };
+  privacy: { title: string; updated: string; back: string; sections: { h: string; p: string }[] };
   banner: {
     live: string;
     sample: string;
@@ -145,7 +120,6 @@ const en: FunnelCopy = {
     description:
       "Scheduling and booking, built for spas. Staff scheduling and online booking with therapist and manager portals, on phone, tablet or computer. Try the live demo, then get your price.",
   },
-  teaser: "Plans from $99 a month",
   header: {
     tagline: "by ELEVEX",
     name: "SpaFlow",
@@ -155,26 +129,22 @@ const en: FunnelCopy = {
     menu: "Open menu",
   },
   hero: {
-    eyebrow: "Scheduling and booking for spas",
     title: "Scheduling and booking. Built for spas.",
     body: "Your team's hours, your guests' bookings and your calendar, all in one place.",
     demo: "Try the live demo",
     prices: "Get my price",
-    ticks: [
-      "Free to try",
-      "No sign-up",
-      "No password",
-      "Works on phone, tablet and computer",
-      "Guests and staff can download the app",
-    ],
+    note: "From $99 a month. No sign-up to try it.",
+    alt: "SpaFlow on a tablet and a phone: the manager sees who has sent their hours, and a guest picks a free time.",
   },
   demo: {
     badge: "Live demo",
-    title: "Try SpaFlow right now",
-    sub: "Click a role and use the real working demo. It is sample data, so you cannot break anything.",
-    tryTitle: "Pick a role and try it yourself",
-    tryHint: "Click a role and you are straight inside the working demo.",
-    safe: "No sign-up, no password. Everything is sample data.",
+    title: "Step inside. Pick a role.",
+    sub: "A real working demo with sample data. You cannot break anything.",
+    roles: {
+      admin: { title: "Manager", copy: "The whole week at a glance" },
+      therapist: { title: "Therapist", copy: "Send hours in two minutes" },
+      customer: { title: "Guest", copy: "Book from any phone" },
+    },
     watchTitle: "See it at work",
     watchHint: "A quick look at the app in action.",
   },
@@ -182,51 +152,33 @@ const en: FunnelCopy = {
     title: "Sound familiar?",
     items: [
       {
-        title: "Availability arrives late",
-        copy: "It comes by WhatsApp, on paper or in a spreadsheet, and someone always forgets.",
+        title: "Hours arrive late",
+        copy: "By message, on paper, or not at all.",
+        fix: "Therapists send them from their phone.",
       },
       {
         title: "Bookings clash",
-        copy: "Phone and online bookings land on hours that nobody confirmed.",
+        copy: "Guests land on hours nobody confirmed.",
+        fix: "Guests only see confirmed times.",
       },
       {
         title: "Your weekend disappears",
-        copy: "You spend it chasing replies and building next week's schedule by hand.",
-      },
-    ],
-  },
-  how: {
-    eyebrow: "How it works",
-    title: "Three steps. Try each one yourself.",
-    intro: "This is a real working demo of a fictional spa. Tap a step and you will be inside it.",
-    steps: [
-      {
-        title: "Your therapists send their week",
-        copy: "Each therapist ticks the hours they can work and confirms. It takes two minutes, on any phone.",
-        cta: "Try it as a therapist",
-      },
-      {
-        title: "You see everything in one place",
-        copy: "See who has sent their week and who is late, and send a reminder with one tap. The calendar fills itself.",
-        cta: "Try it as the manager",
-      },
-      {
-        title: "Guests only book real times",
-        copy: "Online and phone bookings only offer hours a qualified therapist confirmed. No more clashes.",
-        cta: "Try it as a guest",
+        copy: "You build next week's schedule by hand.",
+        fix: "The calendar fills itself.",
       },
     ],
   },
   plans: {
-    eyebrow: "Plans",
     title: "Pick the size that fits your spa.",
     intro:
-      "Every plan includes scheduling, booking and unlimited therapists, plus hosting, security updates, maintenance, backups and email support. Start small and upgrade anytime, no fuss.",
+      "Every plan includes unlimited therapists, hosting, security updates, maintenance, backups and email support.",
+    priceLine:
+      "From $99 a month, plus a one-time build fee that includes your first month. Your email shows both.",
     seeDemo: "See {name} in the demo",
     items: [
       {
         tag: "Scheduling and booking",
-        line: "Your team sends their hours online and guests book the free ones. Use the booking, or only the scheduling.",
+        line: "Use both, or only the scheduling.",
         bullets: [
           "Weekly hours, reminders and a clear schedule",
           "Online booking you can switch on or off",
@@ -235,7 +187,7 @@ const en: FunnelCopy = {
       },
       {
         tag: "Your website and payments",
-        line: "Everything in Basic, plus a website for your spa and online payments.",
+        line: "Everything in Basic, and:",
         bullets: [
           "A website with your treatment menu",
           "Pay by card, PayPal, Apple Pay or Google Pay",
@@ -244,7 +196,7 @@ const en: FunnelCopy = {
       },
       {
         tag: "The full platform",
-        line: "Everything in Plus, plus extra tools for a busier spa.",
+        line: "Everything in Plus, and:",
         bullets: [
           "Up to 3 locations, rooms and a waiting list",
           "A chat assistant for guests",
@@ -252,50 +204,45 @@ const en: FunnelCopy = {
         ],
       },
     ],
-    boxStrong: "Your exact prices come by email.",
-    boxRest:
-      " Tell us about your spa and we send them in your own currency, with no obligation. Upgrade build fees are quoted before you decide.",
     cta: "Get my price",
   },
   faq: {
-    eyebrow: "Questions",
-    title: "Good to know.",
+    title: "Good to know",
     items: [
-      {
-        q: "Can my guests and staff download the app?",
-        a: "Yes. Guests and therapists can add the app to their phone in a few taps and open it like any other app. The manager can use it on any device: phone, tablet or computer.",
-      },
       {
         q: "Do I need to be good with computers?",
         a: "No. Therapists tick boxes on their phone and you look at a calendar. We build and set up everything for you.",
       },
       {
         q: "What does it cost?",
-        a: "Plans start from $99 a month. Hosting, security updates, maintenance, backups and email support are all included. Tell us about your spa and we email your exact prices, in your own currency, straight away. There is no obligation.",
+        a: "Plans start from $99 a month. There is also a one-time build fee, which includes your first month. Hosting, security updates, maintenance, backups and email support are all included. We email your exact prices in your own currency, with no obligation.",
+      },
+      {
+        q: "Can I keep my own booking tool?",
+        a: "Yes. Use our booking, or keep yours and use our scheduling beside it. We will try to connect your own booking tool at no extra cost, where the tool allows it, and tell you honestly what is possible.",
+      },
+      {
+        q: "Can guests and staff download the app?",
+        a: "Yes. Guests and therapists can add it to their phone in a few taps and open it like any other app. The manager can use it on a phone, tablet or computer.",
       },
       {
         q: "Can I start small and upgrade later?",
-        a: "Yes, anytime, no fuss. You can move up from Basic to Plus or Pro whenever you are ready. The build fee for an upgrade is quoted to you before you decide.",
+        a: "Yes, anytime. You can move up from Basic to Plus or Pro whenever you are ready. The build fee for an upgrade is quoted to you before you decide.",
       },
       {
-        q: "I already have a booking tool. Can I keep it?",
-        a: "Yes. Use our booking, or keep yours and use our scheduling beside it. We will try to connect your own booking tool at no extra cost, where the tool allows it. Tell us which one you use when you order and we will tell you honestly what is possible.",
-      },
-      {
-        q: "What happens after I tell you about my spa?",
-        a: `You get an email with your prices and three plans. Choose one with a single tap.${PAYPAL_LIVE ? " You see your order, pay securely with PayPal, and tell us about your team and treatments. Then we build." : ""} If you have a question, just reply to that email and it goes straight to our team.`,
+        q: "What happens after I ask for my price?",
+        a: `You get an email with your prices and three plans. Choose one with a single tap.${PAYPAL_LIVE ? " You see your order, pay securely with PayPal, and tell us about your team and treatments. Then we build." : ""} If you have a question, just reply to that email.`,
       },
     ],
   },
   prices: {
     badge: "Free, no obligation",
     title: "Get your price by email",
-    intro:
-      "Tell us a little about your spa. Your price arrives in your own currency within minutes, with three plans to choose from.",
+    intro: "Your price arrives within minutes, in your own currency, with three plans to choose from.",
     ticks: [
       "Takes about a minute",
-      "Prices in your own currency",
       "Hosting, security updates, maintenance and support included",
+      "A one-time build fee applies and includes your first month. Your email shows it.",
     ],
   },
   form: {
@@ -304,8 +251,10 @@ const en: FunnelCopy = {
     email: "Email",
     country: "Country",
     choose: "Choose your country",
-    matters: "What matters most?",
-    optional: "(optional)",
+    more: "Tell us what you need (optional)",
+    moreHint: "Tap all that apply. It helps us suggest a plan.",
+    note: "We email your price and one reminder. No obligation.",
+    privacy: "Privacy",
     wishes: {
       bookings: "Online booking",
       publicSite: "A website for my spa",
@@ -314,28 +263,19 @@ const en: FunnelCopy = {
       concierge: "A chat assistant",
       advancedOperations: "More than one location",
     },
-    consent: "Email me my price. No obligation, and we will not send you anything else.",
-    send: "Email me my price",
+    send: "Get my price",
     sending: "Sending",
     errName: "Please tell us your name.",
     errEmail: "Please check your email address.",
     errCountry: "Please choose your country, so we show your own currency.",
-    errConsent: "Please tick the box so we may email your price.",
     errSend: "We could not send that. Please try again in a moment.",
     doneTitle: "Check your email",
     doneBody:
       "Your prices are on their way, in your own currency. If you do not see them within a few minutes, look in your spam folder.",
   },
-  final: {
-    title: "Ready to stop chasing availability?",
-    body: "See it working first, then tell us about your spa. We email your prices straight away.",
-    demo: "Try the live demo",
-    prices: "Get my price",
-    built: "Designed and built by",
-  },
   contact: {
     title: "Still have a question?",
-    body: "Send us a message and we will reply by email.",
+    open: "Send us a message",
     note: "We reply by email, usually within one business day.",
     failed: "Your message could not be sent. Please try again in a moment.",
     sent: "Thank you. We will be in touch shortly.",
@@ -349,22 +289,51 @@ const en: FunnelCopy = {
   },
   bar: { demo: "Try the demo", prices: "Get my price" },
   footer: {
-    blurb: "A working demo of staff scheduling and online booking for spas and wellness centres.",
-    tryTitle: "Try the demo",
-    therapist: "As a therapist",
-    manager: "As the manager",
-    guest: "As a guest",
-    menu: "The demo treatment menu",
-    ownTitle: "Get your own",
+    blurb: "Staff scheduling and online booking for spas and wellness centres.",
+    links: "Page links",
     prices: "Get my price",
-    plans: "Basic, Plus and Pro",
-    faq: "Common questions",
-    builtTitle: "Built by",
-    builtBody: "ELEVEX designs and builds your own copy around your team, treatments and brand.",
+    plans: "Plans",
+    faq: "Questions",
+    privacy: "Privacy",
     visit: "Visit ELEVEX",
     fictional: "a fictional spa used for demonstrations",
-    backToTop: "Back to top",
-    priceNote: "Prices are sent by email for your country. No obligation.",
+  },
+  cookies: {
+    label: "Cookie choice",
+    text: "May we use cookies to count visits and see how people find us?",
+    accept: "Accept",
+    decline: "Decline",
+  },
+  privacy: {
+    title: "Privacy",
+    updated: "Last updated: 26 December 2026",
+    back: "Back to SpaFlow",
+    sections: [
+      {
+        h: "What we collect",
+        p: "When you ask for a price: your name, email address, country, your spa's name if you give it, and what you tell us you need. When you send us a message: your name, email address and message. If you order, we also ask about your team, treatments and opening hours.",
+      },
+      {
+        h: "How we use it",
+        p: "To email your price and one reminder, to answer you, and to build and support your system if you order. We do not sell your details or pass them to anyone for their own marketing.",
+      },
+      {
+        h: "Payments",
+        p: "You pay on PayPal. PayPal handles your card or account details, and we never see or store them.",
+      },
+      {
+        h: "Who helps us",
+        p: "We use a few trusted tools to run this site, store requests, send email and take payments. They work under their own privacy and security terms.",
+      },
+      {
+        h: "Cookies and visit counts",
+        p: "We use Google Analytics to count visits and see how people find us. If you are in Europe or the UK, analytics cookies stay off until you accept them. The demo also remembers your choices in your own browser.",
+      },
+      {
+        h: "Your choices",
+        p: "You can ask to see, correct or delete your details at any time. Write to info@elevex.digital.",
+      },
+    ],
   },
   banner: {
     live: "Live demo.",
@@ -404,38 +373,33 @@ const he: FunnelCopy = {
   meta: {
     title: "שיבוצים והזמנות. מותאם לספא | SpaFlow מבית ELEVEX",
     description:
-      "שיבוצים והזמנות, מותאם לספא. שיבוץ צוות והזמנות אונליין עם אזור למטפלים ולמנהלים, בנייד, בטאבלט ובמחשב. נסו את הדמו החי ואז קבלו את ההטבה.",
+      "שיבוצים והזמנות, מותאם לספא. שיבוץ צוות והזמנות אונליין עם אזור למטפלים ולמנהלים, בנייד, בטאבלט ובמחשב. נסו את הדמו החי ואז קבלו מחיר במייל.",
   },
-  teaser: "חבילות החל מ־₪349 לחודש",
   header: {
     tagline: "מבית ELEVEX",
     name: "SpaFlow",
     nav: { how: "הדמו החי", plans: "חבילות", faq: "שאלות" },
-    prices: "קבל את ההטבה",
+    prices: "קבלו מחיר",
     demo: "נסו את הדמו החי",
     menu: "פתיחת תפריט",
   },
   hero: {
-    eyebrow: "שיבוץ והזמנות לספא",
     title: "שיבוצים והזמנות. מותאם לספא.",
-    body: "שעות הצוות, הזמנות האורחים והיומן שלכם, הכול במקום אחד.",
+    body: "שעות הצוות, הזמנות הלקוחות והיומן שלכם, הכול במקום אחד.",
     demo: "נסו את הדמו החי",
-    prices: "קבל את ההטבה",
-    ticks: [
-      "ניסיון בחינם",
-      "בלי הרשמה",
-      "בלי סיסמה",
-      "עובד בנייד, בטאבלט ובמחשב",
-      "הלקוחות והצוות מורידים את האפליקציה",
-    ],
+    prices: "קבלו מחיר",
+    note: "החל מ־₪349 לחודש. אפשר לנסות בלי הרשמה.",
+    alt: "SpaFlow בטאבלט ובנייד: המנהלת רואה מי שלח את השעות, ולקוחה בוחרת שעה פנויה.",
   },
   demo: {
     badge: "דמו חי",
-    title: "נסו את המערכת עכשיו",
-    sub: "לחצו על תפקיד ועבדו על הדמו האמיתי. הנתונים הם דוגמה, אז אי אפשר לקלקל כלום.",
-    tryTitle: "בחרו תפקיד ונסו בעצמכם",
-    tryHint: "לחצו על תפקיד ותיכנסו ישר לדמו העובד.",
-    safe: "בלי הרשמה ובלי סיסמה. הכול נתוני דוגמה.",
+    title: "היכנסו לדמו. בחרו תפקיד.",
+    sub: "דמו אמיתי שעובד, עם נתוני דוגמה. אי אפשר לקלקל כלום.",
+    roles: {
+      admin: { title: "מנהלים", copy: "כל השבוע במבט אחד" },
+      therapist: { title: "מטפלים", copy: "שולחים שעות בשתי דקות" },
+      customer: { title: "לקוחות", copy: "מזמינים מכל נייד" },
+    },
     watchTitle: "ראו את זה בפעולה",
     watchHint: "מבט קצר על המערכת בעבודה.",
   },
@@ -443,51 +407,33 @@ const he: FunnelCopy = {
     title: "מוכר לכם?",
     items: [
       {
-        title: "הזמינות מגיעה באיחור",
-        copy: "היא מגיעה בוואטסאפ, על נייר או באקסל, ותמיד מישהו שוכח.",
+        title: "השעות מגיעות באיחור",
+        copy: "בוואטסאפ, על פתק, או בכלל לא.",
+        fix: "המטפלים שולחים אותן מהנייד.",
       },
       {
         title: "הזמנות מתנגשות",
-        copy: "הזמנות בטלפון ואונליין נופלות על שעות שאף אחד לא אישר.",
+        copy: "לקוחות נקבעים לשעות שאף אחד לא אישר.",
+        fix: "הלקוחות רואים רק שעות מאושרות.",
       },
       {
         title: "סוף השבוע נעלם",
-        copy: "אתם מבלים אותו במרדף אחרי תשובות ובבניית סידור העבודה לשבוע הבא, ידנית.",
-      },
-    ],
-  },
-  how: {
-    eyebrow: "איך זה עובד",
-    title: "שלושה שלבים. נסו כל אחד בעצמכם.",
-    intro: "זה דמו אמיתי ועובד של ספא בדיוני. לחצו על שלב ותהיו בתוכו.",
-    steps: [
-      {
-        title: "הצוות שולח את השבוע שלו",
-        copy: "כל איש צוות מסמן את השעות שהוא יכול לעבוד ומאשר. זה לוקח שתי דקות, מכל נייד.",
-        cta: "נסו כמטפל/ת",
-      },
-      {
-        title: "אתם רואים הכול במקום אחד",
-        copy: "רואים מי שלח ומי מאחר, ושולחים תזכורת בלחיצה אחת. היומן מתמלא לבד.",
-        cta: "נסו כמנהל/ת",
-      },
-      {
-        title: "לקוחות מזמינים רק שעות אמיתיות",
-        copy: "הזמנות אונליין וטלפוניות מציעות רק שעות שאיש צוות מתאים אישר. נגמרו ההתנגשויות.",
-        cta: "נסו כלקוח/ה",
+        copy: "אתם בונים ביד את הסידור לשבוע הבא.",
+        fix: "היומן מתמלא לבד.",
       },
     ],
   },
   plans: {
-    eyebrow: "חבילות",
     title: "בחרו את החבילה שמתאימה לספא שלכם.",
     intro:
-      "כל חבילה כוללת שיבוץ, הזמנות ואנשי צוות ללא הגבלה, וגם אחסון, עדכוני אבטחה, תחזוקה, גיבויים ותמיכה במייל. מתחילים בקטן ומשדרגים בכל עת, בלי טרחה.",
+      "כל חבילה כוללת אנשי צוות ללא הגבלה, אחסון, עדכוני אבטחה, תחזוקה, גיבויים ותמיכה במייל.",
+    priceLine:
+      "החל מ־₪349 לחודש, ועוד עלות בנייה חד־פעמית שכוללת את החודש הראשון. שני המחירים מופיעים במייל.",
     seeDemo: "ראו את {name} בדמו",
     items: [
       {
         tag: "שיבוץ והזמנות",
-        line: "הצוות שולח שעות אונליין והלקוחות מזמינים את הפנויות. אפשר להשתמש בהזמנות, או רק בשיבוץ.",
+        line: "אפשר להשתמש בשניהם, או רק בשיבוץ.",
         bullets: [
           "שעות שבועיות, תזכורות וסידור עבודה ברור",
           "הזמנות אונליין שאפשר להפעיל ולכבות",
@@ -497,69 +443,64 @@ const he: FunnelCopy = {
       },
       {
         tag: "אתר ותשלומים",
-        line: "כל מה שיש בחבילת Basic, ועוד אתר לספא שלכם ותשלומים אונליין.",
+        line: "כל מה שיש ב־Basic, ועוד:",
         bullets: [
           "אתר עם תפריט הטיפולים שלכם",
           "תשלום בכרטיס אשראי, פייפאל, אפל פיי או גוגל פיי",
           "מחובר לחשבון התשלומים שלכם",
-          "בנוסף: ערבית, רוסית, צרפתית וספרדית ללקוחות ולצוות",
+          "גם ערבית, רוסית, צרפתית וספרדית",
         ],
       },
       {
         tag: "הפלטפורמה המלאה",
-        line: "כל מה שיש בחבילת Plus, ועוד כלים לספא עמוס יותר.",
+        line: "כל מה שיש ב־Plus, ועוד:",
         bullets: [
           "עד 3 סניפים, חדרים ורשימת המתנה",
           "עוזר צ'אט ללקוחות",
           "תמיכה בעדיפות",
-          "כל שש השפות",
         ],
       },
     ],
-    boxStrong: "המחירים המדויקים מגיעים במייל.",
-    boxRest:
-      " ספרו לנו על הספא ונשלח אותם בשקלים, בלי התחייבות. עלות בנייה של שדרוג תימסר לכם לפני שתחליטו.",
-    cta: "קבל את ההטבה",
+    cta: "קבלו מחיר",
   },
   faq: {
-    eyebrow: "שאלות",
-    title: "טוב לדעת.",
+    title: "טוב לדעת",
     items: [
       {
-        q: "הלקוחות והצוות יכולים להוריד את האפליקציה?",
-        a: "כן. לקוחות ואנשי הצוות מוסיפים את האפליקציה לטלפון בכמה נגיעות ופותחים אותה כמו כל אפליקציה. ההנהלה יכולה להשתמש בה בכל מכשיר: טלפון, טאבלט או מחשב.",
-      },
-      {
         q: "צריך להבין במחשבים?",
-        a: "לא. אנשי הצוות מסמנים תיבות בנייד ואתם מסתכלים ביומן. אנחנו בונים ומקימים הכול בשבילכם.",
+        a: "לא. אנשי הצוות מסמנים שעות בנייד, ואתם מסתכלים ביומן. אנחנו בונים ומגדירים הכול בשבילכם.",
       },
       {
         q: "כמה זה עולה?",
-        a: "אחסון, עדכוני אבטחה, תחזוקה, גיבויים ותמיכה במייל כלולים בכל חבילה. ספרו לנו על הספא ונשלח לכם את המחירים המדויקים בשקלים, מיד. בלי התחייבות.",
+        a: "החבילות מתחילות מ־₪349 לחודש. יש גם עלות בנייה חד־פעמית, שכוללת את החודש הראשון. אחסון, עדכוני אבטחה, תחזוקה, גיבויים ותמיכה במייל כלולים. נשלח לכם את המחירים המדויקים בשקלים, בלי התחייבות. אפשר לשדרג בכל עת, ועלות הבנייה של השדרוג תימסר לכם לפני שתחליטו.",
       },
       {
-        q: "אפשר להתחיל בקטן ולשדרג אחר כך?",
-        a: "כן, בכל עת, בלי טרחה. אפשר לעבור מחבילת Basic לחבילת Plus או לחבילת Pro כשתהיו מוכנים. עלות הבנייה של השדרוג תימסר לכם לפני שתחליטו.",
+        q: "אפשר להמשיך עם כלי ההזמנות שלי?",
+        a: "כן. אפשר להשתמש בהזמנות שלנו, או להשאיר את שלכם ולהשתמש בשיבוץ שלנו לצידו. ננסה לחבר את הכלי שלכם בלי עלות נוספת, אם הכלי מאפשר זאת, ונאמר לכם בכנות מה אפשרי.",
       },
       {
-        q: "כבר יש לי כלי הזמנות. אפשר להמשיך איתו?",
-        a: "כן. אפשר להשתמש בהזמנות שלנו, או להשאיר את שלכם ולהשתמש בשיבוץ שלנו לצידו. ננסה לחבר את כלי ההזמנות שלכם בלי עלות נוספת, כשהכלי מאפשר זאת. ספרו לנו באיזה כלי אתם משתמשים ונאמר לכם בכנות מה אפשרי.",
+        q: "לקוחות וצוות יכולים להוריד את האפליקציה?",
+        a: "כן. מוסיפים אותה לנייד בכמה נגיעות ופותחים כמו כל אפליקציה. המנהלים יכולים להשתמש בה בנייד, בטאבלט או במחשב.",
       },
       {
         q: "אילו שפות יש?",
-        a: "ממשק הלקוחות והצוות עובד בעברית ובאנגלית בכל חבילה. בחבילות Plus ו-Pro מתווספות ערבית, רוסית, צרפתית וספרדית, כדי שגם הלקוחות והצוות שלכם ירגישו בבית.",
+        a: "המערכת עובדת בעברית ובאנגלית בכל חבילה. ב־Plus וב־Pro יש גם ערבית, רוסית, צרפתית וספרדית, ללקוחות ולצוות.",
       },
       {
-        q: "מה קורה אחרי שסיפרתי לכם על הספא?",
-        a: `אתם מקבלים מייל עם המחירים ושלוש חבילות. בוחרים אחת בלחיצה.${PAYPAL_LIVE ? " רואים את ההזמנה, משלמים בצורה מאובטחת בפייפאל ומספרים לנו על הצוות והטיפולים. ואז אנחנו בונים." : ""} אם יש שאלה, פשוט משיבים למייל והיא מגיעה ישר לצוות שלנו.`,
+        q: "מה קורה אחרי שמבקשים מחיר?",
+        a: `אתם מקבלים מייל עם המחירים ושלוש חבילות, ובוחרים אחת בלחיצה.${PAYPAL_LIVE ? " רואים את ההזמנה, משלמים בצורה מאובטחת בפייפאל ומספרים לנו על הצוות והטיפולים. ואז אנחנו בונים." : ""} יש שאלה? פשוט משיבים למייל.`,
       },
     ],
   },
   prices: {
     badge: "חינם, בלי התחייבות",
-    title: "קבל את ההטבה במייל",
-    intro: "ספרו לנו קצת על הספא.",
-    ticks: ["לוקח בערך דקה", "מחירים בשקלים", "אחסון, עדכוני אבטחה, תחזוקה ותמיכה כלולים"],
+    title: "קבלו מחיר במייל",
+    intro: "המחיר מגיע תוך כמה דקות, בשקלים, עם שלוש חבילות לבחירה.",
+    ticks: [
+      "לוקח בערך דקה",
+      "אחסון, עדכוני אבטחה, תחזוקה ותמיכה כלולים",
+      "יש עלות בנייה חד־פעמית, שכוללת את החודש הראשון. היא מופיעה במייל.",
+    ],
   },
   form: {
     name: "השם שלכם",
@@ -567,8 +508,10 @@ const he: FunnelCopy = {
     email: "אימייל",
     country: "מדינה",
     choose: "בחרו מדינה",
-    matters: "מה הכי חשוב לכם?",
-    optional: "(לא חובה)",
+    more: "ספרו לנו מה אתם צריכים (לא חובה)",
+    moreHint: "סמנו את כל מה שמתאים. זה עוזר לנו להציע חבילה.",
+    note: "נשלח לכם את המחיר ותזכורת אחת. בלי התחייבות.",
+    privacy: "פרטיות",
     wishes: {
       bookings: "הזמנות אונליין",
       publicSite: "אתר לספא שלי",
@@ -577,66 +520,86 @@ const he: FunnelCopy = {
       concierge: "עוזר צ'אט",
       advancedOperations: "יותר מסניף אחד",
     },
-    consent: "שלחו לי את המחיר במייל. בלי התחייבות, ולא נשלח לכם שום דבר אחר.",
-    send: "שלחו לי את המחיר",
-    sending: "שולח",
-    errName: "אנא כתבו את שמכם.",
-    errEmail: "אנא בדקו את כתובת האימייל.",
-    errCountry: "אנא בחרו מדינה, כדי שנציג את המטבע שלכם.",
-    errConsent: "אנא סמנו את התיבה כדי שנוכל לשלוח את המחיר.",
-    errSend: "לא הצלחנו לשלוח. אנא נסו שוב בעוד רגע.",
+    send: "קבלו מחיר",
+    sending: "שולחים",
+    errName: "כתבו את השם שלכם.",
+    errEmail: "בדקו את כתובת האימייל.",
+    errCountry: "בחרו מדינה, כדי שנציג את המטבע שלכם.",
+    errSend: "לא הצלחנו לשלוח. נסו שוב בעוד רגע.",
     doneTitle: "בדקו את המייל",
     doneBody: "המחירים בדרך אליכם, בשקלים. אם לא ראיתם אותם תוך כמה דקות, בדקו בתיקיית הספאם.",
   },
-  final: {
-    title: "מוכנים להפסיק לרדוף אחרי זמינות?",
-    body: "ראו קודם איך זה עובד, ואז ספרו לנו על הספא. נשלח את המחירים מיד.",
-    demo: "נסו את הדמו החי",
-    prices: "קבל את ההטבה",
-    built: "עוצב ונבנה על ידי",
-  },
   contact: {
     title: "עדיין יש לכם שאלה?",
-    body: "שלחו לנו הודעה ונשיב במייל.",
+    open: "שלחו לנו הודעה",
     note: "אנחנו משיבים במייל, בדרך כלל תוך יום עסקים.",
-    failed: "לא הצלחנו לשלוח את ההודעה. אנא נסו שוב בעוד רגע.",
+    failed: "לא הצלחנו לשלוח את ההודעה. נסו שוב בעוד רגע.",
     sent: "תודה. נחזור אליכם בקרוב.",
     name: "שם מלא",
     email: "אימייל",
     message: "במה נוכל לעזור?",
     send: "שליחת הודעה",
-    errName: "אנא כתבו את שמכם.",
+    errName: "כתבו את השם שלכם.",
     errEmail: "נדרשת כתובת אימייל תקינה.",
     errMessage: "הודעה קצרה תעזור לנו להתכונן.",
   },
-  bar: { demo: "נסו את הדמו", prices: "קבל את ההטבה" },
+  bar: { demo: "נסו את הדמו", prices: "קבלו מחיר" },
   footer: {
-    blurb: "דמו עובד של שיבוץ צוות והזמנות אונליין לספאים ולמרכזי רווחה.",
-    tryTitle: "נסו את הדמו",
-    therapist: "כמטפל/ת",
-    manager: "כמנהל/ת",
-    guest: "כלקוח/ה",
-    menu: "תפריט הטיפולים בדמו",
-    ownTitle: "קבלו משלכם",
-    prices: "קבל את ההטבה",
-    plans: "החבילות Basic, Plus ו-Pro",
-    faq: "שאלות נפוצות",
-    builtTitle: "נבנה על ידי",
-    builtBody: "ELEVEX מעצבת ובונה עותק משלכם, סביב הצוות, הטיפולים והמותג שלכם.",
+    blurb: "שיבוץ צוות והזמנות אונליין לספא ולמרכזי טיפולים.",
+    links: "קישורים בעמוד",
+    prices: "קבלו מחיר",
+    plans: "חבילות",
+    faq: "שאלות",
+    privacy: "פרטיות",
     visit: "לאתר ELEVEX",
     fictional: "ספא בדיוני לצורכי הדגמה",
-    backToTop: "חזרה למעלה",
-    priceNote: "המחירים נשלחים במייל, בשקלים. בלי התחייבות.",
+  },
+  cookies: {
+    label: "בחירת עוגיות",
+    text: "אפשר להשתמש בעוגיות כדי לספור ביקורים ולראות איך הגעתם אלינו?",
+    accept: "אישור",
+    decline: "לא תודה",
+  },
+  privacy: {
+    title: "פרטיות",
+    updated: "עודכן לאחרונה: 26 בדצמבר 2026",
+    back: "חזרה ל־SpaFlow",
+    sections: [
+      {
+        h: "מה אנחנו אוספים",
+        p: "כשמבקשים מחיר: שם, כתובת אימייל, שם הספא אם כתבתם אותו, ומה שסיפרתם לנו שאתם צריכים. כששולחים הודעה: שם, כתובת אימייל וההודעה עצמה. אם מזמינים, נשאל גם על הצוות, הטיפולים ושעות הפתיחה.",
+      },
+      {
+        h: "איך אנחנו משתמשים בזה",
+        p: "כדי לשלוח לכם את המחיר ותזכורת אחת, לענות לכם, ולבנות את המערכת ולתמוך בה אם תזמינו. אנחנו לא מוכרים את הפרטים שלכם ולא מעבירים אותם לאחרים לצורכי השיווק שלהם.",
+      },
+      {
+        h: "תשלומים",
+        p: "משלמים דרך פייפאל. פייפאל מטפלת בפרטי הכרטיס או החשבון, ואנחנו לא רואים ולא שומרים אותם.",
+      },
+      {
+        h: "מי עוזר לנו",
+        p: "אנחנו משתמשים בכמה כלים מוכרים כדי להפעיל את האתר, לשמור פניות, לשלוח מיילים ולקבל תשלומים. הם פועלים לפי תנאי הפרטיות והאבטחה שלהם.",
+      },
+      {
+        h: "עוגיות וספירת ביקורים",
+        p: "אנחנו משתמשים בגוגל אנליטיקס כדי לספור ביקורים ולראות איך הגעתם אלינו. באירופה ובבריטניה העוגיות האלה כבויות עד שמאשרים אותן. הדמו גם זוכר את הבחירות שלכם בדפדפן שלכם.",
+      },
+      {
+        h: "הבחירות שלכם",
+        p: "אפשר לבקש בכל עת לראות, לתקן או למחוק את הפרטים שלכם. כתבו אל info@elevex.digital.",
+      },
+    ],
   },
   banner: {
     live: "דמו חי.",
     sample: "כל המידע כאן הוא נתוני דוגמה.",
     preview: "מציגים חבילה",
-    act: "צופים בתור",
+    act: "תצוגה של",
     plan: "חבילה",
-    roles: { therapist: "מטפל/ת", admin: "מנהל/ת", customer: "לקוח/ה" },
+    roles: { therapist: "מטפלים", admin: "מנהלים", customer: "לקוחות" },
     by: "מאת ELEVEX",
-    prices: "קבל את ההטבה",
+    prices: "קבלו מחיר",
     reset: "איפוס הדמו",
     resetDone: "הדמו אופס. הכול חזר להתחלה.",
     more: "אפשרויות הדמו",
@@ -662,8 +625,8 @@ const he: FunnelCopy = {
       g2: { title: "בוחרים יום", caption: "אפשר לבחור רק בימים שאתם פתוחים." },
       g3: { title: "בוחרים שעה", caption: "רק שעות פנויות. אף אחד לא נרשם פעמיים." },
       g4: {
-        title: "בוחרים מטפל/ת",
-        caption: "הלקוחות בוחרים אצל מי, או מאפשרים לכם לשבץ את המתאימה ביותר.",
+        title: "בוחרים מטפלת",
+        caption: "הלקוחות בוחרים אצל מי, או משאירים לכם לשבץ את מי שהכי מתאים.",
       },
       g5: { title: "מאשרים ומשלמים", caption: "סיכום ברור, ואז תשלום עכשיו או בספא." },
       g5w: { title: "משלמים איך שנוח", caption: "כרטיס, פייפאל, אפל פיי או גוגל פיי." },

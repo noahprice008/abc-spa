@@ -4,9 +4,10 @@ import {
   CalendarCheck,
   CalendarX2,
   Check,
+  Clock,
   Hourglass,
-  LayoutDashboard,
-  MessageCircle,
+  Plus,
+  Smartphone,
   UserRound,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -16,10 +17,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { ContactForm } from "@/components/spa/ContactForm";
 import { PriceRequest } from "@/components/spa/PriceRequest";
-import { PriceSticker } from "@/components/spa/PriceSticker";
 import { SiteFooter } from "@/components/spa/SiteFooter";
 import { SiteHeader } from "@/components/spa/SiteHeader";
 import { TourShowcase } from "@/components/spa/TourShowcase";
@@ -29,48 +28,59 @@ import type { FunnelLang } from "@/lib/funnel-copy";
 import { setPreviewPackage } from "@/lib/package-preview";
 import { store } from "@/lib/spa-store";
 import { track } from "@/lib/tracking";
+import { cn } from "@/lib/utils";
 
-const HE_PLAN_NAMES: Record<PackageId, string> = {
-  rise: "Basic",
-  climb: "Plus",
-  summit: "Pro",
-};
-
-const STEPS = [
+/** The person who decides comes first. */
+const ROLES = [
+  { role: "admin", to: "/admin" as const, icon: CalendarCheck },
   { role: "therapist", to: "/therapist" as const, icon: UserRound },
-  { role: "admin", to: "/admin" as const, icon: LayoutDashboard },
-  { role: "customer", to: "/customer" as const, icon: CalendarCheck },
-];
-const PROBLEM_ICONS = [MessageCircle, CalendarX2, Hourglass];
+  { role: "customer", to: "/customer" as const, icon: Smartphone },
+] as const;
+const PROBLEM_ICONS = [Clock, CalendarX2, Hourglass];
 const PLAN_IDS: PackageId[] = ["rise", "climb", "summit"];
+
+const primaryBtn =
+  "inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-2xl bg-primary px-7 text-lg font-semibold text-primary-foreground shadow-[0_10px_22px_-8px_oklch(0.5_0.15_245/0.6)] transition hover:brightness-110";
+const secondaryBtn =
+  "inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-2xl border-[1.5px] border-primary/35 bg-card px-7 text-lg font-semibold text-primary transition hover:border-primary hover:bg-[color:var(--teal-soft)]";
+const wrap = "mx-auto max-w-6xl px-5 sm:px-6";
+const band = "scroll-mt-16 py-9 lg:py-12";
+const h2 = "text-balance text-[1.65rem] leading-tight sm:text-3xl lg:text-[2.15rem]";
 
 /** The sales home page. One component serves the English site and the Hebrew site. */
 export function Landing({ lang }: { lang: FunnelLang }) {
   return (
     <FunnelLangProvider lang={lang}>
-      <LandingInner />
+      <LandingInner lang={lang} />
     </FunnelLangProvider>
   );
 }
 
-function LandingInner() {
+function LandingInner({ lang }: { lang: FunnelLang }) {
   const c = useCopy();
-  const planName = (id: PackageId) => (c.dir === "rtl" ? HE_PLAN_NAMES[id] : PACKAGES[id].name);
   const router = useRouter();
   const heroRef = useRef<HTMLElement>(null);
-  const [showBar, setShowBar] = useState(false);
-  const arrow = "h-5 w-5 rtl:rotate-180";
+  const formRef = useRef<HTMLElement>(null);
+  const [heroSeen, setHeroSeen] = useState(true);
+  const [formSeen, setFormSeen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  // The phone bar shows after the hero, and steps aside while the form itself is on screen.
+  const showBar = !heroSeen && !formSeen;
 
-  // The phone bar appears once the hero has scrolled out of view.
   useEffect(() => {
-    const el = heroRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([entry]) => setShowBar(!entry.isIntersecting));
-    io.observe(el);
+    if (typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === heroRef.current) setHeroSeen(e.isIntersecting);
+        if (e.target === formRef.current) setFormSeen(e.isIntersecting);
+      }
+    });
+    if (heroRef.current) io.observe(heroRef.current);
+    if (formRef.current) io.observe(formRef.current);
     return () => io.disconnect();
   }, []);
 
-  const startStep = (step: (typeof STEPS)[number]) => {
+  const openDemo = (step: (typeof ROLES)[number]) => {
     // The demo always shows everything, whatever package a visitor looked at before.
     setPreviewPackage("summit");
     const user = store
@@ -89,303 +99,341 @@ function LandingInner() {
     router.navigate({ to: "/customer" });
   };
 
-  const heroSplit = c.hero.title.indexOf(". ");
-  const heroLead = heroSplit > 0 ? c.hero.title.slice(0, heroSplit + 1) : c.hero.title;
-  const heroRest = heroSplit > 0 ? c.hero.title.slice(heroSplit + 2) : "";
+  const split = c.hero.title.indexOf(". ");
+  const pic = lang === "he" ? "-he" : "";
 
   return (
-    <div dir={c.dir} className="min-h-screen pb-20 md:pb-0">
+    <div dir={c.dir} className="min-h-screen">
       <SiteHeader variant="landing" />
 
-      {/* Compact hero: one slim band, so the demo below is on screen straight away */}
-      <section
-        ref={heroRef}
-        className="relative overflow-hidden bg-[radial-gradient(60rem_20rem_at_85%_-20%,var(--teal-soft),transparent)]"
-      >
-        <div className="mx-auto max-w-7xl px-6 pb-4 pt-5 sm:pb-5 sm:pt-7">
-          <h1 className="text-balance font-serif text-[1.65rem] font-semibold leading-[1.15] tracking-tight sm:text-3xl lg:text-4xl rtl:leading-[1.25]">
-            {heroLead}
-            {heroRest && (
-              <>
-                {" "}
-                <span className="text-primary">{heroRest}</span>
-              </>
-            )}
-          </h1>
-          <p className="mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {c.hero.body}
-          </p>
-        </div>
-        <svg
-          className="wave-divider text-[color:var(--teal-soft)]"
-          viewBox="0 0 1200 28"
-          preserveAspectRatio="none"
-          aria-hidden="true"
+      <main>
+        {/* What it is, what it looks like, and the two things a visitor can do */}
+        <section
+          ref={heroRef}
+          className="relative overflow-hidden bg-gradient-to-b from-[oklch(0.985_0.012_230)] to-[oklch(0.94_0.045_225)]"
         >
-          <path
-            d="M0 14 C150 28 300 0 450 14 C600 28 750 0 900 14 C1050 28 1125 8 1200 14 L1200 28 L0 28 Z"
-            fill="currentColor"
-          />
-        </svg>
-      </section>
-
-      {/* The demo: three real, clickable roles. This is the main thing on the page. */}
-      <section id="try" className="scroll-mt-20 bg-[color:var(--teal-soft)]">
-        <div className="mx-auto max-w-7xl px-4 pb-10 pt-3 sm:px-6 lg:pb-14">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground">
-              <span className="h-2 w-2 rounded-full bg-[color:var(--champagne)]" aria-hidden="true" />
-              {c.demo.badge}
-            </span>
-            <h2 className="text-3xl sm:text-4xl xl:text-5xl">{c.demo.title}</h2>
-          </div>
-          <p className="mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {c.demo.sub}
-          </p>
-
-          <ol className="mt-4 grid gap-4 md:grid-cols-3 lg:gap-5">
-            {STEPS.map((step, i) => {
-              const t = c.how.steps[i]!;
-              return (
-                <li key={step.role} className="flex">
-                  <button
-                    type="button"
-                    onClick={() => startStep(step)}
-                    className="group flex w-full flex-col rounded-3xl border-2 border-transparent bg-card p-6 text-start shadow-[var(--shadow-luxe)] transition hover:-translate-y-0.5 hover:border-primary focus-visible:border-primary lg:p-6 xl:p-8"
-                  >
-                    <span className="inline-flex h-12 items-center justify-between gap-3 rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground transition group-hover:brightness-110 xl:h-14">
-                      {t.cta}
-                      <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
-                    </span>
-                    <span className="mt-5 block font-serif text-2xl font-semibold leading-snug xl:text-3xl">
-                      {t.title}
-                    </span>
-                    <span className="mt-2 block flex-1 text-[0.95rem] leading-relaxed text-muted-foreground xl:text-base">
-                      {t.copy}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <p className="flex items-center gap-2 text-sm text-muted-foreground sm:text-base">
-              <Check className="h-4 w-4 shrink-0 text-available" aria-hidden="true" />
-              {c.demo.safe}
-            </p>
-            <a
-              href="#prices"
-              onClick={() => track("intake_cta", { from: "demo_section" })}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-primary/40 bg-card px-5 text-sm font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
-            >
-              {c.header.prices}
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Sound familiar: a slim strip */}
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-7xl px-6 py-7">
-          <h2 className="text-2xl sm:text-3xl">{c.problems.title}</h2>
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
-            {c.problems.items.map((p, i) => {
-              const Icon = PROBLEM_ICONS[i]!;
-              return (
-                <div key={p.title} className="flex items-start gap-3 rounded-xl bg-secondary/60 p-4">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card text-primary">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="font-sans text-base font-semibold leading-snug">{p.title}</h3>
-                    <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{p.copy}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Plans */}
-      <section id="plans" className="scroll-mt-20">
-        <div className="mx-auto max-w-7xl px-6 py-10 sm:py-12">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--gold)] rtl:tracking-normal">
-                {c.plans.eyebrow}
-              </div>
-              <h2 className="mt-2 text-3xl sm:text-4xl">{c.plans.title}</h2>
-              <p className="mt-2 leading-relaxed text-muted-foreground">{c.plans.intro}</p>
-            </div>
-            <PriceSticker className="self-start sm:self-auto" />
-          </div>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {PLAN_IDS.map((id, i) => {
-              const plan = c.plans.items[i]!;
-              return (
-                <article
-                  key={id}
-                  className="flex flex-col rounded-2xl border border-border bg-card p-5 transition-shadow hover:shadow-[var(--shadow-luxe)]"
+          <div className={cn(wrap, "grid items-end gap-x-10 lg:grid-cols-[0.88fr_1fr]")}>
+            <div className="pt-6 sm:pt-10 lg:self-center lg:py-14">
+              <h1 className="text-[1.95rem] leading-[1.12] sm:text-5xl lg:text-[2.7rem] rtl:leading-[1.2]">
+                {c.hero.title.slice(0, split + 1)}{" "}
+                <span className="inline-block text-primary">{c.hero.title.slice(split + 2)}</span>
+              </h1>
+              <p className="mt-3 max-w-xl text-[1.05rem] leading-relaxed text-muted-foreground sm:text-xl lg:mt-4">
+                {c.hero.body}
+              </p>
+              <div className="mt-4 flex flex-col gap-2.5 sm:flex-row lg:mt-6">
+                <a
+                  href="#prices"
+                  onClick={() => track("intake_cta", { from: "hero" })}
+                  className={primaryBtn}
                 >
-                  <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--gold)] rtl:tracking-normal">
-                    {plan.tag}
-                  </div>
-                  <h3 className="plan-name mt-1 text-4xl" dir={c.dir} style={{ textAlign: "start" }}>
-                    {planName(id)}
-                  </h3>
-                  <p className="mt-3 leading-relaxed text-muted-foreground">{plan.line}</p>
-                  <ul className="mt-4 flex-1 space-y-2">
-                    {plan.bullets.map((b) => (
-                      <li key={b} className="flex items-start gap-2.5 text-[0.95rem]">
-                        <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    type="button"
-                    onClick={() => previewPlan(id)}
-                    className="mt-6 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
-                  >
-                    {c.plans.seeDemo.replace("{name}", planName(id))}{" "}
-                    <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-          <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl border border-border bg-secondary/60 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-xl leading-relaxed">
-              <strong className="font-semibold">{c.plans.boxStrong}</strong>
-              {c.plans.boxRest}
-            </p>
-            <Button asChild size="lg" className="h-14 shrink-0 rounded-full px-8 text-base">
-              <a href="#prices" onClick={() => track("intake_cta", { from: "plans" })}>
-                {c.plans.cta} <ArrowRight className={`ms-2 ${arrow}`} aria-hidden="true" />
-              </a>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Questions */}
-      <section id="faq" className="scroll-mt-20">
-        <div className="mx-auto max-w-3xl px-6 py-8 sm:py-10">
-          <div className="text-center">
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--gold)] rtl:tracking-normal">
-              {c.faq.eyebrow}
+                  {c.hero.prices}
+                </a>
+                <a
+                  href="#try"
+                  onClick={() => track("demo_cta", { from: "hero" })}
+                  className={secondaryBtn}
+                >
+                  {c.hero.demo}
+                </a>
+              </div>
+              <p className="mt-3 text-center text-[0.95rem] text-muted-foreground sm:text-start sm:text-base">
+                {c.hero.note}
+              </p>
             </div>
-            <h2 className="mt-2 text-3xl sm:text-4xl">{c.faq.title}</h2>
-          </div>
-          <Accordion type="single" collapsible className="mt-5">
-            {c.faq.items.map((f) => (
-              <AccordionItem key={f.q} value={f.q}>
-                <AccordionTrigger className="py-4 text-start text-base font-medium">
-                  {f.q}
-                </AccordionTrigger>
-                <AccordionContent className="pb-4 text-base leading-relaxed text-muted-foreground">
-                  {f.a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-      </section>
 
-      {/* Get prices */}
-      <section id="prices" className="scroll-mt-20 border-y border-border bg-gradient-to-b from-secondary/40 to-[color:var(--teal-soft)] px-4 py-10 sm:py-14">
-        <div className="mx-auto max-w-2xl overflow-hidden rounded-3xl border-2 border-primary/25 bg-card shadow-[0_24px_60px_-24px_rgba(0,80,160,0.35)]">
-          <div className="bg-primary px-6 py-7 text-center text-primary-foreground sm:px-10 sm:py-9">
-            <span className="inline-flex items-center rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide">
-              {c.prices.badge}
-            </span>
-            <h2 className="mt-3 text-balance text-3xl font-semibold text-primary-foreground sm:text-4xl">
-              {c.prices.title}
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-primary-foreground/90">
-              {c.prices.intro}
+            {/* Real screens from the demo */}
+            <div role="img" aria-label={c.hero.alt} className="relative mt-5 lg:mt-0 lg:pt-12">
+              <div className="me-[14%] rounded-t-[1.1rem] bg-[#0B2447] p-2 pb-0 shadow-[0_26px_50px_-18px_rgba(11,36,71,0.5)] sm:rounded-t-[1.5rem] sm:p-2.5 sm:pb-0 lg:-me-2 lg:ms-0">
+                <img
+                  src={`/hero/desk${pic}.webp`}
+                  alt=""
+                  width={1120}
+                  height={800}
+                  fetchPriority="high"
+                  className="block aspect-[7/5] w-full rounded-t-[0.7rem] object-cover object-top sm:rounded-t-[0.95rem]"
+                />
+              </div>
+              <div className="absolute bottom-0 end-0 w-[36%] rounded-t-[1.35rem] bg-[#0B2447] p-1.5 pb-0 shadow-[0_20px_40px_-12px_rgba(11,36,71,0.6)] sm:w-[31%] sm:rounded-t-[1.9rem] sm:p-2 sm:pb-0 lg:-end-5">
+                <img
+                  src={`/hero/phone${pic}.webp`}
+                  alt=""
+                  width={585}
+                  height={960}
+                  className="block w-full rounded-t-[1rem] sm:rounded-t-[1.45rem]"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* The demo: three real, clickable roles */}
+        <section id="try" className={band}>
+          <div className={wrap}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[color:var(--teal-soft)] px-3.5 py-1.5 text-[0.95rem] font-semibold text-primary">
+                <span className="h-2.5 w-2.5 rounded-full bg-available" aria-hidden="true" />
+                {c.demo.badge}
+              </span>
+              <h2 className={h2}>{c.demo.title}</h2>
+            </div>
+            <p className="mt-2 text-base text-muted-foreground sm:text-lg">{c.demo.sub}</p>
+            <ul className="mt-4 grid gap-3 md:grid-cols-3 lg:gap-4">
+              {ROLES.map((step) => {
+                const t = c.demo.roles[step.role];
+                return (
+                  <li key={step.role}>
+                    <button
+                      type="button"
+                      onClick={() => openDemo(step)}
+                      className="group flex w-full items-center gap-4 rounded-2xl border-[1.5px] border-primary/25 bg-card p-4 text-start transition hover:border-primary hover:shadow-[var(--shadow-luxe)] lg:p-5"
+                    >
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[color:var(--teal-soft)] text-primary">
+                        <step.icon className="h-6 w-6" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-lg font-semibold leading-snug">{t.title}</span>
+                        <span className="block text-[0.95rem] leading-snug text-muted-foreground">
+                          {t.copy}
+                        </span>
+                      </span>
+                      <ArrowRight
+                        className="h-5 w-5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+
+        {/* The problems on one side, the app at work on the other */}
+        <section id="tour" className={cn(band, "bg-secondary/70")}>
+          <div className={cn(wrap, "grid items-center gap-x-14 gap-y-8 lg:grid-cols-[1fr_0.85fr]")}>
+            <div>
+              <h2 className={h2}>{c.problems.title}</h2>
+              <ul className="mt-4 grid gap-3 lg:mt-6 lg:gap-4">
+                {c.problems.items.map((p, i) => {
+                  const Icon = PROBLEM_ICONS[i]!;
+                  return (
+                    <li key={p.title} className="flex gap-4 rounded-2xl bg-card p-4 lg:p-5">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color:var(--teal-soft)] text-primary">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="text-lg leading-snug">{p.title}</h3>
+                        <p className="text-[0.95rem] leading-snug text-muted-foreground lg:text-base">
+                          {p.copy}
+                        </p>
+                        <p className="mt-1.5 flex items-start gap-1.5 text-[0.95rem] font-medium leading-snug text-available-ink lg:text-base">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                          {p.fix}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <div>
+              <h2 className="mb-4 text-center text-xl sm:text-2xl">{c.demo.watchTitle}</h2>
+              <TourShowcase />
+            </div>
+          </div>
+        </section>
+
+        {/* Plans */}
+        <section id="plans" className={band}>
+          <div className={wrap}>
+            <h2 className={h2}>{c.plans.title}</h2>
+            <p className="mt-2 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              {c.plans.intro}
             </p>
+            <div className="mt-5 grid gap-3 md:grid-cols-3 lg:gap-4">
+              {PLAN_IDS.map((id, i) => {
+                const plan = c.plans.items[i]!;
+                const name = PACKAGES[id].name;
+                return (
+                  <article
+                    key={id}
+                    className="flex flex-col rounded-2xl border-[1.5px] border-border bg-card p-5 lg:p-6"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <h3 className="plan-name text-[1.7rem] leading-tight text-primary">
+                        <bdi>{name}</bdi>
+                      </h3>
+                      <span className="text-[0.95rem] text-muted-foreground">{plan.tag}</span>
+                    </div>
+                    <p className="mt-2 font-medium">{plan.line}</p>
+                    <ul className="mt-2 flex-1 space-y-1.5">
+                      {plan.bullets.map((b) => (
+                        <li key={b} className="flex items-start gap-2.5 text-base leading-snug">
+                          <Check
+                            className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+                            aria-hidden="true"
+                          />
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() => previewPlan(id)}
+                      className="mt-2 inline-flex min-h-11 items-center gap-1.5 self-start text-base font-semibold text-primary underline-offset-4 hover:underline"
+                    >
+                      {c.plans.seeDemo.replace("{name}", name)}
+                      <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="mt-4 flex flex-col gap-4 rounded-2xl bg-[color:var(--teal-soft)] p-5 sm:flex-row sm:items-center sm:justify-between lg:px-6">
+              <p className="max-w-2xl text-base font-medium leading-relaxed lg:text-lg">
+                {c.plans.priceLine}
+              </p>
+              <a
+                href="#prices"
+                onClick={() => track("intake_cta", { from: "plans" })}
+                className={cn(primaryBtn, "shrink-0")}
+              >
+                {c.plans.cta}
+              </a>
+            </div>
           </div>
-          <PriceRequest framed />
-          <ul className="grid gap-2 border-t border-border bg-secondary/40 px-6 py-4 text-sm text-muted-foreground sm:grid-cols-3 sm:px-8">
-            {c.prices.ticks.map((t) => (
-              <li key={t} className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+        </section>
 
-      {/* Contact */}
-      <section id="contact" className="scroll-mt-20">
-        <div className="mx-auto max-w-3xl px-6 py-8 sm:py-10">
-          <h2 className="text-balance text-3xl sm:text-4xl">{c.contact.title}</h2>
-          <p className="mt-2 leading-relaxed text-muted-foreground">{c.contact.body}</p>
-          <div className="mt-5">
-            <ContactForm simple />
+        {/* Questions, with the way to ask one more */}
+        <section id="faq" className={cn(band, "pt-0 lg:pt-0")}>
+          <div className={wrap}>
+            <h2 className={h2}>{c.faq.title}</h2>
+            <Accordion type="multiple" className="mt-3 grid items-start gap-x-10 lg:grid-cols-2">
+              {c.faq.items.map((f) => (
+                <AccordionItem key={f.q} value={f.q}>
+                  <AccordionTrigger className="min-h-14 py-3 text-start text-[1.05rem] font-medium">
+                    {f.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-4 text-base leading-relaxed text-muted-foreground">
+                    {f.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+            <div id="contact" className="scroll-mt-20 pt-3">
+              <p className="flex flex-wrap items-center gap-x-2 text-base">
+                {c.contact.title}
+                <button
+                  type="button"
+                  aria-expanded={contactOpen}
+                  aria-controls="contact-form"
+                  onClick={() => setContactOpen((o) => !o)}
+                  className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {c.contact.open}
+                  <Plus
+                    className={cn("h-4 w-4 transition-transform", contactOpen && "rotate-45")}
+                    aria-hidden="true"
+                  />
+                </button>
+              </p>
+              {contactOpen && (
+                <div
+                  id="contact-form"
+                  className="mt-2 max-w-2xl rounded-2xl border-[1.5px] border-border p-5 lg:p-6"
+                >
+                  <ContactForm simple />
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* A simple, hands-off picture of the app at work */}
-      <section id="tour" className="border-t border-border bg-[color:var(--teal-soft)]">
-        <div className="mx-auto max-w-5xl px-6 py-10 sm:py-12">
-          <div className="text-center">
-            <h2 className="text-3xl sm:text-4xl">{c.demo.watchTitle}</h2>
-            <p className="mt-2 text-muted-foreground">{c.demo.watchHint}</p>
+        {/* The page ends on its main action */}
+        <section
+          id="prices"
+          ref={formRef}
+          className="relative scroll-mt-16 overflow-hidden bg-gradient-to-br from-[#0A63BC] to-[#083E86] py-9 text-white lg:py-14"
+        >
+          <svg
+            viewBox="0 0 1200 200"
+            preserveAspectRatio="none"
+            className="absolute inset-x-0 bottom-0 h-40 w-full text-white/[0.07]"
+            aria-hidden="true"
+          >
+            <path d="M0 90C200 20 340 40 600 100S1000 170 1200 80V200H0Z" fill="currentColor" />
+            <path d="M0 140C240 80 420 110 640 150S1040 180 1200 130V200H0Z" fill="currentColor" />
+          </svg>
+          <div
+            className={cn(
+              wrap,
+              "relative grid items-center gap-x-14 gap-y-6 lg:grid-cols-[0.85fr_1fr]",
+            )}
+          >
+            <div>
+              <span className="inline-flex rounded-full bg-white/15 px-3.5 py-1.5 text-[0.95rem] font-semibold">
+                {c.prices.badge}
+              </span>
+              <h2 className="mt-3 text-balance text-[1.9rem] leading-tight sm:text-4xl lg:text-[2.6rem]">
+                {c.prices.title}
+              </h2>
+              <p className="mt-3 max-w-lg text-[1.05rem] leading-relaxed text-white/90 lg:text-lg">
+                {c.prices.intro}
+              </p>
+              <Ticks items={c.prices.ticks} className="mt-5 hidden lg:grid" />
+            </div>
+            <PriceRequest />
+            <Ticks items={c.prices.ticks} className="lg:hidden" />
           </div>
-          <div className="mt-6">
-            <TourShowcase />
-          </div>
-          <div className="mt-6 flex justify-center">
-            <a
-              href="#prices"
-              onClick={() => track("intake_cta", { from: "tour" })}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-base font-semibold text-primary-foreground hover:brightness-110"
-            >
-              {c.header.prices}
-              <ArrowRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
       <SiteFooter />
 
-      {/* Phone only: keeps both actions one tap away once the hero is out of view */}
+      {/* Phone only: keeps both actions one tap away between the hero and the form */}
       <div
-        className={`fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-300 md:hidden ${
-          showBar ? "translate-y-0" : "translate-y-full"
-        }`}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 px-4 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur transition-transform duration-300 md:hidden",
+          showBar ? "translate-y-0" : "translate-y-full",
+        )}
         aria-hidden={!showBar}
       >
-        {/* Left = demo (soft), right = the main call to action (solid blue), on both languages */}
-        <div dir="ltr" className="mx-auto flex max-w-md gap-2">
-          <Button
-            asChild
-            variant="outline"
-            className="h-12 flex-1 rounded-full border-primary/30 bg-[color:var(--teal-soft)] text-primary hover:bg-[color:var(--teal-soft)]/70"
+        <div className="mx-auto flex max-w-md gap-2">
+          <a
+            href="#prices"
             tabIndex={showBar ? 0 : -1}
+            onClick={() => track("intake_cta", { from: "bar" })}
+            className="inline-flex h-12 flex-[1.25] items-center justify-center rounded-2xl bg-primary text-base font-semibold text-primary-foreground"
           >
-            <a href="#try" dir={c.dir} onClick={() => track("demo_cta", { from: "bar" })}>
-              {c.bar.demo}
-            </a>
-          </Button>
-          <Button
-            asChild
-            className="h-12 flex-[1.3] rounded-full text-base font-semibold shadow-md"
+            {c.bar.prices}
+          </a>
+          <a
+            href="#try"
             tabIndex={showBar ? 0 : -1}
+            onClick={() => track("demo_cta", { from: "bar" })}
+            className="inline-flex h-12 flex-1 items-center justify-center rounded-2xl border-[1.5px] border-primary/35 text-base font-semibold text-primary"
           >
-            <a href="#prices" dir={c.dir} onClick={() => track("intake_cta", { from: "bar" })}>
-              {c.bar.prices}
-            </a>
-          </Button>
+            {c.bar.demo}
+          </a>
         </div>
       </div>
     </div>
+  );
+}
+
+function Ticks({ items, className }: { items: string[]; className?: string }) {
+  return (
+    <ul className={cn("grid gap-2.5 text-base leading-snug text-white/95", className)}>
+      {items.map((t) => (
+        <li key={t} className="flex items-start gap-2.5">
+          <Check
+            className="mt-0.5 h-5 w-5 shrink-0 text-[color:var(--champagne)]"
+            aria-hidden="true"
+          />
+          {t}
+        </li>
+      ))}
+    </ul>
   );
 }

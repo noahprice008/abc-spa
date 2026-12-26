@@ -82,7 +82,7 @@ export function AgentChat() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-24 right-5 z-50 flex h-[27rem] w-[min(22rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-[color:var(--gold)]/30 bg-background shadow-[var(--shadow-luxe)]">
+        <div className="fixed bottom-24 end-5 z-50 flex h-[27rem] w-[min(22rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-[color:var(--gold)]/30 bg-background shadow-[var(--shadow-luxe)]">
           <div className="flex items-center justify-between border-b border-[color:var(--gold)]/25 px-4 py-3">
             <div>
               <div className="font-serif text-base leading-tight">Spa Concierge</div>
@@ -170,7 +170,7 @@ export function AgentChat() {
 
       <Button
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-5 right-5 z-50 h-14 w-14 rounded-full shadow-[var(--shadow-luxe)]"
+        className="fixed bottom-5 end-5 z-50 h-14 w-14 rounded-full shadow-[var(--shadow-luxe)]"
         aria-label="Open the demo assistant"
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}

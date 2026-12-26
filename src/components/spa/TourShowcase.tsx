@@ -80,7 +80,7 @@ export function TourShowcase() {
   }, [running, phase, tap, calm, next]);
 
   return (
-    <div ref={root} className="mx-auto w-full max-w-[26rem]" dir="ltr">
+    <div ref={root} className="mx-auto w-full max-w-[19rem] sm:max-w-[23rem]" dir="ltr">
       <div
         role="img"
         aria-label={tc.aria}
@@ -158,17 +158,17 @@ export function TourShowcase() {
       </div>
 
       {/* What the screen shows, and where else it works. No controls. */}
-      <div dir={dirOfText} className="mt-4 text-center" aria-hidden="true">
+      <div dir={dirOfText} className="mt-4 min-h-[4.6rem] text-center" aria-hidden="true">
         <div key={slide.id} className="tour-label font-serif text-lg leading-tight sm:text-xl">
           {text.title}
         </div>
-        <p key={`${slide.id}-c`} className="tour-label mt-1 text-sm text-muted-foreground">
+        <p key={`${slide.id}-c`} className="tour-label mt-1 text-base leading-snug text-muted-foreground">
           {text.caption}
         </p>
       </div>
       <p
         dir={dirOfText}
-        className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground"
+        className="mt-3 flex items-center justify-center gap-2 text-[0.95rem] text-muted-foreground"
       >
         <Smartphone className="h-4 w-4" aria-hidden="true" />
         <Tablet className="h-4 w-4" aria-hidden="true" />

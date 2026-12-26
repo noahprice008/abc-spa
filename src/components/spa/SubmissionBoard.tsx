@@ -78,7 +78,7 @@ export function SubmissionBoard() {
             {waiting.length > 0 && (
               <Badge variant="outline">{waiting.length} still to submit</Badge>
             )}
-            <div className="ml-auto flex flex-wrap gap-2">
+            <div className="ms-auto flex flex-wrap gap-2">
               <Button
                 size="sm"
                 disabled={waiting.length === 0}
@@ -89,7 +89,7 @@ export function SubmissionBoard() {
                   );
                 }}
               >
-                <BellRing className="mr-1 h-4 w-4" /> Remind {waiting.length || ""} waiting
+                <BellRing className="me-1 h-4 w-4" /> Remind {waiting.length || ""} waiting
               </Button>
               <Button
                 size="sm"
@@ -100,7 +100,7 @@ export function SubmissionBoard() {
                   toast.success("Week locked. Therapists can no longer change it.");
                 }}
               >
-                <Lock className="mr-1 h-4 w-4" /> {locked ? "Week locked" : "Lock this week"}
+                <Lock className="me-1 h-4 w-4" /> {locked ? "Week locked" : "Lock this week"}
               </Button>
             </div>
           </div>
@@ -108,7 +108,7 @@ export function SubmissionBoard() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
+                <tr className="text-xs [&>th]:text-start uppercase tracking-wider text-muted-foreground">
                   <th className="py-2">Therapist</th>
                   <th>Status</th>
                   <th>Hours open</th>
@@ -137,7 +137,7 @@ export function SubmissionBoard() {
                     <td>
                       {r.hoursOpen}
                       {r.status === "submitted" && r.hoursOpen === 0 && (
-                        <span className="ml-2 text-xs text-destructive">
+                        <span className="ms-2 text-xs text-destructive">
                           confirmed with no hours
                         </span>
                       )}

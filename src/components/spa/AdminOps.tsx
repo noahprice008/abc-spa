@@ -169,14 +169,14 @@ export function InboxPanel() {
           <div key={m.id} className="rounded-lg border border-border/60 p-4 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-medium">
-                {m.name} {!m.read && <Badge className="ml-2">New</Badge>}
+                {m.name} {!m.read && <Badge className="ms-2">New</Badge>}
               </div>
               <div className="text-xs text-muted-foreground">
                 {format(new Date(m.created_at), "EEE d MMM, HH:mm")}
               </div>
             </div>
             <div className="mt-1 text-xs text-muted-foreground">
-              <Mail className="mr-1 inline h-3 w-3" />
+              <Mail className="me-1 inline h-3 w-3" />
               {m.email}
               {m.phone ? ` · ${m.phone}` : ""}
             </div>
