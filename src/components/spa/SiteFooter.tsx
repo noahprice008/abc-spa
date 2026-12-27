@@ -9,6 +9,15 @@ import { track } from "@/lib/tracking";
 const link =
   "inline-flex min-h-11 items-center gap-1 text-base text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline";
 
+/** The rest of ELEVEX. English site only: those pages are in English, so the Hebrew site keeps its one link to ELEVEX. */
+const tag = "utm_source=spaflow&utm_medium=site&utm_campaign=footer";
+const GROUP: [string, string, string][] = [
+  ["Digital offices", "Your whole business on one screen", `https://myoffice.elevex.digital/?${tag}`],
+  ["Apps, websites and social media", "Designed, built and run for you", `https://elevex.digital/solutions?${tag}`],
+  ["Time-Saver Review", "See what could be automated", `https://consult.elevex.digital/?${tag}`],
+  ["More of our products", "Free apps for travel and everyday life", `https://elevex.digital/?${tag}#products`],
+];
+
 /** Compact footer for the landing page and the pages around the intake. */
 export function SiteFooter() {
   const copy = useCopy();
@@ -48,6 +57,21 @@ export function SiteFooter() {
             </ExternalLink>
           </nav>
         </div>
+        {copy.dir === "ltr" && (
+          <nav aria-label="More from ELEVEX" className="mt-5 border-t border-border pt-5">
+            <h2 className="text-base font-semibold">More from ELEVEX</h2>
+            <ul className="mt-1 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+              {GROUP.map(([name, line, href]) => (
+                <li key={href}>
+                  <ExternalLink href={href} className="group flex min-h-11 flex-col justify-center py-1.5">
+                    <span className="font-semibold text-primary underline-offset-4 group-hover:underline">{name}</span>
+                    <span className="text-[0.95rem] text-muted-foreground">{line}</span>
+                  </ExternalLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
           © {new Date().getFullYear()} <bdi>{copy.header.name}</bdi>{" "}
           <bdi>{copy.header.tagline}</bdi> · <bdi>{SPA_NAME}</bdi>: {c.fictional}

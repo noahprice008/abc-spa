@@ -34,6 +34,8 @@ export interface FunnelCopy {
     seeDemo: string;
     items: { tag: string; line: string; bullets: string[] }[];
     cta: string;
+    /** The ELEVEX bundle. English site only: the other products are sold in English. */
+    bundle: { title: string; body: string; link: string } | null;
   };
   faq: { title: string; items: { q: string; a: string }[] };
   prices: { badge: string; title: string; intro: string; ticks: string[] };
@@ -45,6 +47,10 @@ export interface FunnelCopy {
     choose: string;
     more: string;
     moreHint: string;
+    /** Other ELEVEX products for the bundle. Empty on the Hebrew site. */
+    extras: string[];
+    extrasTitle: string;
+    extrasHint: string;
     note: string;
     privacy: string;
     wishes: Record<string, string>;
@@ -205,6 +211,11 @@ const en: FunnelCopy = {
       },
     ],
     cta: "Get my price",
+    bundle: {
+      title: "Bundle & Save 20%",
+      body: "Take SpaFlow with any other ELEVEX product and save 20% on all of them: the build fee and every month, for as long as you stay. Choose social media run for you, a digital office, or an app.",
+      link: "See what else we do",
+    },
   },
   faq: {
     title: "Good to know",
@@ -230,6 +241,10 @@ const en: FunnelCopy = {
         a: "Yes, anytime. You can move up from Basic to Plus or Pro whenever you are ready. The build fee for an upgrade is quoted to you before you decide.",
       },
       {
+        q: "Is there a discount if I take more than SpaFlow?",
+        a: "Yes. Take SpaFlow with any other ELEVEX product, such as social media run for you or a digital office, and you save 20% on all of them: the build fee and every month, for as long as you stay. Reply to your price email before you pay, and we send you one order with the discount taken off.",
+      },
+      {
         q: "What happens after I ask for my price?",
         a: `You get an email with your prices and three plans. Choose one with a single tap.${PAYPAL_LIVE ? " You see your order, pay securely with PayPal, and tell us about your team and treatments. Then we build." : ""} If you have a question, just reply to that email.`,
       },
@@ -253,6 +268,9 @@ const en: FunnelCopy = {
     choose: "Choose your country",
     more: "Tell us what you need (optional)",
     moreHint: "Tap all that apply. It helps us suggest a plan.",
+    extras: ["Social media run for us", "A digital office", "Our own app"],
+    extrasTitle: "Anything else for your spa? (optional)",
+    extrasHint: "Take any two or more and save 20% on all of them.",
     note: "We email your price and one reminder. No obligation.",
     privacy: "Privacy",
     wishes: {
@@ -462,6 +480,7 @@ const he: FunnelCopy = {
       },
     ],
     cta: "קבלו מחיר",
+    bundle: null,
   },
   faq: {
     title: "טוב לדעת",
@@ -510,6 +529,9 @@ const he: FunnelCopy = {
     choose: "בחרו מדינה",
     more: "ספרו לנו מה אתם צריכים (לא חובה)",
     moreHint: "סמנו את כל מה שמתאים. זה עוזר לנו להציע חבילה.",
+    extras: [],
+    extrasTitle: "",
+    extrasHint: "",
     note: "נשלח לכם את המחיר ותזכורת אחת. בלי התחייבות.",
     privacy: "פרטיות",
     wishes: {

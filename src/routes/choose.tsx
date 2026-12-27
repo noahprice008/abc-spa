@@ -47,6 +47,8 @@ const COPY = {
     payPlain: "Continue to PayPal",
     opening: "Opening PayPal…",
     secure: "Secure payment by PayPal. We never see your card details.",
+    bundle:
+      "Taking another ELEVEX product too? Reply to your price email before you pay, and we will send you one order with 20% off all of it.",
     guarantee:
       "Our guarantee: if what we launch doesn't do what we agreed in writing, and we can't fix it within 14 days, we refund your build fee.",
     nextTitle: "What happens next",
@@ -69,7 +71,7 @@ const COPY = {
     changed:
       "Changed your mind? Reply to that email. Nothing is final until you confirm the build with us.",
     failed:
-      "We could not save that. Please try again, or reply to your price email and tell us which package you want.",
+      "We could not save that. Please try again, or reply to your price email and tell us which plan you want.",
     badTitle: "This link isn't valid",
     badBody:
       "Please use the button in your price email, or just reply to it and we will sort it out.",
@@ -94,6 +96,7 @@ const COPY = {
     payPlain: "המשך לפייפאל",
     opening: "פותחים את פייפאל…",
     secure: "תשלום מאובטח דרך פייפאל. אנחנו לא רואים את פרטי הכרטיס שלכם.",
+    bundle: "",
     guarantee:
       "האחריות שלנו: אם מה שהשקנו לא עושה את מה שסיכמנו בכתב, ולא נצליח לתקן זאת תוך 14 יום, נחזיר לכם את עלות הבנייה.",
     nextTitle: "מה קורה עכשיו",
@@ -254,6 +257,9 @@ function Choose() {
             </div>
             {paying && (
               <>
+                {t.bundle && (
+                  <p className="mt-6 rounded-xl bg-secondary p-4 leading-relaxed">{t.bundle}</p>
+                )}
                 <p className="mt-6 leading-relaxed">{t.guarantee}</p>
                 <h2 className="mt-8 text-2xl">{t.nextTitle}</h2>
                 <ol className="mt-4 space-y-3">

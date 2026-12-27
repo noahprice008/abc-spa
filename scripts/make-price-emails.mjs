@@ -28,7 +28,7 @@ const L = {
     dir: "ltr",
     align: "left",
     footer:
-      'ELEVEX &middot; Digital Solutions &amp; Systems Development<br><a href="https://elevex.digital" style="color:#7a879c;">elevex.digital</a> &middot; You are receiving this because you asked for SpaFlow prices at spa.elevex.digital.',
+      'More from ELEVEX: <a href="https://myoffice.elevex.digital/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=spaflow" style="color:#2563eb;">Digital offices</a> &middot; <a href="https://elevex.digital/solutions?utm_source=email&amp;utm_medium=email&amp;utm_campaign=spaflow" style="color:#2563eb;">Apps, websites and social media</a> &middot; <a href="https://consult.elevex.digital/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=spaflow" style="color:#2563eb;">Time-Saver Review</a><br>ELEVEX &middot; Digital Solutions &amp; Systems Development<br><a href="https://elevex.digital" style="color:#7a879c;">elevex.digital</a> &middot; You are receiving this because you asked for SpaFlow prices at spa.elevex.digital.',
     month: " a month",
     build: (m) => `One-off build fee of ${m}, which includes your first month.`,
     choose: (n) => `Choose ${n}`,
@@ -94,17 +94,17 @@ const T = {
   en: {
     kicker: ["Your prices", "A quick reminder", "Thank you"],
     heading: [
-      "Pick the package that fits your spa",
+      "Pick the plan that fits your spa",
       "Your prices are still waiting",
       "We have your choice",
     ],
     summaryTitle: "What you told us",
     intro: (cur) =>
-      "Hi ZZNAMEZZ, thank you for telling us about your spa. Here are your three packages in " +
+      "Hi ZZNAMEZZ, thank you for telling us about your spa. Here are your three plans in " +
       cur +
       ". Choose one with a single tap, with no obligation.",
     reminder:
-      "Hi ZZNAMEZZ, a gentle reminder that your price list is open. Pick a package with one tap, or reply with any question.",
+      "Hi ZZNAMEZZ, a gentle reminder that your price list is open. Pick a plan with one tap, or reply with any question.",
     confirm:
       "Hi ZZNAMEZZ, thank you. We have recorded your choice and will email you the next steps shortly.",
     optionsNote:
@@ -121,8 +121,8 @@ const T = {
       "This short form tells us about your team, treatments and hours, so we can build around you. It takes about ten minutes and you can save and come back.",
     briefButton: "Open the set-up form",
     pre: [
-      "Your three packages and prices. Choose one with a single tap.",
-      "Your package prices are still open.",
+      "Your three plans and prices. Choose one with a single tap.",
+      "Your prices are still open.",
       "We have your choice. Next steps follow shortly.",
     ],
   },
@@ -170,6 +170,9 @@ const brief = (lang) => {
 </td></tr></table>`;
 };
 
+/** The ELEVEX bundle, locked 27 Dec 2026: any two or more products, 20% off all of them. English emails only. */
+const bundle = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eaf3ff" style="background:#eaf3ff;border-radius:14px;margin:0 0 14px 0;"><tr><td style="padding:18px 22px;font-family:${F};font-size:15px;line-height:1.5;color:#0f1b2d;"><strong>Bundle &amp; Save 20%.</strong> Take SpaFlow with any other ELEVEX product, such as social media run for you or a digital office, and save 20% on all of them: the build fee and every month. <strong>Want more than SpaFlow? Reply before you pay</strong>, and we will send you one order with the 20% taken off.</td></tr></table>`;
+
 let count = 0;
 for (const lang of ["en", "he"]) {
   const t = T[lang];
@@ -187,7 +190,7 @@ for (const lang of ["en", "he"]) {
         t.kicker[0],
         t.heading[0],
         t.intro(cur),
-        summary + "ZZSUGGESTZZ" + cards + note(t.optionsNote),
+        summary + "ZZSUGGESTZZ" + cards + (lang === "en" ? bundle : "") + note(t.optionsNote),
         t.pre[0],
       ),
     );
@@ -199,7 +202,7 @@ for (const lang of ["en", "he"]) {
         t.kicker[1],
         t.heading[1],
         t.reminder,
-        cards + note(t.reminderNote),
+        cards + (lang === "en" ? bundle : "") + note(t.reminderNote),
         t.pre[1],
       ),
     );

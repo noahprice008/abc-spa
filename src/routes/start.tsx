@@ -165,7 +165,7 @@ function StartPage() {
               "There is nothing more for you to do right now. We will email you about your build."
             ) : (
               <>
-                We have sent your prices to {form.email}. Choose a package with one tap when you are
+                We have sent your prices to {form.email}. Choose a plan with one tap when you are
                 ready. If it is not there in a few minutes, look in your spam folder.
               </>
             )}
@@ -512,7 +512,7 @@ function StartPage() {
                 hint={
                   orderRef
                     ? "Tick everything you would like."
-                    : "Tick everything you would like. We use this to suggest the right package for your price list."
+                    : "Tick everything you would like. We use this to suggest the right plan for your price list."
                 }
               >
                 <div className="space-y-2">

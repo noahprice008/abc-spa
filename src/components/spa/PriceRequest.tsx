@@ -37,6 +37,7 @@ export function PriceRequest() {
     country: lang === "he" ? "IL" : "",
   });
   const [wishes, setWishes] = useState<string[]>([]);
+  const [extras, setExtras] = useState<string[]>([]);
   const [more, setMore] = useState(false);
   const [trap, setTrap] = useState(false);
   const [status, setStatus] = useState<Status>("editing");
@@ -82,7 +83,9 @@ export function PriceRequest() {
           currency: currencyForCountry(lang === "he" ? "IL" : form.country),
           features: ["staffScheduling", ...wishes],
           locations: wishes.includes("advancedOperations") ? "2" : "1",
-          notes: "Quick price request from the home page.",
+          notes: extras.length
+            ? `Quick price request from the home page. BUNDLE, 20% off all of it. Also wants: ${extras.join(", ")}.`
+            : "Quick price request from the home page.",
           consent: true,
           language: lang,
           utm: attribution(),
@@ -270,6 +273,36 @@ export function PriceRequest() {
           </div>
         )}
       </div>
+
+      {c.extras.length > 0 && (
+        <div role="group" aria-label={c.extrasTitle} className="mt-3 rounded-xl bg-secondary/70 p-3.5">
+          <p className="text-base font-medium">{c.extrasTitle}</p>
+          <p className="text-[0.95rem] text-muted-foreground">{c.extrasHint}</p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {c.extras.map((name) => {
+              const on = extras.includes(name);
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() =>
+                    setExtras((x) => (on ? x.filter((y) => y !== name) : [...x, name]))
+                  }
+                  className={cn(
+                    "min-h-11 rounded-full border-[1.5px] px-4 text-[0.95rem] transition-colors",
+                    on
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-input bg-background hover:border-primary",
+                  )}
+                >
+                  {name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {sendError && (
         <p role="alert" className="mt-3 text-base font-medium text-destructive">

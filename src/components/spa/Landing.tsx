@@ -302,6 +302,23 @@ function LandingInner({ lang }: { lang: FunnelLang }) {
                 {c.plans.cta}
               </a>
             </div>
+            {c.plans.bundle && (
+              <div className="mt-4 rounded-2xl border border-border bg-card p-5 lg:px-6">
+                <h3 className="text-xl font-semibold lg:text-2xl">{c.plans.bundle.title}</h3>
+                <p className="mt-1.5 max-w-3xl text-base leading-relaxed lg:text-lg">
+                  {c.plans.bundle.body}
+                </p>
+                <a
+                  href="https://elevex.digital/solutions?utm_source=spaflow&utm_medium=site&utm_campaign=bundle"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {c.plans.bundle.link}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            )}
           </div>
         </section>
 

@@ -7,11 +7,11 @@
  * email. The n8n workflow "ELEVEX Checkout: PayPal (shared)" charges from its own copy: change both together.
  * Each pair is [monthly plan, build fee]. The build fee is set by hand ($299 / $399 / $499) and includes the first month. The other currencies are converted from USD and rounded to end in 9; ILS fees are set by hand (999, 1499, 1999). The monthly plan starts from month two.
  * Upgrade build fees are quoted per client, so they are not listed here.
- * USD is the master price list. The other currencies are rounded up from it.
+ * USD is the master price list. The other currencies are rounded up from it, except GBP, which equals the other ELEVEX products (locked 27 Dec 2026).
  */
 export const CURRENCIES = {
   USD: { symbol: "$", rise: [99, 299], climb: [199, 399], summit: [299, 499] },
-  GBP: { symbol: "£", rise: [79, 239], climb: [159, 319], summit: [239, 399] },
+  GBP: { symbol: "£", rise: [79, 239], climb: [149, 299], summit: [219, 379] },
   CAD: { symbol: "CA$", rise: [139, 419], climb: [279, 559], summit: [419, 699] },
   ILS: { symbol: "₪", rise: [349, 999], climb: [699, 1499], summit: [999, 1999] },
   EUR: { symbol: "€", rise: [89, 269], climb: [179, 359], summit: [269, 449] },
