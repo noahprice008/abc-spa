@@ -20,6 +20,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { LogoMark, ProductLogo } from "@/components/spa/Logo";
+import { QuickShare } from "@/components/spa/QuickShare";
 import { SPA_NAME } from "@/lib/brand";
 import { currentUser, store, useSpaStore } from "@/lib/spa-store";
 import { guideCopy } from "@/lib/demo-guide-copy";
@@ -118,6 +119,7 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <QuickShare className={landing ? undefined : "max-md:hidden"} />
           {landing ? (
             <>
               <Button
@@ -241,6 +243,11 @@ export function SiteHeader({ variant = "app" }: { variant?: "landing" | "app" })
                 </SheetTitle>
                 <SheetDescription>{c.header.tagline}</SheetDescription>
               </SheetHeader>
+              {!landing && (
+                <div className="mt-4 flex justify-end md:hidden">
+                  <QuickShare inMenu />
+                </div>
+              )}
               <div className="mt-6 flex flex-col gap-1">
                 {landing
                   ? landingNav.map((n) => (
