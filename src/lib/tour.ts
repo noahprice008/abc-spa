@@ -41,7 +41,7 @@ export const TOUR_SLIDES: TourSlide[] = [
     id: "g3",
     group: "Guest",
     title: "Pick a time",
-    caption: "Free hours only. Nobody gets double booked.",
+    caption: "Free hours only. Nobody gets double-booked.",
     tap: { x: 25.5, y: 59.1 },
     tapHe: { x: 25.5, y: 69.1 },
   },

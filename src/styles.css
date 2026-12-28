@@ -340,3 +340,6 @@
 header.sticky {
   box-shadow: 0 10px 28px -22px oklch(0.35 0.08 245 / 0.45);
 }
+
+/* Some fonts join f with l or i into one shape, which reads as a spelling mistake ("floor"). Keep the letters apart. */
+html, button, input, select, textarea { font-variant-ligatures: no-common-ligatures; }
