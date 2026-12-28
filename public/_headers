@@ -1,0 +1,50 @@
+/assets/*
+  cache-control: public, max-age=31536000, immutable
+
+/hero/*
+  cache-control: public, max-age=604800
+
+/tour/*
+  cache-control: public, max-age=604800
+
+/fonts/*
+  cache-control: public, max-age=31536000, immutable
+
+/apple-touch-icon.png
+  cache-control: public, max-age=604800
+
+/favicon-32.png
+  cache-control: public, max-age=604800
+
+/favicon.png
+  cache-control: public, max-age=604800
+
+/favicon.ico
+  cache-control: public, max-age=604800
+
+/favicon.svg
+  cache-control: public, max-age=604800
+
+/icon-192.png
+  cache-control: public, max-age=604800
+
+/icon-512.png
+  cache-control: public, max-age=604800
+
+/icon-maskable-512.png
+  cache-control: public, max-age=604800
+
+/logo.png
+  cache-control: public, max-age=604800
+
+/logo.svg
+  cache-control: public, max-age=604800
+
+/og-image.jpg
+  cache-control: public, max-age=604800
+
+/og-image-he.jpg
+  cache-control: public, max-age=604800
+
+/manifest.webmanifest
+  cache-control: public, max-age=604800

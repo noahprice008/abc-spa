@@ -148,7 +148,7 @@
   --unavailable-soft: oklch(0.96 0.03 25);
   --unavailable-ink: oklch(0.45 0.16 27);
   --gradient-hero: linear-gradient(135deg, oklch(0.5 0.15 245 / 0.7), oklch(0.3 0.08 255 / 0.55));
-  --shadow-luxe: 0 24px 60px -30px oklch(0.4 0.12 245 / 0.4);
+  --shadow-luxe: 0 28px 64px -28px oklch(0.4 0.12 245 / 0.46), 0 8px 18px -10px oklch(0.35 0.08 245 / 0.18);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -334,4 +334,9 @@
   }
   .wave-divider { display: block; width: 100%; height: 28px; }
   @media (prefers-reduced-motion: reduce) { .tour-cursor-press { animation: none; } }
+}
+
+/* Light depth only: same colours, same layout. */
+header.sticky {
+  box-shadow: 0 10px 28px -22px oklch(0.35 0.08 245 / 0.45);
 }

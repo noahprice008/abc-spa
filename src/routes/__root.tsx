@@ -24,6 +24,7 @@ import { captureAttribution } from "@/lib/tracking";
 import { ConsentBanner } from "@/components/spa/ConsentBanner";
 import { FUNNEL } from "@/lib/funnel-copy";
 import { PRODUCT_NAME, SITE_URL } from "@/lib/brand";
+import { splashBootScript, splashCss } from "@/lib/splash-settings";
 
 function NotFoundComponent() {
   return (
@@ -118,12 +119,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: SITE_TITLE },
       { property: "og:description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: `${SITE_URL}/` },
       {
         property: "og:image",
-        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg?v=3`,
+        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg?v=4`,
       },
+      { property: "og:image:type", content: "image/jpeg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content: metaFor(match.context.siteMarket).title,
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: metaFor(match.context.siteMarket).title },
       {
@@ -132,7 +139,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         name: "twitter:image",
-        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg?v=3`,
+        content: `${SITE_URL}/${match.context.siteMarket === "il" ? "og-image-he" : "og-image"}.jpg?v=4`,
+      },
+      {
+        name: "twitter:image:alt",
+        content: metaFor(match.context.siteMarket).title,
       },
     ],
     scripts: [
@@ -142,9 +153,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg?v=2", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon-32.png?v=2", type: "image/png", sizes: "32x32" },
+      { rel: "icon", href: "/favicon-32.png?v=3", type: "image/png", sizes: "32x32" },
       { rel: "icon", href: "/favicon.ico?v=2", sizes: "any" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2", sizes: "180x180" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=3", sizes: "180x180" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       {
         rel: "preload",
@@ -163,8 +174,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <style dangerouslySetInnerHTML={{ __html: splashCss() }} />
+        <script dangerouslySetInnerHTML={{ __html: splashBootScript() }} />
         <HeadContent />
       </head>
       <body>

@@ -147,19 +147,25 @@ function LandingInner({ lang }: { lang: FunnelLang }) {
               <div className="me-[14%] rounded-t-[1.1rem] bg-[#0B2447] p-2 pb-0 shadow-[0_26px_50px_-18px_rgba(11,36,71,0.5)] sm:rounded-t-[1.5rem] sm:p-2.5 sm:pb-0 lg:-me-2 lg:ms-0">
                 <img
                   src={`/hero/desk${pic}.webp`}
+                  srcSet={`/hero/desk${pic}-780.webp 780w, /hero/desk${pic}.webp 1120w`}
+                  sizes="(max-width: 1023px) 86vw, 560px"
                   alt=""
                   width={1120}
                   height={800}
                   fetchPriority="high"
+                  decoding="async"
                   className="block aspect-[7/5] w-full rounded-t-[0.7rem] object-cover object-top sm:rounded-t-[0.95rem]"
                 />
               </div>
               <div className="absolute bottom-0 end-0 w-[36%] rounded-t-[1.35rem] bg-[#0B2447] p-1.5 pb-0 shadow-[0_20px_40px_-12px_rgba(11,36,71,0.6)] sm:w-[31%] sm:rounded-t-[1.9rem] sm:p-2 sm:pb-0 lg:-end-5">
                 <img
                   src={`/hero/phone${pic}.webp`}
+                  srcSet={`/hero/phone${pic}-390.webp 390w, /hero/phone${pic}.webp 585w`}
+                  sizes="(max-width: 1023px) 36vw, 180px"
                   alt=""
                   width={585}
                   height={960}
+                  decoding="async"
                   className="block w-full rounded-t-[1rem] sm:rounded-t-[1.45rem]"
                 />
               </div>
