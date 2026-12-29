@@ -76,7 +76,7 @@ describe("rooms", () => {
   it("will not remove a room that upcoming bookings need", () => {
     const s0 = store.get();
     const customer = s0.users.find((u) => u.role === "customer")!;
-    const date = addDaysISO(todayISO(), 45);
+    const date = addDaysISO(todayISO(), 160);
     const hour = HOUR_SLOTS[3];
     let booked = 0;
     for (const t of s0.users.filter((u) => u.role === "therapist" && u.approved)) {
@@ -121,7 +121,7 @@ describe("reschedule", () => {
 
   it("refuses a time when nobody is free, and leaves the booking where it was", () => {
     const b = future()[0];
-    const res = store.rescheduleBooking(b.id, addDaysISO(todayISO(), 90), HOUR_SLOTS[0]);
+    const res = store.rescheduleBooking(b.id, addDaysISO(todayISO(), 190), HOUR_SLOTS[0]);
     assert.equal(res.ok, false);
     const after = store.get().bookings.find((x) => x.id === b.id)!;
     assert.equal(after.date, b.date);
@@ -162,7 +162,7 @@ describe("waitlist", () => {
     const s = store.get();
     const c = s.users.find((u) => u.role === "customer")!;
     // Pick a day far away so nobody has hours, join, then open a therapist hour: no cancellation yet.
-    const date = addDaysISO(todayISO(), 60);
+    const date = addDaysISO(todayISO(), 160);
     const t = s.treatments.find((x) => x.active && x.duration_minutes <= 60)!;
     store.joinWaitlist(c.id, t.id, date);
     assert.equal(store.get().waitlist[0].status, "waiting");

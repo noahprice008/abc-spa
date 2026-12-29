@@ -292,6 +292,69 @@ const baseSeedUsers: User[] = [
     role: "customer",
   },
   {
+    id: "u_c7",
+    email: "grace.turner@example.com",
+    full_name: "Grace Turner",
+    phone: "+1 555 0116",
+    role: "customer",
+  },
+  {
+    id: "u_c8",
+    email: "daniel.brooks@example.com",
+    full_name: "Daniel Brooks",
+    phone: "+1 555 0117",
+    role: "customer",
+  },
+  {
+    id: "u_c9",
+    email: "chloe.martin@example.com",
+    full_name: "Chloe Martin",
+    phone: "+1 555 0118",
+    role: "customer",
+  },
+  {
+    id: "u_c10",
+    email: "owen.ellis@example.com",
+    full_name: "Owen Ellis",
+    phone: "+1 555 0119",
+    role: "customer",
+  },
+  {
+    id: "u_c11",
+    email: "ava.morgan@example.com",
+    full_name: "Ava Morgan",
+    phone: "+1 555 0120",
+    role: "customer",
+  },
+  {
+    id: "u_c12",
+    email: "lucas.reed@example.com",
+    full_name: "Lucas Reed",
+    phone: "+1 555 0121",
+    role: "customer",
+  },
+  {
+    id: "u_c13",
+    email: "hannah.scott@example.com",
+    full_name: "Hannah Scott",
+    phone: "+1 555 0122",
+    role: "customer",
+  },
+  {
+    id: "u_c14",
+    email: "ryan.foster@example.com",
+    full_name: "Ryan Foster",
+    phone: "+1 555 0123",
+    role: "customer",
+  },
+  {
+    id: "u_c15",
+    email: "zoe.campbell@example.com",
+    full_name: "Zoe Campbell",
+    phone: "+1 555 0124",
+    role: "customer",
+  },
+  {
     id: "u_t1",
     email: "amelia@abcspa.com",
     full_name: "Amelia Rivers",
@@ -473,6 +536,12 @@ function seedUsersFor(): User[] {
   }));
 }
 
+/** Sample data runs from two weeks back to twenty weeks ahead, so a guest can always browse more than four months. */
+export const SEED_DAYS_BACK = 14;
+export const SEED_DAYS_AHEAD = 140;
+/** The first six weeks are busy. The weeks after that are booked more lightly, as in real life. */
+const BUSY_DAYS_AHEAD = 42;
+
 const SEED_THERAPIST_IDS = ["u_t1", "u_t2", "u_t3", "u_t4", "u_t5"];
 
 function buildSeedAvailability(): Availability[] {
@@ -480,7 +549,7 @@ function buildSeedAvailability(): Availability[] {
   const out: Availability[] = [];
   let n = 0;
   SEED_THERAPIST_IDS.forEach((tid) => {
-    for (let d = -14; d < 42; d++) {
+    for (let d = -SEED_DAYS_BACK; d < SEED_DAYS_AHEAD; d++) {
       for (const h of HOUR_SLOTS) {
         if ((h + d + 14) % 3 !== 0) {
           out.push({
@@ -500,13 +569,14 @@ function buildSeedAvailability(): Availability[] {
 function buildSeedBookings(availability: Availability[], now: Date): Booking[] {
   const seedUsers = seedUsersFor();
   const customers = seedUsers.filter((u) => u.role === "customer").map((u) => u.id);
+  const regulars = customers.slice(0, 6);
   const therapists = seedUsers.filter((u) => u.role === "therapist");
   const today = todayISO(now);
   const base: State = {
     session: { userId: null },
     users: seedUsers,
     treatments: seedMenu(),
-    availability,
+    availability: [],
     bookings: [],
     confirmations: [],
     locks: [],
@@ -524,33 +594,50 @@ function buildSeedBookings(availability: Availability[], now: Date): Booking[] {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
   };
-  // Two weeks of history and six weeks ahead, so a guest can browse a full month of real-looking days.
-  for (let attempt = 0; attempt < 20000 && out.length < 260; attempt++) {
-    const dOff = Math.floor(rand() * 56) - 14;
-    const h = HOUR_SLOTS[Math.floor(rand() * HOUR_SLOTS.length)];
-    const treatment = base.treatments[Math.floor(rand() * base.treatments.length)];
-    const therapist = therapists[Math.floor(rand() * therapists.length)];
-    const customer = customers[Math.floor(rand() * customers.length)];
-    const date = addDaysISO(today, dOff);
-    const check = checkTherapistFor({ ...base, bookings: out }, therapist, date, h, treatment, {
-      allowPast: true,
-      requireQualification: true,
-    });
-    if (!check.ok) continue;
-    const room = pickRoom({ ...base, bookings: out }, date, h, slotsForTreatment(treatment));
-    out.push({
-      id: `bk${out.length + 1}`,
-      room_id: room?.id,
-      customer_id: customer,
-      therapist_id: therapist.id,
-      treatment_id: treatment.id,
-      date,
-      hour_slot: h,
-      duration_slots: slotsForTreatment(treatment),
-      status: date < today ? "completed" : "confirmed",
-      created_at: now.toISOString(),
-    });
-  }
+  // Each check only needs the hours and bookings of its own day. That keeps opening the demo fast.
+  const hoursOn = new Map<string, Availability[]>();
+  for (const a of availability) hoursOn.set(a.date, [...(hoursOn.get(a.date) ?? []), a]);
+  const bookedOn = new Map<string, Booking[]>();
+
+  const fill = (fromDay: number, days: number, count: number, guests: string[]) => {
+    const target = out.length + count;
+    for (let attempt = 0; attempt < 20000 && out.length < target; attempt++) {
+      const dOff = Math.floor(rand() * days) + fromDay;
+      const h = HOUR_SLOTS[Math.floor(rand() * HOUR_SLOTS.length)];
+      const treatment = base.treatments[Math.floor(rand() * base.treatments.length)];
+      const therapist = therapists[Math.floor(rand() * therapists.length)];
+      const customer = guests[Math.floor(rand() * guests.length)];
+      const date = addDaysISO(today, dOff);
+      const day: State = {
+        ...base,
+        availability: hoursOn.get(date) ?? [],
+        bookings: bookedOn.get(date) ?? [],
+      };
+      const check = checkTherapistFor(day, therapist, date, h, treatment, {
+        allowPast: true,
+        requireQualification: true,
+      });
+      // One visit a day for each guest, so nobody is in two rooms at once.
+      if (!check.ok || day.bookings.some((b) => b.customer_id === customer)) continue;
+      const room = pickRoom(day, date, h, slotsForTreatment(treatment));
+      const booking: Booking = {
+        id: `bk${out.length + 1}`,
+        room_id: room?.id,
+        customer_id: customer,
+        therapist_id: therapist.id,
+        treatment_id: treatment.id,
+        date,
+        hour_slot: h,
+        duration_slots: slotsForTreatment(treatment),
+        status: date < today ? "completed" : "confirmed",
+        created_at: now.toISOString(),
+      };
+      out.push(booking);
+      bookedOn.set(date, [...(bookedOn.get(date) ?? []), booking]);
+    }
+  };
+  fill(-SEED_DAYS_BACK, SEED_DAYS_BACK + BUSY_DAYS_AHEAD, 260, regulars);
+  fill(BUSY_DAYS_AHEAD, SEED_DAYS_AHEAD - BUSY_DAYS_AHEAD, 300, customers);
   return out;
 }
 
@@ -850,16 +937,48 @@ export function validateUserFields(
 // The store
 // ---------------------------------------------------------------------------
 
-// v6: rooms, settings, waitlist, inbox and a fuller set of sample bookings.
-const STORAGE_KEY = isIsraeliVisitor() ? "abcspa.state.v8.il" : "abcspa.state.v8";
+// v9: sample data for more than four months ahead.
+const STORAGE_KEY = isIsraeliVisitor() ? "abcspa.state.v9.il" : "abcspa.state.v9";
 setDemoCurrency(isIsraeliVisitor() ? "ILS" : "USD");
 const adapter = createBrowserAdapter<State>(STORAGE_KEY);
+
+/** Fewer days ahead than this, and a returning guest gets newer sample weeks added after the ones they have. */
+const KEEP_DAYS_AHEAD = 100;
+
+/** Adds newer sample weeks to a saved demo. Everything the guest did stays as it is. */
+export function extendSampleData(s: State, seed: State, today: string = todayISO()): State {
+  const last = s.availability.reduce((max, a) => (a.date > max ? a.date : max), "");
+  if (last && daysBetween(today, last) >= KEEP_DAYS_AHEAD) return s;
+  const known = new Set([...s.users, ...s.treatments].map((x) => x.id));
+  const newer = (date: string) => date > last;
+  return {
+    ...s,
+    availability: [
+      ...s.availability,
+      ...seed.availability
+        .filter((a) => newer(a.date) && known.has(a.therapist_id))
+        .map((a) => ({ ...a, id: `${a.id}-${a.date}` })),
+    ],
+    bookings: [
+      ...s.bookings,
+      ...seed.bookings
+        .filter(
+          (b) =>
+            newer(b.date) &&
+            known.has(b.therapist_id) &&
+            known.has(b.customer_id) &&
+            known.has(b.treatment_id),
+        )
+        .map((b) => ({ ...b, id: `${b.id}-${b.date}` })),
+    ],
+  };
+}
 
 function load(): State {
   const saved = adapter.load();
   if (saved) {
     const seed = buildSeedState();
-    return {
+    const kept: State = {
       session: saved.session ?? { userId: null },
       users: saved.users ?? seed.users,
       treatments: saved.treatments ?? seed.treatments,
@@ -875,6 +994,7 @@ function load(): State {
       waitlist: saved.waitlist ?? [],
       inbox: saved.inbox ?? [],
     };
+    return appConfig.mode === "demo" ? extendSampleData(kept, seed) : kept;
   }
   return buildSeedState();
 }

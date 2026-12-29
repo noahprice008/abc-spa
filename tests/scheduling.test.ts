@@ -107,7 +107,7 @@ describe("copy week and usual week", () => {
   it("copies last week's hours onto an empty week, day for day", () => {
     const t = therapists()[0];
     const from = weekStartISO(todayISO());
-    const to = addDaysISO(from, 70);
+    const to = addDaysISO(from, 168);
     const before = weekHours(store.get(), t.id, from);
     assert.ok(before.length > 0, "seed has hours this week");
     const res = store.copyWeek(t.id, from, to);
@@ -125,7 +125,7 @@ describe("copy week and usual week", () => {
 
   it("refuses to copy from a week with no hours", () => {
     const t = therapists()[0];
-    const empty = addDaysISO(weekStartISO(todayISO()), 70);
+    const empty = addDaysISO(weekStartISO(todayISO()), 168);
     const res = store.copyWeek(t.id, empty, addDaysISO(empty, 7));
     assert.equal(res.ok, false);
   });
@@ -135,7 +135,7 @@ describe("copy week and usual week", () => {
     const from = weekStartISO(todayISO());
     const hours = open(t.id, from);
     assert.ok(store.savePattern(t.id, from).ok);
-    const target = addDaysISO(from, 77);
+    const target = addDaysISO(from, 175);
     const res = store.applyPattern(t.id, target);
     assert.ok(res.ok);
     assert.equal(open(t.id, target), hours);
@@ -150,7 +150,7 @@ describe("copy week and usual week", () => {
 describe("time off", () => {
   it("closes free hours in the range and blocks opening them again", () => {
     const t = therapists()[0];
-    const week = addDaysISO(weekStartISO(todayISO()), 70); // far away: no seeded bookings
+    const week = addDaysISO(weekStartISO(todayISO()), 168); // far away: no seeded bookings
     store.bulkSetAvailability(
       t.id,
       HOUR_SLOTS.map((hour_slot) => ({ date: week, hour_slot })),
@@ -181,7 +181,7 @@ describe("time off", () => {
 describe("locked weeks", () => {
   it("cannot be edited by a therapist, and lockWeek locks all seven days", () => {
     const t = therapists()[0];
-    const week = addDaysISO(weekStartISO(todayISO()), 84);
+    const week = addDaysISO(weekStartISO(todayISO()), 182);
     store.lockWeek(week);
     for (let i = 0; i < 7; i++) {
       assert.equal(store.toggleAvailability(t.id, addDaysISO(week, i), HOUR_SLOTS[0]).ok, false);

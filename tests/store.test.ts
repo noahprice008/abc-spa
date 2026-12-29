@@ -10,6 +10,7 @@ import {
   availableTherapistsAt,
   bookingSortKey,
   checkTherapistFor,
+  extendSampleData,
   pickTherapist,
   slotIsBooked,
   slotsForTreatment,
@@ -229,6 +230,37 @@ describe("booking rules", () => {
       });
       assert.equal(res.ok, true, `${b.id}: ${res.ok ? "" : res.reason}`);
     }
+  });
+});
+
+describe("sample data ahead", () => {
+  it("always has bookings and open hours for more than three months", () => {
+    store.reset();
+    const s = store.get();
+    const today = todayISO();
+    for (let week = 0; week < 18; week++) {
+      const from = addDaysISO(today, week * 7);
+      const to = addDaysISO(from, 6);
+      const during = (x: { date: string }) => x.date >= from && x.date <= to;
+      assert.ok(s.bookings.filter(during).length >= 8, `week ${week}`);
+      assert.ok(s.availability.some(during), `week ${week}`);
+    }
+  });
+
+  it("adds newer weeks for a returning guest and keeps what they did", () => {
+    store.reset();
+    const fresh = store.get();
+    const cut = addDaysISO(todayISO(), 30);
+    const old = {
+      ...fresh,
+      availability: fresh.availability.filter((a) => a.date <= cut),
+      bookings: fresh.bookings.filter((b) => b.date <= cut).slice(1),
+    };
+    const s = extendSampleData(old, fresh);
+    assert.equal(s.availability.length, fresh.availability.length);
+    assert.equal(s.bookings.length, fresh.bookings.length - 1);
+    assert.equal(new Set(s.bookings.map((b) => b.id)).size, s.bookings.length);
+    assert.equal(extendSampleData(s, fresh), s);
   });
 });
 
